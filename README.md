@@ -2,6 +2,14 @@
 
 My entry in Round 2 of the Power BI Dataviz World Champs 2027. [Read the contest post](https://community.fabric.microsoft.com/discussions/pbi_contestsgallery/find-us-a-second-earth-21-rocky-worlds-in-the-zone-5-ready-to-observe-/5466929).
 
+## About the contest
+
+I built this report as my entry in the Power BI Dataviz World Champs 2027, a data visualisation contest Microsoft runs on the Fabric Community, on the path to FabCon Atlanta 2027.
+
+The [Round 2 brief](https://community.fabric.microsoft.com/blog/community_blog/power-bi-dataviz-world-champs-2027--round-2/5436958), "Find Us a Second Earth", gave entrants the organisers' NASA Exoplanet Archive snapshot of 6,470 planets. It asked for a Power BI report of 2 to 5 pages at 1920 x 1080, including pages named The Census and The Shortlist, that says which planets are Earth-like, explains what "Earth-like" means and shows how sure we can be.
+
+Judges score entries out of 50: Insightfulness (10), Visual Effectiveness (10), Analytical Quality (10), Accessibility (10), Creativity and Innovation (5) and Fair Play (5).
+
 ## Second Earth
 
 Kepler-1649 c is my first pick for telescope time. Of 6,470 planets in the organisers' NASA catalogue, 21 meet their baseline Earth-like definition. Each has a best-estimate radius of 0.5 to 1.6 times Earth's. Its best-estimate starlight puts it in its star's habitable zone (where surface water could stay liquid), and its star is between 2,300 and 7,500 K (the Sun is 5,772 K).
@@ -80,7 +88,7 @@ In Python (pandas), I recalculated every number on the pages from the organisers
 
 ## Running the checks
 
-I did not include the organisers' CSV files in this repository. To run the full recount and audit tests locally, download the starter CSV zip from the [Round 2 contest post](<ROUND_2_POST_URL>) and unzip the five CSV files into `data/starter/earth2_csv/` (which is git-ignored), or place them in another folder and set `SECOND_EARTH_STARTER_DIR`.
+I did not include the organisers' CSV files in this repository. To run the full recount and audit tests locally, download the starter CSV zip from the [Round 2 contest post](https://community.fabric.microsoft.com/blog/community_blog/power-bi-dataviz-world-champs-2027--round-2/5436958) and unzip the five CSV files into `data/starter/earth2_csv/` (which is git-ignored), or place them in another folder and set `SECOND_EARTH_STARTER_DIR`.
 
 Install the Python environment:
 

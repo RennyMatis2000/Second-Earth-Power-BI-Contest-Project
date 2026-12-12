@@ -1,0 +1,6 @@
+EVALUATE
+UNION (
+    ROW ( "measure", "Alt Census Discoveries", "alt_text", [Alt Census Discoveries] ),
+    ROW ( "measure", "Alt Transit Bias Note", "alt_text", [Alt Transit Bias Note] )
+)
+ORDER BY [measure]

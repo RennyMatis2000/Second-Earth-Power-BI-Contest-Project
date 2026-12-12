@@ -1,0 +1,46 @@
+/// Bridge from Slice to FactPlanet: one row per planet per arrangement in which it has a slice (its star-type band, its distance band); filters FactPlanet in both directions so a click on a slice filters the planets
+table SlicePlanet
+	lineageTag: 517b3779-3e35-4bb0-9195-5d41ad2a4c85
+
+	/// The planet's key
+	column PlanetKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bb086a00-84b3-4607-bc70-9dd351a02a67
+		summarizeBy: none
+		sourceColumn: [PlanetKey]
+
+	/// The slice's key in Slice
+	column SliceKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 589b4fd4-5b14-462c-b2e1-c48dad1b8e08
+		summarizeBy: none
+		sourceColumn: [SliceKey]
+
+	partition SlicePlanet = calculated
+		mode: import
+		source =
+				VAR starType =
+				    SELECTCOLUMNS (
+				        FILTER (
+				            ALLNOBLANKROW ( FactPlanet[PlanetKey], FactPlanet[StarTypeBand] ),
+				            NOT ISBLANK ( FactPlanet[StarTypeBand] )
+				        ),
+				        "PlanetKey", FactPlanet[PlanetKey],
+				        "SliceKey", LOOKUPVALUE ( Slice[SliceKey], Slice[Arrangement], "Star type", Slice[SliceName], FactPlanet[StarTypeBand] )
+				    )
+				VAR distance =
+				    SELECTCOLUMNS (
+				        FILTER (
+				            ALLNOBLANKROW ( FactPlanet[PlanetKey], FactPlanet[DistanceBand] ),
+				            NOT ISBLANK ( FactPlanet[DistanceBand] )
+				        ),
+				        "PlanetKey", FactPlanet[PlanetKey],
+				        "SliceKey", LOOKUPVALUE ( Slice[SliceKey], Slice[Arrangement], "Distance", Slice[SliceName], FactPlanet[DistanceBand] )
+				    )
+				RETURN
+				    UNION ( starType, distance )
+

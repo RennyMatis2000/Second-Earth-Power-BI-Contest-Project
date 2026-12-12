@@ -1,0 +1,16 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    FactPlanet[MethodGroupOrder],
+    FactPlanet[MethodGroup],
+    TREATAS ( { TRUE () }, FactPlanet[IsPlaced] ),
+    "placed", CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsPlaced] ) + 0,
+    "too_hot", CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "Too hot" ) + 0,
+    "in_zone", CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone" ) + 0,
+    "too_cold", CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "Too cold" ) + 0,
+    "rocky_in_zone", CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone", FactPlanet[RadiusEarth] >= 0.5, FactPlanet[RadiusEarth] <= 1.6 ) + 0,
+    "in_zone_too_big", CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone", FactPlanet[RadiusEarth] > 1.6 ) + 0,
+    "in_zone_no_size", CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone", ISBLANK ( FactPlanet[RadiusEarth] ) ) + 0,
+    "transit", CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsPlaced], FactPlanet[MethodGroup] = "Transit" ) + 0,
+    "radial_velocity", CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsPlaced], FactPlanet[MethodGroup] = "Radial velocity" ) + 0
+)
+ORDER BY FactPlanet[MethodGroupOrder]

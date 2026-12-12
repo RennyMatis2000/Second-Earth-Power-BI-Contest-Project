@@ -1,0 +1,56 @@
+/// The six reasons a baseline candidate's key measurement is estimated, only a limit or missing, in the order the Shortlist's What we don't know strip shows them; no relationship
+table MissingReason
+	lineageTag: 8e84f92b-7bbb-4f36-9415-09ef3db0fc6a
+
+	/// The reason's place in the strip, 1 to 6
+	column ReasonOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bd62a4fa-230f-4216-a317-cf09746fded1
+		summarizeBy: none
+		sourceColumn: [ReasonOrder]
+
+	/// The reason in words, sorted by ReasonOrder
+	column Reason
+		dataType: string
+		lineageTag: 0684a6d4-5ac4-4e96-be67-0a4b0c29e267
+		summarizeBy: none
+		sourceColumn: [Reason]
+		sortByColumn: ReasonOrder
+
+	/// The label's place on The Evidence's bar chart of what is estimated or missing, 1 to 6: the radius first, then the three mass limits, then the zone and the starlight
+	column LabelOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f16d48d3-b467-4c9f-8cf1-c4d7c916e363
+		summarizeBy: none
+		sourceColumn: [LabelOrder]
+
+	/// The reason as The Evidence's bar chart names it, in the plural that follows its count, sorted by LabelOrder
+	column Label
+		dataType: string
+		lineageTag: 0ce8459a-252b-4a3a-b51a-d5fb4034d5af
+		summarizeBy: none
+		sourceColumn: [Label]
+		sortByColumn: LabelOrder
+
+	partition MissingReason = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Reason", STRING,
+				    "ReasonOrder", INTEGER,
+				    "Label", STRING,
+				    "LabelOrder", INTEGER,
+				    {
+				        { "Radius estimated from mass", 1, "radii estimated from mass", 1 },
+				        { "Starlight error given as 0", 2, "starlight error given as 0", 6 },
+				        { "Mass only a minimum, M sin i", 3, "masses only minimums", 2 },
+				        { "Mass estimated from radius", 4, "masses estimated from radius", 3 },
+				        { "Mass only an upper limit", 5, "masses only upper limits", 4 },
+				        { "Zone edges extrapolated", 6, "zones extrapolated", 5 }
+				    }
+				)
+

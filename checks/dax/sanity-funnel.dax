@@ -1,0 +1,29 @@
+EVALUATE
+VAR rocky =
+    FILTER ( FactPlanet, FactPlanet[SizeClass] = "Rocky" )
+VAR rockyInZone =
+    FILTER ( rocky, FactPlanet[HZStatus] = "In zone" )
+VAR kept =
+    FILTER (
+        rockyInZone,
+        VAR temperature = RELATED ( DimStar[StarTempK] )
+        RETURN
+            temperature >= 2300 && temperature <= 7500
+    )
+VAR planets = COUNTROWS ( FactPlanet )
+VAR keptCount = COUNTROWS ( kept ) + 0
+RETURN
+    ROW (
+        "all_planets", planets,
+        "rocky_sized", COUNTROWS ( rocky ) + 0,
+        "in_zone_any_size", COUNTROWS ( FILTER ( FactPlanet, FactPlanet[HZStatus] = "In zone" ) ) + 0,
+        "rocky_in_zone", COUNTROWS ( rockyInZone ) + 0,
+        "kept", keptCount,
+        "not_rocky_sized", COUNTROWS ( FILTER ( FactPlanet, NOT FactPlanet[SizeClass] IN { "Rocky", "Unknown" } ) ) + 0,
+        "size_unknown", COUNTROWS ( FILTER ( FactPlanet, FactPlanet[SizeClass] = "Unknown" ) ) + 0,
+        "too_hot", COUNTROWS ( FILTER ( rocky, FactPlanet[HZStatus] = "Too hot" ) ) + 0,
+        "too_cold", COUNTROWS ( FILTER ( rocky, FactPlanet[HZStatus] = "Too cold" ) ) + 0,
+        "zone_unknown", COUNTROWS ( FILTER ( rocky, FactPlanet[HZStatus] = "Unknown" ) ) + 0,
+        "star_out_of_range", COUNTROWS ( rockyInZone ) + 0 - keptCount,
+        "dropped", planets - keptCount
+    )

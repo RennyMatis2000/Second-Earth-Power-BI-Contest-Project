@@ -1,0 +1,443 @@
+/// Home of Three tests' measures; its one column is hidden
+table _ThreeTests
+	lineageTag: a5cd7443-9ff3-4faa-9446-24ea9d3960fc
+
+	/// Three tests' title: every planet and the 21 that pass all three tests; ignores every filter
+	measure 'Three Tests Title' =
+			VAR found = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS () )
+			VAR shortlist = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsBaselineCandidate] )
+			RETURN
+			    "Three tests narrow " & FORMAT ( found, "#,0" ) & " planets to " & FORMAT ( shortlist, "#,0" )
+		displayFolder: Header
+		lineageTag: dafd10be-ed13-45f8-959a-6c1b17f37d92
+
+	/// Three tests' deck, how to read the circles
+	measure 'Three Tests Deck' = "Each circle holds the planets that pass one test; its area is their number"
+		displayFolder: Header
+		lineageTag: 3fdd7aa1-00ca-4684-bcb7-15e0e9d2680d
+
+	/// Alt text for Three Tests's header: its title, then its deck
+	measure 'Alt Three Tests Header' = [Three Tests Title] & ". " & [Three Tests Deck]
+		displayFolder: Alt text
+		lineageTag: baa1f160-d23f-45fb-a55b-554af474181c
+
+	/// The circle outline point's place across from the star circle's centre, in chart units, one to a page pixel; the circles' scatter reads it per point
+	measure 'Three Tests Outline Across' = MAX ( CircleOutline[X] )
+		formatString: 0.0
+		displayFolder: Circles
+		lineageTag: f200e22a-2d8d-45b7-9a0d-ade273efd8d1
+
+	/// The circle outline point's place up from the star circle's centre, in chart units, one to a page pixel; the circles' scatter reads it per point
+	measure 'Three Tests Outline Up' = MAX ( CircleOutline[Y] )
+		formatString: 0.0
+		displayFolder: Circles
+		lineageTag: 2d3fa8b5-ce74-4343-88d6-69d53c76cb69
+
+	/// Planets that pass the star test, a star of 2,300 to 7,500 K (FactPlanet[StarTypeBand] not blank); ignores every filter
+	measure 'Three Tests Star Planets' = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[StarTypeBand] ) ) + 0
+		formatString: #,0
+		displayFolder: Counts
+		lineageTag: df1207eb-a0b5-480c-8916-2e394b0dd4ec
+
+	/// Planets of rocky size, 0.5 to 1.6 Earth radii; ignores every filter
+	measure 'Three Tests Rocky Planets' = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[RadiusEarth] >= 0.5 && FactPlanet[RadiusEarth] <= 1.6 ) + 0
+		formatString: #,0
+		displayFolder: Counts
+		lineageTag: da7d3f12-7cd8-4d47-82e9-6c335e5a131e
+
+	/// Planets in their star's habitable zone (HZStatus In zone); ignores every filter
+	measure 'Three Tests Zone Planets' = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[HZStatus] = "In zone" ) + 0
+		formatString: #,0
+		displayFolder: Counts
+		lineageTag: e8ce6ebc-fdbb-4c23-8fa4-ed6132a6c420
+
+	/// Planets in the habitable zone that are also rocky-sized, the rocky and zone circles' lens; ignores every filter
+	measure 'Three Tests Zone Rocky Planets' = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[HZStatus] = "In zone", FactPlanet[RadiusEarth] >= 0.5 && FactPlanet[RadiusEarth] <= 1.6 ) + 0
+		formatString: #,0
+		displayFolder: Counts
+		lineageTag: 6b7d6f76-17b0-4c31-be8f-25ef0549fee5
+
+	/// Planets that pass all three tests: star, rocky size and habitable zone; ignores every filter
+	measure 'Three Tests Pass All Three' = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[StarTypeBand] ), FactPlanet[HZStatus] = "In zone", FactPlanet[RadiusEarth] >= 0.5 && FactPlanet[RadiusEarth] <= 1.6 ) + 0
+		formatString: #,0
+		displayFolder: Counts
+		lineageTag: 99e1577b-4a57-40e8-893e-5cedd2691c30
+
+	/// The star card's count, such as 6,108
+	measure 'Three Tests Star Count' = FORMAT ( [Three Tests Star Planets], "#,0" )
+		displayFolder: Labels
+		lineageTag: 585ce2e8-426a-49b6-95d0-ae37e61d28ec
+
+	/// The rocky card's count, such as 1,207
+	measure 'Three Tests Rocky Count' = FORMAT ( [Three Tests Rocky Planets], "#,0" )
+		displayFolder: Labels
+		lineageTag: 9f3f3fcc-54ab-4f0f-b918-a429f3c98eab
+
+	/// The zone card's count, such as 188
+	measure 'Three Tests Zone Count' = FORMAT ( [Three Tests Zone Planets], "#,0" )
+		displayFolder: Labels
+		lineageTag: 10c83fd1-1194-4514-8827-201bd999e2e5
+
+	/// The star card's last line, the Sun's temperature from SunPlanet; ignores every filter
+	measure 'Three Tests Sun Line' = "the Sun: " & FORMAT ( CALCULATE ( MAX ( SunPlanet[StarTempK] ), REMOVEFILTERS () ), "#,0" ) & " K"
+		displayFolder: Labels
+		lineageTag: 1cca239c-cca3-4d33-ad78-f05415f60a29
+
+	/// The zone card's last line: how many of the zone's planets are rocky-sized
+	measure 'Three Tests Zone Rocky Line' = FORMAT ( [Three Tests Zone Rocky Planets], "#,0" ) & " of them rocky-sized"
+		displayFolder: Labels
+		lineageTag: ef4808f3-ace4-4e7e-8c1c-ac210ee63076
+
+	/// The label outside the rocky circle: planets that fail on size, by FactPlanet[FirstFailOrder] 1 too big, 2 too small, 3 no radius; ignores every filter
+	measure 'Three Tests Size Fail' =
+			VAR tooBig = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[FirstFailOrder] = 1 ) + 0
+			VAR tooSmall = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[FirstFailOrder] = 2 ) + 0
+			VAR noSize = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[FirstFailOrder] = 3 ) + 0
+			RETURN
+			    FORMAT ( tooBig + tooSmall + noSize, "#,0" ) & " fail on size: " & FORMAT ( tooBig, "#,0" ) & " too big, "
+			        & FORMAT ( tooSmall, "#,0" ) & " too small, " & FORMAT ( noSize, "#,0" ) & " with no radius"
+		displayFolder: Labels
+		lineageTag: 7a929ae8-6731-45a5-8ff8-620655e803c8
+
+	/// The label in the rocky circle outside the zone circle: rocky-sized planets failing the zone test, by FactPlanet[FirstFailOrder] 4 too hot, 5 too cold, 6 unknown; ignores every filter
+	measure 'Three Tests Zone Fail' =
+			VAR tooHot = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[FirstFailOrder] = 4 ) + 0
+			VAR tooCold = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[FirstFailOrder] = 5 ) + 0
+			VAR noZone = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[FirstFailOrder] = 6 ) + 0
+			RETURN
+			    FORMAT ( tooHot + tooCold + noZone, "#,0" ) & " rocky-sized fail zone test: " & FORMAT ( tooHot, "#,0" ) & " too hot, "
+			        & FORMAT ( tooCold, "#,0" ) & " too cold, " & FORMAT ( noZone, "#,0" ) & " unknown"
+		displayFolder: Labels
+		lineageTag: 1dce9f2f-de4b-4a7a-8681-53331955d01f
+
+	/// The hero number, the planets that pass all three tests
+	measure 'Three Tests Hero' = FORMAT ( [Three Tests Pass All Three], "#,0" )
+		displayFolder: Labels
+		lineageTag: 63bce054-feda-48a6-9c01-048445646933
+
+	/// The notes under the circles: the planets that pass none and how many lack a star temperature, the rocky planets that fail the star test and why, and why zone edges exist only for 2,300 to 7,500 K stars when zoneNotStar = 0; ignores every filter
+	measure 'Three Tests Notes' =
+			VAR tested =
+			    ADDCOLUMNS (
+			        CALCULATETABLE ( FactPlanet, REMOVEFILTERS () ),
+			        "@star", NOT ISBLANK ( FactPlanet[StarTypeBand] ),
+			        "@rocky", FactPlanet[RadiusEarth] >= 0.5 && FactPlanet[RadiusEarth] <= 1.6,
+			        "@zone", FactPlanet[HZStatus] = "In zone",
+			        "@temperature", RELATED ( DimStar[StarTempK] )
+			    )
+			VAR passNone = FILTER ( tested, NOT [@star] && NOT [@rocky] && NOT [@zone] )
+			VAR noneUnrecorded = COUNTROWS ( FILTER ( passNone, ISBLANK ( [@temperature] ) ) ) + 0
+			VAR rockyNotStar = FILTER ( tested, [@rocky] && NOT [@star] )
+			VAR rockyUnrecorded = COUNTROWS ( FILTER ( rockyNotStar, ISBLANK ( [@temperature] ) ) ) + 0
+			VAR outOfRange = FILTER ( rockyNotStar, NOT ISBLANK ( [@temperature] ) )
+			VAR hottest = MAXX ( outOfRange, [@temperature] )
+			VAR temperatures = COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( outOfRange, "@t", [@temperature] ) ) ) + 0
+			VAR zoneNotStar = COUNTROWS ( FILTER ( tested, [@zone] && NOT [@star] ) ) + 0
+			VAR noneLine =
+			    FORMAT ( COUNTROWS ( passNone ) + 0, "#,0" ) & " pass none on the data recorded; "
+			        & FORMAT ( noneUnrecorded, "#,0" ) & " of them have no star temperature."
+			VAR starLine =
+			    FORMAT ( COUNTROWS ( rockyNotStar ) + 0, "#,0" ) & " rocky planets fail the star test: "
+			        & FORMAT ( rockyUnrecorded, "#,0" ) & " have no star temperature recorded, "
+			        & FORMAT ( COUNTROWS ( outOfRange ) + 0, "#,0" )
+			        & IF ( temperatures = 1, " orbit a " & FORMAT ( hottest, "#,0" ) & " K star.", " orbit stars up to " & FORMAT ( hottest, "#,0" ) & " K." )
+			VAR zoneLine =
+			    IF (
+			        zoneNotStar = 0,
+			        "Zone edges exist only for 2,300 to 7,500 K stars.",
+			        FORMAT ( zoneNotStar, "#,0" ) & " planets in the zone fail the star test."
+			    )
+			RETURN
+			    noneLine & " " & starLine & " " & zoneLine
+		displayFolder: Labels
+		lineageTag: d32329f5-c68d-4f33-94a8-02e5d6c10e19
+
+	/// The left lens table's circle for ranks 1 to 11: a grey leader from the planet's name to a circle of 8.5 px per Earth radius, filled green when the size is measured, hollow when it is estimated from mass; blank for every other planet, so the table shows only its 11
+	measure 'Three Tests Lens Left' =
+			VAR place = SELECTEDVALUE ( FactPlanet[ShortlistRank] )
+			VAR r = 8.5 * SELECTEDVALUE ( FactPlanet[RadiusEarth] )
+			VAR fill = IF ( SELECTEDVALUE ( FactPlanet[RadiusSource] ) = "Measured", "%231A8040", "%23FFFFFF" )
+			RETURN
+			    IF (
+			        place >= 1 && place <= 11,
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='88' height='32' viewBox='0 0 88 32'>"
+			            & "<line x1='0' y1='16' x2='" & FORMAT ( 62 - r, "0.000" ) & "' y2='16' stroke='%235C5C5C' stroke-width='1'/>"
+			            & "<circle cx='66' cy='16' r='" & FORMAT ( r, "0.000" ) & "' fill='" & fill & "' stroke='%231A8040' stroke-width='2.2'/></svg>"
+			    )
+		displayFolder: Lens
+		lineageTag: 6f35cf85-a7bc-4fe0-911c-cf02e6594bf8
+		dataCategory: ImageUrl
+
+	/// The right lens table's circle for ranks 12 to 21: a circle of 8.5 px per Earth radius, filled green when the size is measured, hollow when it is estimated from mass, and a grey leader to the planet's rank; blank for every other planet, so the table shows only its 10
+	measure 'Three Tests Lens Right' =
+			VAR place = SELECTEDVALUE ( FactPlanet[ShortlistRank] )
+			VAR r = 8.5 * SELECTEDVALUE ( FactPlanet[RadiusEarth] )
+			VAR fill = IF ( SELECTEDVALUE ( FactPlanet[RadiusSource] ) = "Measured", "%231A8040", "%23FFFFFF" )
+			RETURN
+			    IF (
+			        place >= 12 && place <= 21,
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='88' height='32' viewBox='0 0 88 32'>"
+			            & "<circle cx='24' cy='16' r='" & FORMAT ( r, "0.000" ) & "' fill='" & fill & "' stroke='%231A8040' stroke-width='2.2'/>"
+			            & "<line x1='" & FORMAT ( 28 + r, "0.000" ) & "' y1='16' x2='88' y2='16' stroke='%235C5C5C' stroke-width='1'/></svg>"
+			    )
+		displayFolder: Lens
+		lineageTag: 592c3cbc-bdef-47ea-a882-68a6de1c824d
+		dataCategory: ImageUrl
+
+	/// Earth's circle at the foot of the right lens table, hollow ink at 8.5 px per Earth radius with Earth's radius from SunPlanet, and a grey leader to its label; ignores every filter
+	measure 'Three Tests Earth Circle' =
+			VAR r = 8.5 * CALCULATE ( MAX ( SunPlanet[RadiusEarth] ), REMOVEFILTERS (), SunPlanet[PlanetName] = "Earth" )
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='88' height='32' viewBox='0 0 88 32'>"
+			        & "<circle cx='24' cy='16' r='" & FORMAT ( r, "0.000" ) & "' fill='%23FFFFFF' stroke='%23111111' stroke-width='2.2'/>"
+			        & "<line x1='" & FORMAT ( 28 + r, "0.000" ) & "' y1='16' x2='88' y2='16' stroke='%235C5C5C' stroke-width='1'/></svg>"
+		displayFolder: Lens
+		lineageTag: 2b823f17-ba1f-472b-9a70-334ee3f36ed4
+		dataCategory: ImageUrl
+
+	/// The words beside Earth's circle at the foot of the right lens table
+	measure 'Three Tests Earth Label' = "Earth, for size"
+		displayFolder: Lens
+		lineageTag: 596a7a20-09fd-494e-8a8e-8cee385e6c9d
+
+	/// The drill-through button's destination: The Shortlist when the filter holds exactly one of the 21 that pass all three tests (a row picked in the matrix), blank otherwise, which leaves the button disabled
+	measure 'Three Tests Seat Route' = IF ( CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsBaselineCandidate] ) = 1, "The Shortlist" )
+		displayFolder: Route
+		lineageTag: 4dc988e7-a2d8-4d1f-88b6-c760ef5b1946
+
+	/// The words under the drill-through button: See its rank when the button has a destination, a space otherwise so the card stays blank
+	measure 'Three Tests Seat Label' = IF ( ISBLANK ( [Three Tests Seat Route] ), " ", "See its rank" )
+		displayFolder: Route
+		lineageTag: 18b96b69-e439-4fca-b67b-a4dad686012e
+
+	/// Alt text for Three tests' circles: each circle's count and the lens
+	measure 'Alt Three Tests Circles' = "Three circles drawn to scale: " & [Three Tests Star Count] & " planets pass the star test, " & [Three Tests Rocky Count] & " are rocky-sized and " & [Three Tests Zone Count] & " sit in the habitable zone; the rocky and zone circles share " & FORMAT ( [Three Tests Zone Rocky Planets], "#,0" ) & "."
+		displayFolder: Alt text
+		lineageTag: a2be45f8-7315-40c4-b1b1-75de8669783e
+
+	/// Alt text for the star card
+	measure 'Alt Three Tests Star Card' = [Three Tests Star Count] & " planets orbit a star of 2,300 to 7,500 K; " & [Three Tests Sun Line] & "."
+		displayFolder: Alt text
+		lineageTag: 29ca37d2-c2c6-4733-af7b-6aefa2aa6d98
+
+	/// Alt text for the rocky card
+	measure 'Alt Three Tests Rocky Card' = [Three Tests Rocky Count] & " planets are rocky-sized, 0.5 to 1.6 times Earth's size."
+		displayFolder: Alt text
+		lineageTag: 4b3235e6-0068-4f3d-b326-b9c33ab80d47
+
+	/// Alt text for the zone card
+	measure 'Alt Three Tests Zone Card' = [Three Tests Zone Count] & " planets sit in the habitable zone; " & [Three Tests Zone Rocky Line] & "."
+		displayFolder: Alt text
+		lineageTag: 4a952d5d-5fb4-4780-887b-c1a93f9f9254
+
+	/// Alt text for the label outside the rocky circle
+	measure 'Alt Three Tests Size Fail' = [Three Tests Size Fail] & ": every planet outside the rocky circle."
+		displayFolder: Alt text
+		lineageTag: 7e49a6e2-8d8d-4002-9e49-6060fd37bbbf
+
+	/// Alt text for the label in the rocky circle outside the zone circle
+	measure 'Alt Three Tests Zone Fail' = [Three Tests Zone Fail] & ": the rocky circle's part outside the zone circle."
+		displayFolder: Alt text
+		lineageTag: 0270b56f-066a-436b-a13e-07c1a87a35f7
+
+	/// Alt text for the hero number
+	measure 'Alt Three Tests Hero' = [Three Tests Hero] & " planets pass all three tests, as Earth does."
+		displayFolder: Alt text
+		lineageTag: a3cc040d-fbbe-4de2-bc25-92697eeb76f8
+
+	/// Alt text for the notes: the notes themselves
+	measure 'Alt Three Tests Notes' = [Three Tests Notes]
+		displayFolder: Alt text
+		lineageTag: e9939232-ab78-48e5-ac80-9cca49e6481f
+
+	/// Alt text for the left lens table: its ranks and how many of its sizes are measured
+	measure 'Alt Three Tests Lens Left' =
+			VAR measured = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[ShortlistRank] >= 1 && FactPlanet[ShortlistRank] <= 11, FactPlanet[RadiusSource] = "Measured" ) + 0
+			RETURN
+			    "The lens enlarged, ranks 1 to 11 of the " & [Three Tests Hero] & " that pass all three tests, each circle sized by radius: filled where measured (" & FORMAT ( measured, "#,0" ) & "), hollow where estimated from mass (" & FORMAT ( 11 - measured, "#,0" ) & ")."
+		displayFolder: Alt text
+		lineageTag: 5d4b0929-c836-4adb-b2b6-6e2c2af09cf1
+
+	/// Alt text for the right lens table: its ranks and how many of its sizes are measured
+	measure 'Alt Three Tests Lens Right' =
+			VAR measured = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[ShortlistRank] >= 12 && FactPlanet[ShortlistRank] <= 21, FactPlanet[RadiusSource] = "Measured" ) + 0
+			RETURN
+			    "The lens enlarged, ranks 12 to 21 of the " & [Three Tests Hero] & " that pass all three tests, each circle sized by radius: filled where measured (" & FORMAT ( measured, "#,0" ) & "), hollow where estimated from mass (" & FORMAT ( 10 - measured, "#,0" ) & ")."
+		displayFolder: Alt text
+		lineageTag: b18fd2bb-4185-4fa8-bd47-265983751dbf
+
+	/// Alt text for Earth's row at the foot of the right lens table
+	measure 'Alt Three Tests Earth' = "Earth, for size: a hollow ink circle at the lens circles' scale, radius " & FORMAT ( CALCULATE ( MAX ( SunPlanet[RadiusEarth] ), REMOVEFILTERS (), SunPlanet[PlanetName] = "Earth" ), "0.0" ) & " × Earth."
+		displayFolder: Alt text
+		lineageTag: 878620fc-d8a5-449a-84a0-83728bea241b
+
+	/// Alt text for the See its rank card: when it shows and what it opens
+	measure 'Alt Three Tests Seat Label' = IF ( ISBLANK ( [Three Tests Seat Route] ), "Blank until one of the " & [Three Tests Hero] & " in the matrix is selected; then See its rank opens its rank on The Shortlist.", "See its rank: rank " & FORMAT ( MAX ( FactPlanet[ShortlistRank] ), "0" ) & " on The Shortlist." )
+		displayFolder: Alt text
+		lineageTag: 20d6dc58-be15-468f-9f21-d6a2f006ed37
+
+	/// Alt text for the drill-through button: why it does nothing until a matrix planet is selected, or which rank it opens; no closing full stop, as Desktop adds one before the button's tooltip
+	measure 'Alt Three Tests Seat Route' = IF ( ISBLANK ( [Three Tests Seat Route] ), "Does nothing until one of the " & [Three Tests Hero] & " in the matrix is selected; then it opens that planet on The Shortlist", "Opens rank " & FORMAT ( MAX ( FactPlanet[ShortlistRank] ), "0" ) & ", " & MAX ( FactPlanet[PlanetName] ) & ", on The Shortlist" )
+		displayFolder: Alt text
+		lineageTag: 52200125-6285-4a16-bf69-cb9c7687a5f0
+
+	/// Font colour for the sensitivity matrix's rank cells on white: habitable green at rank 1, ink otherwise
+	measure 'Rank Matrix Colour' = IF ( [Definition Rank] = 1, "#1A8040", "#111111" )
+		displayFolder: Matrix
+		lineageTag: 9f41c820-3d52-41e8-a892-6e7f8a9b0c11
+
+	/// Shortlist rank of the single planet in context for sorting the starlight zone strip; blank otherwise
+	measure 'Zone Strip Order' = SELECTEDVALUE ( FactPlanet[ShortlistRank] )
+		formatString: 0
+		displayFolder: Zone strip
+		lineageTag: 86a5a917-eed5-4547-8ab0-a3f47be3ae9a
+
+	/// Zone position when one planet with a known starlight range wholly inside the habitable zone (0 to 1) is in context; blank otherwise
+	measure 'Zone Strip Inside' = IF ( HASONEVALUE ( FactPlanet[PlanetKey] ) && SELECTEDVALUE ( FactPlanet[StarlightRangeKnown] ) = 1 && [Zone Pos Hot] >= 0 && [Zone Pos Cold] <= 1, [Zone Pos] )
+		formatString: 0.000
+		displayFolder: Zone strip
+		lineageTag: 95cfd131-48b1-44ed-afb8-f79dd56996fd
+
+	/// Zone position when one planet with a known starlight range crossing a zone edge (under 0 or over 1) is in context; blank otherwise
+	measure 'Zone Strip Crossing' = IF ( HASONEVALUE ( FactPlanet[PlanetKey] ) && SELECTEDVALUE ( FactPlanet[StarlightRangeKnown] ) = 1 && ( [Zone Pos Hot] < 0 || [Zone Pos Cold] > 1 ), [Zone Pos] )
+		formatString: 0.000
+		displayFolder: Zone strip
+		lineageTag: 067df36a-d41d-4524-abeb-573221864f58
+
+	/// Best-estimate zone position of the single candidate in context; blank otherwise
+	measure 'Zone Strip Point' = [Zone Pos]
+		formatString: 0.000
+		displayFolder: Zone strip
+		lineageTag: a2d459ee-201e-4116-9f34-35642d915eb4
+
+	/// Zone position anchor when one candidate whose starlight error is missing or given as 0 is in context; blank otherwise
+	measure 'Zone Strip Unknown Anchor' = IF ( HASONEVALUE ( FactPlanet[PlanetKey] ) && SELECTEDVALUE ( FactPlanet[StarlightRangeKnown] ) = 0, [Zone Pos] )
+		formatString: 0.000
+		displayFolder: Zone strip
+		lineageTag: b531de8e-e96e-4081-8ae8-7b42b6078fca
+
+	/// Label error given as 0 (or error not recorded when blank) when one candidate without a positive starlight error is in context; blank otherwise
+	measure 'Zone Strip Unknown Label' =
+			VAR isBlankErr =
+			    ISBLANK ( SELECTEDVALUE ( FactPlanet[InsolationLower] ) )
+			        || ISBLANK ( SELECTEDVALUE ( FactPlanet[InsolationUpper] ) )
+			RETURN
+			    IF (
+			        HASONEVALUE ( FactPlanet[PlanetKey] ) && SELECTEDVALUE ( FactPlanet[StarlightRangeKnown] ) = 0,
+			        IF ( isBlankErr, "error not recorded", "error given as 0" )
+			    )
+		displayFolder: Zone strip
+		lineageTag: 732b8d42-ca80-4968-a69d-8c01767fb2a7
+
+	/// Hot edge of the habitable zone on the zone-position scale
+	measure 'Zone Strip Hot Edge' = 0
+		formatString: 0.000
+		displayFolder: Zone strip
+		lineageTag: 9c530e35-1c37-4209-a05f-90467c625379
+
+	/// Cold edge of the habitable zone on the zone-position scale
+	measure 'Zone Strip Cold Edge' = 1
+		formatString: 0.000
+		displayFolder: Zone strip
+		lineageTag: 8f51bd14-31ec-4dcd-9717-84688bf7eb0b
+
+	/// Earth's zone position from SunPlanet; ignores every filter
+	measure 'Zone Strip Earth' = CALCULATE ( MAX ( SunPlanet[ZonePosition] ), REMOVEFILTERS (), SunPlanet[PlanetName] = "Earth" )
+		formatString: 0.0000
+		displayFolder: Zone strip
+		lineageTag: 24111e39-7093-4f47-947d-7345bcb34eae
+
+	/// Mars's zone position from SunPlanet; ignores every filter
+	measure 'Zone Strip Mars' = CALCULATE ( MAX ( SunPlanet[ZonePosition] ), REMOVEFILTERS (), SunPlanet[PlanetName] = "Mars" )
+		formatString: 0.0000
+		displayFolder: Zone strip
+		lineageTag: d046bfec-ac9e-4c0e-b823-7cfd38476a51
+
+	/// Note explaining the starlight zone strip's edges and citing the highest Earth-Similarity crossing top pick; ignores every filter
+	measure 'Zone Strip Note' =
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR picks = FILTER ( ranked, NOT ISBLANK ( CALCULATE ( [Top Pick] ) ) )
+			VAR crossing =
+			    FILTER (
+			        picks,
+			        FactPlanet[StarlightRangeKnown] = 1
+			            && ( FactPlanet[ZonePosHot] < 0 || FactPlanet[ZonePosCold] > 1 )
+			    )
+			VAR example =
+			    TOPN ( 1, crossing, FactPlanet[EarthSimilarity], DESC, FactPlanet[ShortlistRank], ASC )
+			VAR exName = MAXX ( example, FactPlanet[PlanetName] )
+			VAR exHot = MAXX ( example, FactPlanet[ZonePosHot] )
+			VAR exCold = MAXX ( example, FactPlanet[ZonePosCold] )
+			RETURN
+			    "A zone position between " & FORMAT ( [Zone Strip Hot Edge], "0" ) & " (hot) and " & FORMAT ( [Zone Strip Cold Edge], "0" ) & " (cold) passes the test; ranges crossing an edge keep planets out of Observe now"
+			        & IF ( NOT ISEMPTY ( example ), ", as " & exName & " (" & FORMAT ( exHot, "0.00" ) & " to " & FORMAT ( exCold, "0.00" ) & ") shows.", "." )
+		displayFolder: Zone strip
+		lineageTag: 7b430ea0-cbf7-411b-ab55-c7c394aa7082
+
+	/// Alt text for the starlight zone strip: how many top picks stay inside, cross an edge, have a starlight error given as 0 or have a starlight error not recorded, with Earth and Mars reference positions; ignores every filter
+	measure 'Alt Zone Strip' =
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR picks = FILTER ( ranked, NOT ISBLANK ( CALCULATE ( [Top Pick] ) ) )
+			VAR inside =
+			    FILTER (
+			        picks,
+			        FactPlanet[StarlightRangeKnown] = 1
+			            && FactPlanet[ZonePosHot] >= 0
+			            && FactPlanet[ZonePosCold] <= 1
+			    )
+			VAR crossing =
+			    FILTER (
+			        picks,
+			        FactPlanet[StarlightRangeKnown] = 1
+			            && ( FactPlanet[ZonePosHot] < 0 || FactPlanet[ZonePosCold] > 1 )
+			    )
+			VAR unknown = FILTER ( picks, FactPlanet[StarlightRangeKnown] = 0 )
+			VAR zeroErr =
+			    FILTER (
+			        unknown,
+			        NOT ISBLANK ( FactPlanet[InsolationLower] )
+			            && NOT ISBLANK ( FactPlanet[InsolationUpper] )
+			            && ( FactPlanet[InsolationLower] = 0 || FactPlanet[InsolationUpper] = 0 )
+			    )
+			VAR blankErr =
+			    FILTER (
+			        unknown,
+			        ISBLANK ( FactPlanet[InsolationLower] ) || ISBLANK ( FactPlanet[InsolationUpper] )
+			    )
+			VAR insideCount = COUNTROWS ( inside ) + 0
+			VAR crossingCount = COUNTROWS ( crossing ) + 0
+			VAR zeroText =
+			    IF (
+			        NOT ISEMPTY ( zeroErr ),
+			        " and " & COUNTROWS ( zeroErr ) + 0 & " " & IF ( COUNTROWS ( zeroErr ) = 1, "has", "have" )
+			            & " error given as 0 ("
+			            & CONCATENATEX ( zeroErr, FactPlanet[PlanetName] & " at " & FORMAT ( FactPlanet[HZPosition], "0.00" ), ", ", FactPlanet[ShortlistRank], ASC ) & ")"
+			    )
+			VAR blankText =
+			    IF (
+			        NOT ISEMPTY ( blankErr ),
+			        " and " & COUNTROWS ( blankErr ) + 0 & " " & IF ( COUNTROWS ( blankErr ) = 1, "has", "have" )
+			            & " error not recorded ("
+			            & CONCATENATEX ( blankErr, FactPlanet[PlanetName] & " at " & FORMAT ( FactPlanet[HZPosition], "0.00" ), ", ", FactPlanet[ShortlistRank], ASC ) & ")"
+			    )
+			RETURN
+			    "Starlight zone positions (" & FORMAT ( [Zone Strip Hot Edge], "0" ) & " hot to " & FORMAT ( [Zone Strip Cold Edge], "0" ) & " cold) for " & COUNTROWS ( picks ) & " top picks: " & insideCount & " stay inside, " & crossingCount & " cross an edge ("
+			        & CONCATENATEX ( crossing, FactPlanet[PlanetName] & " " & FORMAT ( FactPlanet[ZonePosHot], "0.00" ) & " to " & FORMAT ( FactPlanet[ZonePosCold], "0.00" ), ", ", FactPlanet[ShortlistRank], ASC )
+			        & ")" & zeroText & blankText
+			        & "; Earth " & FORMAT ( [Zone Strip Earth], "0.00" ) & ", Mars " & FORMAT ( [Zone Strip Mars], "0.00" ) & "."
+		displayFolder: Alt text
+		lineageTag: 3524b239-dda5-4beb-b6df-e79affc376a7
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: fdb2b761-1910-443a-bbc5-643aeddd0828
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition _ThreeTests = calculated
+		mode: import
+		source = { BLANK () }
+

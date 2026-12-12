@@ -1,0 +1,16 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    SeatPoint[ShortlistRank],
+    SeatPoint[PlanetName],
+    SeatPoint[FlaggedName],
+    "rank_text", FORMAT ( MAX ( SeatPoint[ShortlistRank] ), "0" ),
+    "verdict", [Seat Verdict],
+    "verdict_colour", [Seat Verdict Text Colour],
+    "similarity", [Seat Similarity],
+    "size_range", [Seat Size Range],
+    "zone_pos", [Seat Zone Pos],
+    "zone_chance", [Seat Zone Chance],
+    "light_years", [Seat Light Years],
+    "star", [Seat Star]
+)
+ORDER BY SeatPoint[ShortlistRank]

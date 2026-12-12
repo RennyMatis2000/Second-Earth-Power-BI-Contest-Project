@@ -1,0 +1,300 @@
+/// Each seat's zone-position range as points along its own lane beside its row, about one each 10 chart units of arc and held inside the zone, with a stem from the seat to the lane; an open end where a range runs past a zone edge and on each side of the seat whose starlight error is given as 0 (Kepler-62 f); the true place of each seat the spread moved further than its radius plus 4, joined to the seat along the row; no relationship
+table SeatRange
+	lineageTag: b154f3ea-1417-4e09-90ac-5353eefffcd2
+
+	/// The planet's name
+	column PlanetName
+		dataType: string
+		lineageTag: 6acc561d-3936-4114-a0d8-79994f396d8e
+		summarizeBy: none
+		sourceColumn: [PlanetName]
+
+	/// 1 to 21
+	column ShortlistRank
+		dataType: int64
+		formatString: 0
+		lineageTag: 58c06d7e-70ed-406c-b9f4-2463a2b179a9
+		summarizeBy: none
+		sourceColumn: [ShortlistRank]
+
+	/// The tier's order, the row
+	column ActionTierOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 37dca7ab-ade8-4259-8808-3736a402aa2c
+		summarizeBy: none
+		sourceColumn: [ActionTierOrder]
+
+	/// The row, in chart units from the protractor's centre
+	column RowRadius
+		dataType: double
+		isHidden
+		lineageTag: a60384ed-31e5-4325-b076-59132660d6c6
+		summarizeBy: none
+		sourceColumn: [RowRadius]
+
+	/// The range's hot end, as FactPlanet[ZonePosHot]
+	column RangeHot
+		dataType: double
+		isHidden
+		lineageTag: 82de1268-f7e3-475d-9afa-cb69039a66e0
+		summarizeBy: none
+		sourceColumn: [RangeHot]
+
+	/// The range's cold end, as FactPlanet[ZonePosCold]
+	column RangeCold
+		dataType: double
+		isHidden
+		lineageTag: 2df2b0ed-0020-4269-a569-86fb5c8a3dae
+		summarizeBy: none
+		sourceColumn: [RangeCold]
+
+	/// The range's lane: 1 when it overlaps no other range on its row, else 1, 2, ... from the narrowest of the overlapping ranges, ties by rank; odd lanes run outside the row and even lanes inside it, 9 chart units further each two lanes
+	column Lane
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3d1f6a52-8c47-4e0b-9a1d-6f2b7c9e4a10
+		summarizeBy: none
+		sourceColumn: [Lane]
+
+	/// What the point draws: range, stem (from the seat to its lane), end (an open end), true (the seat's true place) or join (from the seat to its true place)
+	column Part
+		dataType: string
+		isHidden
+		lineageTag: 8b2e4c71-5d3a-4f96-b0e8-1a7c2d9f3e64
+		summarizeBy: none
+		sourceColumn: [Part]
+
+	/// One number per point, the layers' Details: ShortlistRank x 1000, plus 0 for range, 400 stem, 700 end, 800 true, 900 join, plus Seq
+	column Point
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6c9a3e15-2f74-4b8d-a1c6-9e0d5b7f2a38
+		summarizeBy: none
+		sourceColumn: [Point]
+
+	/// The point's place within its part: along the range from 0 at the hot end, along the stem or join from the seat, or which open end
+	column Seq
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e9ab7b80-28a1-4657-9f2d-bb8c10f5bdaa
+		summarizeBy: none
+		sourceColumn: [Seq]
+
+	/// A range point's zone position, held inside 0 to 1; 0 or 1 for an open end at a zone edge; blank for the other parts
+	column ZonePosition
+		dataType: double
+		lineageTag: 5c8e6ba1-f248-454f-a5e7-ce0c13dc147d
+		summarizeBy: none
+		sourceColumn: [ZonePosition]
+
+	/// The point's x in The Shortlist's chart units, the protractor's centre at 0, 0
+	column X
+		dataType: double
+		lineageTag: 121aa327-ce61-4acf-8a9d-e1f044be7ba2
+		summarizeBy: none
+		sourceColumn: [X]
+
+	/// The point's y in The Shortlist's chart units
+	column Y
+		dataType: double
+		lineageTag: e9c18ab4-4f2e-4a05-b01b-5f1d7882bc52
+		summarizeBy: none
+		sourceColumn: [Y]
+
+	partition SeatRange = calculated
+		mode: import
+		source =
+				VAR pxPerRadius = [Seat Px Per Radius]
+				VAR seats =
+				    SELECTCOLUMNS (
+				        FILTER (
+				            ALLNOBLANKROW (
+				                FactPlanet[PlanetName],
+				                FactPlanet[IsBaselineCandidate],
+				                FactPlanet[ShortlistRank],
+				                FactPlanet[ActionTierOrder],
+				                FactPlanet[SeatRowRadius],
+				                FactPlanet[SeatAngle],
+				                FactPlanet[SeatTrueAngle],
+				                FactPlanet[RadiusEarth],
+				                FactPlanet[ZonePosHot],
+				                FactPlanet[ZonePosCold]
+				            ),
+				            FactPlanet[IsBaselineCandidate]
+				        ),
+				        "PlanetName", FactPlanet[PlanetName],
+				        "ShortlistRank", FactPlanet[ShortlistRank],
+				        "ActionTierOrder", FactPlanet[ActionTierOrder],
+				        "RowRadius", FactPlanet[SeatRowRadius],
+				        "SeatAngle", FactPlanet[SeatAngle],
+				        "SeatTrueAngle", FactPlanet[SeatTrueAngle],
+				        "RadiusEarth", FactPlanet[RadiusEarth],
+				        "RangeHot", FactPlanet[ZonePosHot],
+				        "RangeCold", FactPlanet[ZonePosCold],
+				        "Low", IF ( NOT ISBLANK ( FactPlanet[ZonePosHot] ), MAX ( FactPlanet[ZonePosHot], 0 ) ),
+				        "High", IF ( NOT ISBLANK ( FactPlanet[ZonePosCold] ), MIN ( FactPlanet[ZonePosCold], 1 ) )
+				    )
+				VAR crowded =
+				    ADDCOLUMNS (
+				        seats,
+				        "Crowded",
+				            VAR ownTier = [ActionTierOrder]
+				            VAR ownRank = [ShortlistRank]
+				            VAR ownLow = [Low]
+				            VAR ownHigh = [High]
+				            RETURN
+				                NOT ISBLANK ( ownLow )
+				                    && NOT ISEMPTY (
+				                        FILTER (
+				                            seats,
+				                            [ActionTierOrder] = ownTier
+				                                && [ShortlistRank] <> ownRank
+				                                && NOT ISBLANK ( [Low] )
+				                                && [Low] < ownHigh
+				                                && ownLow < [High]
+				                        )
+				                    )
+				    )
+				VAR laned =
+				    ADDCOLUMNS (
+				        crowded,
+				        "Lane",
+				            VAR ownTier = [ActionTierOrder]
+				            VAR ownRank = [ShortlistRank]
+				            VAR ownWidth = [High] - [Low]
+				            RETURN
+				                IF (
+				                    [Crowded],
+				                    1
+				                        + COUNTROWS (
+				                            FILTER (
+				                                crowded,
+				                                [ActionTierOrder] = ownTier
+				                                    && [Crowded]
+				                                    && ( [High] - [Low] < ownWidth || ( [High] - [Low] = ownWidth && [ShortlistRank] < ownRank ) )
+				                            )
+				                        ),
+				                    1
+				                )
+				    )
+				VAR offset =
+				    ADDCOLUMNS (
+				        laned,
+				        "Offset", IF ( ISODD ( [Lane] ), 1, -1 ) * 9 * ROUNDUP ( [Lane] / 2, 0 )
+				    )
+				VAR ranged = FILTER ( offset, NOT ISBLANK ( [Low] ) )
+				VAR ranges =
+				    GENERATE (
+				        ranged,
+				        VAR laneRadius = [RowRadius] + [Offset]
+				        VAR lowEnd = [Low]
+				        VAR highEnd = [High]
+				        VAR steps = MAX ( 1, ROUNDUP ( laneRadius * PI () * ( highEnd - lowEnd ) / 10, 0 ) )
+				        RETURN
+				            SELECTCOLUMNS (
+				                GENERATESERIES ( 0, steps, 1 ),
+				                "Part", "range",
+				                "Seq", [Value],
+				                "ZonePosition", lowEnd + ( highEnd - lowEnd ) * [Value] / steps,
+				                "X", laneRadius * COS ( RADIANS ( 180 * ( 1 - ( lowEnd + ( highEnd - lowEnd ) * [Value] / steps ) ) ) ),
+				                "Y", laneRadius * SIN ( RADIANS ( 180 * ( 1 - ( lowEnd + ( highEnd - lowEnd ) * [Value] / steps ) ) ) )
+				            )
+				    )
+				VAR stems =
+				    GENERATE (
+				        ranged,
+				        VAR rowRadius = [RowRadius]
+				        VAR side = IF ( [Offset] > 0, 1, -1 )
+				        VAR turn = RADIANS ( [SeatAngle] )
+				        RETURN
+				            SELECTCOLUMNS (
+				                GENERATESERIES ( 1, ROUNDUP ( ABS ( [Offset] ) / 4, 0 ) - 1, 1 ),
+				                "Part", "stem",
+				                "Seq", [Value],
+				                "ZonePosition", BLANK (),
+				                "X", ( rowRadius + side * 4 * [Value] ) * COS ( turn ),
+				                "Y", ( rowRadius + side * 4 * [Value] ) * SIN ( turn )
+				            )
+				    )
+				VAR hotEnds =
+				    GENERATE (
+				        FILTER ( offset, [RangeHot] < 0 ),
+				        ROW ( "Part", "end", "Seq", 0, "ZonePosition", 0, "X", - ( [RowRadius] + [Offset] ), "Y", 0 )
+				    )
+				VAR coldEnds =
+				    GENERATE (
+				        FILTER ( offset, [RangeCold] > 1 ),
+				        ROW ( "Part", "end", "Seq", 1, "ZonePosition", 1, "X", [RowRadius] + [Offset], "Y", 0 )
+				    )
+				VAR openEnds =
+				    GENERATE (
+				        FILTER ( offset, ISBLANK ( [RangeHot] ) ),
+				        VAR rowRadius = [RowRadius]
+				        VAR seatAngle = [SeatAngle]
+				        VAR reach = 14 * [RadiusEarth]
+				        RETURN
+				            SELECTCOLUMNS (
+				                GENERATESERIES ( 0, 3, 1 ),
+				                "Part", "end",
+				                "Seq", 2 + [Value],
+				                "ZonePosition", BLANK (),
+				                "X", rowRadius * COS ( RADIANS ( seatAngle + IF ( [Value] < 2, 1, -1 ) * DEGREES ( ( reach + 8 + 10 * MOD ( [Value], 2 ) ) / rowRadius ) ) ),
+				                "Y", rowRadius * SIN ( RADIANS ( seatAngle + IF ( [Value] < 2, 1, -1 ) * DEGREES ( ( reach + 8 + 10 * MOD ( [Value], 2 ) ) / rowRadius ) ) )
+				            )
+				    )
+				VAR moved =
+				    FILTER (
+				        offset,
+				        [RowRadius] * RADIANS ( ABS ( [SeatAngle] - [SeatTrueAngle] ) ) > pxPerRadius * [RadiusEarth] + 4
+				    )
+				VAR trues =
+				    GENERATE (
+				        moved,
+				        ROW (
+				            "Part", "true",
+				            "Seq", 0,
+				            "ZonePosition", BLANK (),
+				            "X", [RowRadius] * COS ( RADIANS ( [SeatTrueAngle] ) ),
+				            "Y", [RowRadius] * SIN ( RADIANS ( [SeatTrueAngle] ) )
+				        )
+				    )
+				VAR joins =
+				    GENERATE (
+				        moved,
+				        VAR rowRadius = [RowRadius]
+				        VAR seatAngle = [SeatAngle]
+				        VAR turn = [SeatTrueAngle] - [SeatAngle]
+				        VAR steps = ROUNDUP ( rowRadius * RADIANS ( ABS ( turn ) ) / 3, 0 )
+				        RETURN
+				            SELECTCOLUMNS (
+				                GENERATESERIES ( 1, steps - 1, 1 ),
+				                "Part", "join",
+				                "Seq", [Value],
+				                "ZonePosition", BLANK (),
+				                "X", rowRadius * COS ( RADIANS ( seatAngle + turn * [Value] / steps ) ),
+				                "Y", rowRadius * SIN ( RADIANS ( seatAngle + turn * [Value] / steps ) )
+				            )
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        UNION ( ranges, stems, hotEnds, coldEnds, openEnds, trues, joins ),
+				        "PlanetName", [PlanetName],
+				        "ShortlistRank", [ShortlistRank],
+				        "ActionTierOrder", [ActionTierOrder],
+				        "RowRadius", [RowRadius],
+				        "RangeHot", [RangeHot],
+				        "RangeCold", [RangeCold],
+				        "Lane", [Lane],
+				        "Part", [Part],
+				        "Seq", [Seq],
+				        "Point", [ShortlistRank] * 1000 + SWITCH ( [Part], "range", 0, "stem", 400, "end", 700, "true", 800, "join", 900 ) + [Seq],
+				        "ZonePosition", [ZonePosition],
+				        "X", [X],
+				        "Y", [Y]
+				    )
+

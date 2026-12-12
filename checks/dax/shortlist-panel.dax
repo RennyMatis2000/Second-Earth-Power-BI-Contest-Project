@@ -1,0 +1,117 @@
+DEFINE
+    VAR drill = TREATAS ( { "TOI-700 d" }, FactPlanet[PlanetName] )
+    VAR remeasure = TREATAS ( { "Re-measure first" }, SeatPoint[ActionTier] )
+    VAR extrapolated = TREATAS ( { "Zone extrapolated" }, SeatFlag[Flag] )
+    VAR firstSeat = TREATAS ( { "Kepler-1649 c" }, SeatPoint[PlanetName] )
+    VAR observeNow = TREATAS ( { "Observe now" }, SeatPoint[ActionTier] )
+    VAR sizeEstimated = TREATAS ( { "Size estimated" }, SeatFlag[Flag] )
+EVALUATE
+UNION (
+    ROW (
+        "step", 0,
+        "state", "default",
+        "title", [Seat Shown Name],
+        "rank", [Seat Panel Rank],
+        "size", [Seat Size Text],
+        "starlight", [Seat Starlight Text],
+        "star", [Seat Star Text],
+        "distance", [Seat Distance Text],
+        "zone", [Seat Zone Text],
+        "settle", [Seat Settling Text],
+        "note", [Seat Range Note],
+        "alt", [Alt Seat Panel]
+    ),
+    SUMMARIZECOLUMNS (
+        drill,
+        "step", 1,
+        "state", "drill TOI-700 d",
+        "title", [Seat Shown Name],
+        "rank", [Seat Panel Rank],
+        "size", [Seat Size Text],
+        "starlight", [Seat Starlight Text],
+        "star", [Seat Star Text],
+        "distance", [Seat Distance Text],
+        "zone", [Seat Zone Text],
+        "settle", [Seat Settling Text],
+        "note", [Seat Range Note],
+        "alt", [Alt Seat Panel]
+    ),
+    SUMMARIZECOLUMNS (
+        remeasure,
+        "step", 2,
+        "state", "tier Re-measure first",
+        "title", [Seat Shown Name],
+        "rank", [Seat Panel Rank],
+        "size", [Seat Size Text],
+        "starlight", [Seat Starlight Text],
+        "star", [Seat Star Text],
+        "distance", [Seat Distance Text],
+        "zone", [Seat Zone Text],
+        "settle", [Seat Settling Text],
+        "note", [Seat Range Note],
+        "alt", [Alt Seat Panel]
+    ),
+    SUMMARIZECOLUMNS (
+        extrapolated,
+        "step", 3,
+        "state", "flag Zone extrapolated",
+        "title", [Seat Shown Name],
+        "rank", [Seat Panel Rank],
+        "size", [Seat Size Text],
+        "starlight", [Seat Starlight Text],
+        "star", [Seat Star Text],
+        "distance", [Seat Distance Text],
+        "zone", [Seat Zone Text],
+        "settle", [Seat Settling Text],
+        "note", [Seat Range Note],
+        "alt", [Alt Seat Panel]
+    ),
+    SUMMARIZECOLUMNS (
+        drill,
+        firstSeat,
+        "step", 4,
+        "state", "drill TOI-700 d, then seat Kepler-1649 c",
+        "title", [Seat Shown Name],
+        "rank", [Seat Panel Rank],
+        "size", [Seat Size Text],
+        "starlight", [Seat Starlight Text],
+        "star", [Seat Star Text],
+        "distance", [Seat Distance Text],
+        "zone", [Seat Zone Text],
+        "settle", [Seat Settling Text],
+        "note", [Seat Range Note],
+        "alt", [Alt Seat Panel]
+    ),
+    SUMMARIZECOLUMNS (
+        observeNow,
+        sizeEstimated,
+        "step", 5,
+        "state", "tier Observe now and flag Size estimated",
+        "title", [Seat Shown Name],
+        "rank", [Seat Panel Rank],
+        "size", [Seat Size Text],
+        "starlight", [Seat Starlight Text],
+        "star", [Seat Star Text],
+        "distance", [Seat Distance Text],
+        "zone", [Seat Zone Text],
+        "settle", [Seat Settling Text],
+        "note", [Seat Range Note],
+        "alt", [Alt Seat Panel]
+    ),
+    SELECTCOLUMNS (
+        SUMMARIZE ( _Shortlist, _Shortlist[ShortlistRank], _Shortlist[PlanetName] ),
+        "step", 10 + _Shortlist[ShortlistRank],
+        "state", "seat " & _Shortlist[PlanetName],
+        "title", [Seat Shown Name],
+        "rank", [Seat Panel Rank],
+        "size", [Seat Size Text],
+        "starlight", [Seat Starlight Text],
+        "star", [Seat Star Text],
+        "distance", [Seat Distance Text],
+        "zone", [Seat Zone Text],
+        "settle", [Seat Settling Text],
+        "note", [Seat Range Note],
+        "alt", [Alt Seat Panel]
+    )
+)
+ORDER BY [step]

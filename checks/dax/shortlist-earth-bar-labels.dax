@@ -1,0 +1,7 @@
+EVALUATE
+SELECTCOLUMNS (
+    VALUES ( EarthBar[Bar] ),
+    "bar", EarthBar[Bar],
+    "label", [Earth Bar Label]
+)
+ORDER BY [bar]

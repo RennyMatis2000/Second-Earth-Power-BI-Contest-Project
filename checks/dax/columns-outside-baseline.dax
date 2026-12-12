@@ -1,0 +1,29 @@
+EVALUATE
+VAR outside =
+    FILTER ( FactPlanet, NOT FactPlanet[IsBaselineCandidate] )
+RETURN
+    ROW (
+        "RadiusLo", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[RadiusLo] ) ) ) + 0,
+        "RadiusHi", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[RadiusHi] ) ) ) + 0,
+        "StarlightLo", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[StarlightLo] ) ) ) + 0,
+        "StarlightHi", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[StarlightHi] ) ) ) + 0,
+        "RadiusRangeKnown", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[RadiusRangeKnown] ) ) ) + 0,
+        "StarlightRangeKnown", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[StarlightRangeKnown] ) ) ) + 0,
+        "ChanceRocky", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[ChanceRocky] ) ) ) + 0,
+        "ChanceInZone", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[ChanceInZone] ) ) ) + 0,
+        "ZonePosHot", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[ZonePosHot] ) ) ) + 0,
+        "ZonePosCold", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[ZonePosCold] ) ) ) + 0,
+        "ActionTier", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[ActionTier] ) ) ) + 0,
+        "ActionTierOrder", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[ActionTierOrder] ) ) ) + 0,
+        "TierReason", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[TierReason] ) ) ) + 0,
+        "SettlingMeasurement", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[SettlingMeasurement] ) ) ) + 0,
+        "ShortlistRank", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[ShortlistRank] ) ) ) + 0,
+        "ZoneFlag", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[ZoneFlag] ) ) ) + 0,
+        "RankedName", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[RankedName] ) ) ) + 0,
+        "Transits", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[Transits] ) ) ) + 0,
+        "ZoneChanceBand", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[ZoneChanceBand] ) ) ) + 0,
+        "FlaggedName", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[FlaggedName] ) ) ) + 0,
+        "SeatRowRadius", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[SeatRowRadius] ) ) ) + 0,
+        "SeatTrueAngle", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[SeatTrueAngle] ) ) ) + 0,
+        "SeatAngle", COUNTROWS ( FILTER ( outside, NOT ISBLANK ( FactPlanet[SeatAngle] ) ) ) + 0
+    )

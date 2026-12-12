@@ -1,0 +1,133 @@
+DEFINE
+    VAR drill = TREATAS ( { "TOI-700 d" }, FactPlanet[PlanetName] )
+    VAR remeasure = TREATAS ( { "Re-measure first" }, SeatPoint[ActionTier] )
+    VAR extrapolated = TREATAS ( { "Zone extrapolated" }, SeatFlag[Flag] )
+    VAR firstSeat = TREATAS ( { "Kepler-1649 c" }, SeatPoint[PlanetName] )
+    VAR observeNow = TREATAS ( { "Observe now" }, SeatPoint[ActionTier] )
+    VAR sizeEstimated = TREATAS ( { "Size estimated" }, SeatFlag[Flag] )
+EVALUATE
+UNION (
+    CALCULATETABLE (
+        SELECTCOLUMNS (
+            VALUES ( EarthBar[Bar] ),
+            "bar", EarthBar[Bar],
+            "step", 0,
+            "state", "default",
+            "planet", [Seat Shown Name],
+            "value", [Earth Bar Value],
+            "low", [Earth Bar Low],
+            "high", [Earth Bar High],
+            "anchor", [Earth Bar Anchor],
+            "label", [Earth Bar Label],
+            "measure", "Alt Seat Earth Bars",
+            "alt_text", [Alt Seat Earth Bars]
+        )
+    ),
+    CALCULATETABLE (
+        SELECTCOLUMNS (
+            VALUES ( EarthBar[Bar] ),
+            "bar", EarthBar[Bar],
+            "step", 1,
+            "state", "drill TOI-700 d",
+            "planet", [Seat Shown Name],
+            "value", [Earth Bar Value],
+            "low", [Earth Bar Low],
+            "high", [Earth Bar High],
+            "anchor", [Earth Bar Anchor],
+            "label", [Earth Bar Label],
+            "measure", "Alt Seat Earth Bars",
+            "alt_text", [Alt Seat Earth Bars]
+        ),
+        drill
+    ),
+    CALCULATETABLE (
+        SELECTCOLUMNS (
+            VALUES ( EarthBar[Bar] ),
+            "bar", EarthBar[Bar],
+            "step", 2,
+            "state", "tier Re-measure first",
+            "planet", [Seat Shown Name],
+            "value", [Earth Bar Value],
+            "low", [Earth Bar Low],
+            "high", [Earth Bar High],
+            "anchor", [Earth Bar Anchor],
+            "label", [Earth Bar Label],
+            "measure", "Alt Seat Earth Bars",
+            "alt_text", [Alt Seat Earth Bars]
+        ),
+        remeasure
+    ),
+    CALCULATETABLE (
+        SELECTCOLUMNS (
+            VALUES ( EarthBar[Bar] ),
+            "bar", EarthBar[Bar],
+            "step", 3,
+            "state", "flag Zone extrapolated",
+            "planet", [Seat Shown Name],
+            "value", [Earth Bar Value],
+            "low", [Earth Bar Low],
+            "high", [Earth Bar High],
+            "anchor", [Earth Bar Anchor],
+            "label", [Earth Bar Label],
+            "measure", "Alt Seat Earth Bars",
+            "alt_text", [Alt Seat Earth Bars]
+        ),
+        extrapolated
+    ),
+    CALCULATETABLE (
+        SELECTCOLUMNS (
+            VALUES ( EarthBar[Bar] ),
+            "bar", EarthBar[Bar],
+            "step", 4,
+            "state", "drill TOI-700 d, then seat Kepler-1649 c",
+            "planet", [Seat Shown Name],
+            "value", [Earth Bar Value],
+            "low", [Earth Bar Low],
+            "high", [Earth Bar High],
+            "anchor", [Earth Bar Anchor],
+            "label", [Earth Bar Label],
+            "measure", "Alt Seat Earth Bars",
+            "alt_text", [Alt Seat Earth Bars]
+        ),
+        drill, firstSeat
+    ),
+    CALCULATETABLE (
+        SELECTCOLUMNS (
+            VALUES ( EarthBar[Bar] ),
+            "bar", EarthBar[Bar],
+            "step", 5,
+            "state", "tier Observe now and flag Size estimated",
+            "planet", [Seat Shown Name],
+            "value", [Earth Bar Value],
+            "low", [Earth Bar Low],
+            "high", [Earth Bar High],
+            "anchor", [Earth Bar Anchor],
+            "label", [Earth Bar Label],
+            "measure", "Alt Seat Earth Bars",
+            "alt_text", [Alt Seat Earth Bars]
+        ),
+        observeNow, sizeEstimated
+    ),
+    SELECTCOLUMNS (
+        GENERATE (
+            SUMMARIZE ( _Shortlist, _Shortlist[ShortlistRank], _Shortlist[PlanetName] ),
+            SELECTCOLUMNS (
+                VALUES ( EarthBar[Bar] ),
+                "bar", EarthBar[Bar],
+                "step", 10 + _Shortlist[ShortlistRank],
+                "state", "seat " & _Shortlist[PlanetName],
+                "planet", [Seat Shown Name],
+                "value", [Earth Bar Value],
+                "low", [Earth Bar Low],
+                "high", [Earth Bar High],
+                "anchor", [Earth Bar Anchor],
+                "label", [Earth Bar Label],
+                "measure", "Alt Seat Earth Bars",
+                "alt_text", [Alt Seat Earth Bars]
+            )
+        ),
+        "bar", [bar], "step", [step], "state", [state], "planet", [planet],
+        "value", [value], "low", [low], "high", [high], "anchor", [anchor], "label", [label], "measure", [measure], "alt_text", [alt_text]
+    )
+)
+ORDER BY [step], [bar]

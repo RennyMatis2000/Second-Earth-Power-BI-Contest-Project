@@ -1,0 +1,72 @@
+/// One row per discovery method, facility and telescope
+table DimDiscovery
+	lineageTag: 180c6abd-acb4-4eef-9203-3aa2da604d58
+
+	/// Unique discovery key
+	column DiscoveryKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5ca03155-9076-44ed-899d-f3252815353e
+		summarizeBy: none
+		sourceColumn: DiscoveryKey
+
+	/// How the planet was found: Transit, Radial Velocity, Microlensing, Imaging and others
+	column DiscoveryMethod
+		dataType: string
+		lineageTag: 4e4bc7dd-5046-4e20-8fcb-cc9ffbfa52e5
+		summarizeBy: none
+		sourceColumn: DiscoveryMethod
+
+	/// Observatory or mission that made the discovery
+	column Facility
+		dataType: string
+		lineageTag: 685530a0-3379-4817-be88-fc46cbdaedec
+		summarizeBy: none
+		sourceColumn: Facility
+
+	/// Telescope used
+	column Telescope
+		dataType: string
+		lineageTag: a5aa7771-34f0-4189-a3ad-c8800314ec20
+		summarizeBy: none
+		sourceColumn: Telescope
+
+	/// Kepler, K2, TESS, Other space or Ground-based
+	column Mission
+		dataType: string
+		lineageTag: 898bceaf-10bd-4708-bcd8-3303362f3b41
+		summarizeBy: none
+		sourceColumn: Mission
+
+	/// Order of the method group: 1 Transit, 2 Radial velocity, 3 Other methods; MethodGroup sorts by it
+	column MethodGroupOrder = SWITCH ( DimDiscovery[DiscoveryMethod], "Transit", 1, "Radial Velocity", 2, 3 )
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 52943e84-7361-4c70-ace5-9f1a76913f87
+		summarizeBy: none
+
+	/// Transit for the Transit method only, Radial velocity for Radial Velocity, Other methods for every other method (Transit Timing Variations included)
+	column MethodGroup = SWITCH ( DimDiscovery[MethodGroupOrder], 1, "Transit", 2, "Radial velocity", "Other methods" )
+		dataType: string
+		lineageTag: f7a37b57-159d-479c-a4e0-4ebb366e4676
+		summarizeBy: none
+		sortByColumn: MethodGroupOrder
+
+	partition DimDiscovery = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolder & "DimDiscovery.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"DiscoveryKey", Int64.Type},
+				        {"DiscoveryMethod", type text},
+				        {"Facility", type text},
+				        {"Telescope", type text},
+				        {"Mission", type text}
+				    }, "en-US")
+				in
+				    Typed
+

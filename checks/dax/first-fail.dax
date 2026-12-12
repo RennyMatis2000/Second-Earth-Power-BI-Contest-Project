@@ -1,0 +1,7 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    FactPlanet[FirstFailOrder],
+    FactPlanet[FirstFail],
+    "planets", COUNTROWS ( FactPlanet )
+)
+ORDER BY FactPlanet[FirstFailOrder]

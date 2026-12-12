@@ -1,0 +1,7 @@
+EVALUATE
+ROW (
+    "pick", [Evidence Pick],
+    "rest", [Evidence Headline Rest],
+    "headline", [Evidence Headline],
+    "story", [Evidence Story]
+)

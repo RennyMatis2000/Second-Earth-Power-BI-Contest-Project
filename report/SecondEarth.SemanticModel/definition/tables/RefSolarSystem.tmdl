@@ -1,0 +1,183 @@
+/// Our own solar system in the same units, for comparing with Earth. Not related to other tables
+table RefSolarSystem
+	lineageTag: 08a7d74b-7b10-4587-ba7e-6578e066edda
+
+	/// Solar system planet
+	column PlanetName
+		dataType: string
+		lineageTag: 82437513-00a9-4be5-92cb-fa647ba06911
+		summarizeBy: none
+		sourceColumn: PlanetName
+
+	/// Orbit length in days
+	column OrbitalPeriodDays
+		dataType: double
+		lineageTag: 355e804c-38f3-4b6a-afc3-68ae9b4f7b4a
+		summarizeBy: none
+		sourceColumn: OrbitalPeriodDays
+
+	/// Average distance from the Sun in AU
+	column OrbitDistanceAU
+		dataType: double
+		lineageTag: 7d1e7fbe-5de9-44a6-9a59-1f3b603c3468
+		summarizeBy: none
+		sourceColumn: OrbitDistanceAU
+
+	/// Size in Earth radii
+	column RadiusEarth
+		dataType: double
+		lineageTag: 0c507f5b-d7d6-4236-90d5-6f89034793a3
+		summarizeBy: none
+		sourceColumn: RadiusEarth
+
+	/// Mass in Earth masses
+	column MassEarth
+		dataType: double
+		lineageTag: 4d9e4842-0a90-44cd-847d-38e584308a5c
+		summarizeBy: none
+		sourceColumn: MassEarth
+
+	/// Orbit shape. 0 = circle
+	column Eccentricity
+		dataType: double
+		lineageTag: 65ab97fe-7483-4aa5-a5bd-a587c669b885
+		summarizeBy: none
+		sourceColumn: Eccentricity
+
+	/// Temperature with no atmosphere, in kelvin
+	column EquilibriumTempK
+		dataType: double
+		lineageTag: 514aa6ce-198a-4836-89e8-74063d60f42a
+		summarizeBy: none
+		sourceColumn: EquilibriumTempK
+
+	/// Starlight received. Earth = 1
+	column Insolation
+		dataType: double
+		lineageTag: 531103ad-2187-4477-96a3-0c700de0c4ad
+		summarizeBy: none
+		sourceColumn: Insolation
+
+	/// Always Sun
+	column StarName
+		dataType: string
+		lineageTag: f586d581-e542-47d6-a647-7d072d0be53f
+		summarizeBy: none
+		sourceColumn: StarName
+
+	/// The Sun's temperature in kelvin
+	column StarTempK
+		dataType: double
+		lineageTag: c371eab9-01db-48b6-8cfa-e395ee4cf6bf
+		summarizeBy: none
+		sourceColumn: StarTempK
+
+	/// Hot edge of the Sun's habitable zone. Earth = 1
+	column HZInnerFlux
+		dataType: double
+		lineageTag: 86b85410-a970-4267-b96f-755dea1c95a7
+		summarizeBy: none
+		sourceColumn: HZInnerFlux
+
+	/// Cold edge of the Sun's habitable zone. Earth = 1
+	column HZOuterFlux
+		dataType: double
+		lineageTag: 62c96df3-4cda-4172-839c-58397e04b263
+		summarizeBy: none
+		sourceColumn: HZOuterFlux
+
+	/// Too hot, In zone or Too cold
+	column HZStatus
+		dataType: string
+		lineageTag: 94b0693e-7df9-4380-933f-3908a0a79bba
+		summarizeBy: none
+		sourceColumn: HZStatus
+
+	/// 0 = hot edge, 1 = cold edge
+	column HZPosition
+		dataType: double
+		lineageTag: 159fe581-cc85-41d2-b671-af0afcfe22e3
+		summarizeBy: none
+		sourceColumn: HZPosition
+
+	/// Habitable-zone certainty (no uncertainty for solar system planets)
+	column HZCertainty
+		dataType: string
+		lineageTag: 23121a48-1bdd-4a3a-835f-af2df34529e2
+		summarizeBy: none
+		sourceColumn: HZCertainty
+
+	/// What SizeClass was judged on
+	column SizeBasis
+		dataType: string
+		lineageTag: 11c16920-556c-4890-a95d-4f2e515f5d78
+		summarizeBy: none
+		sourceColumn: SizeBasis
+
+	/// Planet type
+	column SizeClass
+		dataType: string
+		lineageTag: 11f72004-008b-47e7-a9e4-a1cd2af23ab0
+		summarizeBy: none
+		sourceColumn: SizeClass
+
+	/// Rocky-size certainty
+	column RockyCertainty
+		dataType: string
+		lineageTag: 79225671-f14e-4728-b342-190850d51a57
+		summarizeBy: none
+		sourceColumn: RockyCertainty
+
+	/// Would meet the baseline definition
+	column IsBaselineCandidate
+		dataType: boolean
+		lineageTag: 36b01f31-c52a-414d-9211-57886ceee3c2
+		summarizeBy: none
+		sourceColumn: IsBaselineCandidate
+
+	/// High, Medium, Low or blank
+	column CandidateConfidence
+		dataType: string
+		lineageTag: 19550656-5a03-4fc8-b4fb-9311cb2430ec
+		summarizeBy: none
+		sourceColumn: CandidateConfidence
+
+	/// 0-1 score. Earth = 1
+	column EarthSimilarity
+		dataType: double
+		lineageTag: 1f706771-5e09-4e99-8712-1cf4b7aa68ab
+		summarizeBy: none
+		sourceColumn: EarthSimilarity
+
+	partition RefSolarSystem = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolder & "RefSolarSystem.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"PlanetName", type text},
+				        {"OrbitalPeriodDays", type number},
+				        {"OrbitDistanceAU", type number},
+				        {"RadiusEarth", type number},
+				        {"MassEarth", type number},
+				        {"Eccentricity", type number},
+				        {"EquilibriumTempK", type number},
+				        {"Insolation", type number},
+				        {"StarName", type text},
+				        {"StarTempK", type number},
+				        {"HZInnerFlux", type number},
+				        {"HZOuterFlux", type number},
+				        {"HZStatus", type text},
+				        {"HZPosition", type number},
+				        {"HZCertainty", type text},
+				        {"SizeBasis", type text},
+				        {"SizeClass", type text},
+				        {"RockyCertainty", type text},
+				        {"IsBaselineCandidate", type logical},
+				        {"CandidateConfidence", type text},
+				        {"EarthSimilarity", type number}
+				    }, "en-US")
+				in
+				    Typed
+

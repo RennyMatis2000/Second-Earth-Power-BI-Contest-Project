@@ -1,0 +1,66 @@
+/// The Census's slice dividers as points, 60 per divider per arrangement, from radius 20 to 408 along each slice's start angle; no relationship
+table DividerPoint
+	lineageTag: df5a5ed9-153f-4391-967f-fcc1f42c0bcb
+
+	/// Star type or Distance
+	column Arrangement
+		dataType: string
+		lineageTag: c12c3386-e1cd-4428-a677-2d869db711ee
+		summarizeBy: none
+		sourceColumn: [Arrangement]
+
+	/// The slice whose start the divider marks
+	column SliceKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e68e9464-63e7-4f3c-8550-437880482d42
+		summarizeBy: none
+		sourceColumn: [SliceKey]
+
+	/// The divider's angle, degrees clockwise from 12 o'clock
+	column Angle
+		dataType: double
+		isHidden
+		lineageTag: 36c2052b-6651-460e-b084-5aaa6c1ae15d
+		summarizeBy: none
+		sourceColumn: [Angle]
+
+	/// The point's place along the divider, 0 at the centre end
+	column Seq
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e8ea5b87-4c62-488e-b9d7-1a15d57b1e95
+		summarizeBy: none
+		sourceColumn: [Seq]
+
+	/// The point's x in The Census's chart units
+	column X
+		dataType: double
+		lineageTag: 53e6f91d-e72d-4310-9e11-de95c46870af
+		summarizeBy: none
+		sourceColumn: [X]
+
+	/// The point's y in The Census's chart units
+	column Y
+		dataType: double
+		lineageTag: e71dd059-1ad9-4c51-982b-4c38bf7ae951
+		summarizeBy: none
+		sourceColumn: [Y]
+
+	partition DividerPoint = calculated
+		mode: import
+		source =
+				GENERATE (
+				    SELECTCOLUMNS ( Slice, "Arrangement", Slice[Arrangement], "SliceKey", Slice[SliceKey], "Angle", Slice[AngleStart] ),
+				    VAR angle = [Angle]
+				    RETURN
+				        SELECTCOLUMNS (
+				            GENERATESERIES ( 0, 59, 1 ),
+				            "Seq", [Value],
+				            "X", ( 20 + [Value] * ( 408 - 20 ) / 59 ) * SIN ( RADIANS ( angle ) ),
+				            "Y", ( 20 + [Value] * ( 408 - 20 ) / 59 ) * COS ( RADIANS ( angle ) )
+				        )
+				)
+

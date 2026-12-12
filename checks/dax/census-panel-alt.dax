@@ -1,0 +1,385 @@
+EVALUATE
+UNION (
+    ROW (
+        "order", 1,
+        "selection", "all",
+        "measure", "Alt Panel",
+        "alt_text", [Alt Panel]
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 2,
+            "selection", "Transit",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        FactPlanet[MethodGroup] = "Transit"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 3,
+            "selection", "Radial velocity",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        FactPlanet[MethodGroup] = "Radial velocity"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 4,
+            "selection", "Other ways",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        FactPlanet[MethodGroup] = "Other ways"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 5,
+            "selection", "Red dwarfs",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Red dwarfs"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 6,
+            "selection", "Orange dwarfs",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Orange dwarfs"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 7,
+            "selection", "Sun-like stars",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Sun-like stars"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 8,
+            "selection", "Hotter stars",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Hotter stars"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 9,
+            "selection", "Within 50 light years",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Within 50 light years"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 10,
+            "selection", "50 to 500 light years",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "50 to 500 light years"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 11,
+            "selection", "Beyond 500 light years",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Beyond 500 light years"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 12,
+            "selection", "Sun-like stars by radial velocity",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Sun-like stars",
+        FactPlanet[MethodGroup] = "Radial velocity"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 13,
+            "selection", "Proxima Cen b",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        FactPlanet[PlanetName] = "Proxima Cen b"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 14,
+            "selection", "Kepler-1649 c",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        FactPlanet[PlanetName] = "Kepler-1649 c"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 15,
+            "selection", "51 Peg b",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        FactPlanet[PlanetName] = "51 Peg b"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 16,
+            "selection", "Red dwarfs by transit",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Red dwarfs",
+        FactPlanet[MethodGroup] = "Transit"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 17,
+            "selection", "Red dwarfs by radial velocity",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Red dwarfs",
+        FactPlanet[MethodGroup] = "Radial velocity"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 18,
+            "selection", "Red dwarfs another way",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Red dwarfs",
+        FactPlanet[MethodGroup] = "Other ways"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 19,
+            "selection", "Orange dwarfs by transit",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Orange dwarfs",
+        FactPlanet[MethodGroup] = "Transit"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 20,
+            "selection", "Orange dwarfs by radial velocity",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Orange dwarfs",
+        FactPlanet[MethodGroup] = "Radial velocity"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 21,
+            "selection", "Orange dwarfs another way",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Orange dwarfs",
+        FactPlanet[MethodGroup] = "Other ways"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 22,
+            "selection", "Sun-like stars by transit",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Sun-like stars",
+        FactPlanet[MethodGroup] = "Transit"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 23,
+            "selection", "Sun-like stars another way",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Sun-like stars",
+        FactPlanet[MethodGroup] = "Other ways"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 24,
+            "selection", "Hotter stars by transit",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Hotter stars",
+        FactPlanet[MethodGroup] = "Transit"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 25,
+            "selection", "Hotter stars by radial velocity",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Hotter stars",
+        FactPlanet[MethodGroup] = "Radial velocity"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 26,
+            "selection", "Hotter stars another way",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Hotter stars",
+        FactPlanet[MethodGroup] = "Other ways"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 27,
+            "selection", "Within 50 light years by transit",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Within 50 light years",
+        FactPlanet[MethodGroup] = "Transit",
+        Arrangement[Arrangement] = "Distance"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 28,
+            "selection", "Within 50 light years by radial velocity",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Within 50 light years",
+        FactPlanet[MethodGroup] = "Radial velocity",
+        Arrangement[Arrangement] = "Distance"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 29,
+            "selection", "Within 50 light years another way",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Within 50 light years",
+        FactPlanet[MethodGroup] = "Other ways",
+        Arrangement[Arrangement] = "Distance"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 30,
+            "selection", "50 to 500 light years by transit",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "50 to 500 light years",
+        FactPlanet[MethodGroup] = "Transit",
+        Arrangement[Arrangement] = "Distance"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 31,
+            "selection", "50 to 500 light years by radial velocity",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "50 to 500 light years",
+        FactPlanet[MethodGroup] = "Radial velocity",
+        Arrangement[Arrangement] = "Distance"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 32,
+            "selection", "50 to 500 light years another way",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "50 to 500 light years",
+        FactPlanet[MethodGroup] = "Other ways",
+        Arrangement[Arrangement] = "Distance"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 33,
+            "selection", "Beyond 500 light years by transit",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Beyond 500 light years",
+        FactPlanet[MethodGroup] = "Transit",
+        Arrangement[Arrangement] = "Distance"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 34,
+            "selection", "Beyond 500 light years by radial velocity",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Beyond 500 light years",
+        FactPlanet[MethodGroup] = "Radial velocity",
+        Arrangement[Arrangement] = "Distance"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 35,
+            "selection", "Beyond 500 light years another way",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Slice[SliceName] = "Beyond 500 light years",
+        FactPlanet[MethodGroup] = "Other ways",
+        Arrangement[Arrangement] = "Distance"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 36,
+            "selection", "Distance: all",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Arrangement[Arrangement] = "Distance"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 37,
+            "selection", "Distance: Transit",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Arrangement[Arrangement] = "Distance",
+        FactPlanet[MethodGroup] = "Transit"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 38,
+            "selection", "Distance: Radial velocity",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Arrangement[Arrangement] = "Distance",
+        FactPlanet[MethodGroup] = "Radial velocity"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 39,
+            "selection", "Distance: Other ways",
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        Arrangement[Arrangement] = "Distance",
+        FactPlanet[MethodGroup] = "Other ways"
+    )
+)
+ORDER BY [order]

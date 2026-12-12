@@ -1,0 +1,5 @@
+EVALUATE
+ROW (
+    "measure", "Alt Zone Strip",
+    "alt_text", [Alt Zone Strip]
+)

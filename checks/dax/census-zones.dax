@@ -1,0 +1,14 @@
+EVALUATE
+CALCULATETABLE (
+    ADDCOLUMNS (
+        CALCULATETABLE ( VALUES ( Slice[SliceName] ), Slice[Arrangement] = "Star type" ),
+        "order", CALCULATE ( MIN ( Slice[SliceOrder] ) ),
+        "in_zone", [Slice In Zone],
+        "placed", [Slice Placed],
+        "rate", [Slice In Zone Rate],
+        "label", [Slice Label],
+        "axis_end", [Slice Rate Axis End]
+    ),
+    TREATAS ( { "Star type" }, Arrangement[Arrangement] )
+)
+ORDER BY [order]

@@ -1,0 +1,69 @@
+EVALUATE
+UNION (
+    SELECTCOLUMNS (
+        GENERATE (
+            VALUES ( FactPlanet[MethodGroup] ),
+            CALCULATETABLE (
+                ADDCOLUMNS (
+                    CALCULATETABLE ( VALUES ( Slice[SliceName] ), Slice[Arrangement] = "Star type" ),
+                    "order", CALCULATE ( MIN ( Slice[SliceOrder] ) ),
+                    "in_zone", [Slice In Zone],
+                    "placed", [Slice Placed],
+                    "rate", [Slice In Zone Rate],
+                    "axis_end", [Slice Rate Axis End]
+                ),
+                TREATAS ( { "Star type" }, Arrangement[Arrangement] )
+            )
+        ),
+        "filter", FactPlanet[MethodGroup],
+        "order", [order],
+        "SliceName", Slice[SliceName],
+        "in_zone", [in_zone],
+        "placed", [placed],
+        "rate", [rate],
+        "axis_end", [axis_end]
+    ),
+    SELECTCOLUMNS (
+        CALCULATETABLE (
+            ADDCOLUMNS (
+                CALCULATETABLE ( VALUES ( Slice[SliceName] ), Slice[Arrangement] = "Star type" ),
+                "order", CALCULATE ( MIN ( Slice[SliceOrder] ) ),
+                "in_zone", [Slice In Zone],
+                "placed", [Slice Placed],
+                "rate", [Slice In Zone Rate],
+                "axis_end", [Slice Rate Axis End]
+            ),
+            TREATAS ( { "Star type" }, Arrangement[Arrangement] ),
+            TREATAS ( { 1998 }, DimYear[Year] )
+        ),
+        "filter", "Year 1998",
+        "order", [order],
+        "SliceName", Slice[SliceName],
+        "in_zone", [in_zone],
+        "placed", [placed],
+        "rate", [rate],
+        "axis_end", [axis_end]
+    ),
+    SELECTCOLUMNS (
+        CALCULATETABLE (
+            ADDCOLUMNS (
+                CALCULATETABLE ( VALUES ( Slice[SliceName] ), Slice[Arrangement] = "Star type" ),
+                "order", CALCULATE ( MIN ( Slice[SliceOrder] ) ),
+                "in_zone", [Slice In Zone],
+                "placed", [Slice Placed],
+                "rate", [Slice In Zone Rate],
+                "axis_end", [Slice Rate Axis End]
+            ),
+            TREATAS ( { "Star type" }, Arrangement[Arrangement] ),
+            TREATAS ( { 1992 }, DimYear[Year] )
+        ),
+        "filter", "Year 1992",
+        "order", [order],
+        "SliceName", Slice[SliceName],
+        "in_zone", [in_zone],
+        "placed", [placed],
+        "rate", [rate],
+        "axis_end", [axis_end]
+    )
+)
+ORDER BY [filter], [order]

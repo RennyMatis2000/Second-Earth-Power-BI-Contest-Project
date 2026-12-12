@@ -1,0 +1,10 @@
+EVALUATE
+SELECTCOLUMNS(
+    FILTER(FactPlanet, NOT ISBLANK(FactPlanet[EarthSimilarity])),
+    "key", FactPlanet[PlanetKey],
+    "esi",
+        VAR R = FactPlanet[RadiusEarth]
+        VAR S = FactPlanet[Insolation]
+        RETURN 1 - SQRT(0.5 * (POWER((R - 1) / (R + 1), 2) + POWER((S - 1) / (S + 1), 2)))
+)
+ORDER BY [key]

@@ -1,0 +1,25 @@
+/// The rank-by switch's three steps in order, One score alone, Measured sizes only and Certainty check; no relationship, so selecting a step filters nothing but tells the Shortlist's rank, colour and band measures which ranking to show
+table RankBy
+	lineageTag: b8018003-2ba5-4ace-9f00-2d32f74fa06a
+
+	/// The step's place on the switch, 1 to 3
+	column StepOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6359a7b3-1652-428e-8f49-64589ea7965f
+		summarizeBy: none
+		sourceColumn: [StepOrder]
+
+	/// The step's name, the label of its button, sorted by StepOrder
+	column Step
+		dataType: string
+		lineageTag: cfb0bdfe-eeb1-465b-8b46-a91e8e71c3a8
+		summarizeBy: none
+		sourceColumn: [Step]
+		sortByColumn: StepOrder
+
+	partition RankBy = calculated
+		mode: import
+		source = DATATABLE ( "Step", STRING, "StepOrder", INTEGER, { { "One score alone", 1 }, { "Measured sizes only", 2 }, { "Certainty check", 3 } } )
+

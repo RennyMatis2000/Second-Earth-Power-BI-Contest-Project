@@ -1,0 +1,48 @@
+EVALUATE
+UNION (
+    CALCULATETABLE (
+        ROW (
+            "step", 1, "state", "card TOI-700 d",
+            "count", [File Planet Count], "key", [File Planet Key], "title", [File Title],
+            "star_line", [File Star Line], "verdict", [File Verdict], "reason", [File Reason],
+            "size", [File Size Text], "chance_rocky", [File Chance Rocky Text], "chance_zone", [File Chance Zone Text],
+            "testable", [File Testable], "settling", [File Settling],
+            "size_bar", [File Size Bar], "zone_bar", [File Zone Bar]
+        ),
+        TREATAS ( { ( "TOI-700 d", "yes" ) }, FactPlanet[FlaggedName], FactPlanet[Transits] )
+    ),
+    CALCULATETABLE (
+        ROW (
+            "step", 2, "state", "card Kepler-1649 c",
+            "count", [File Planet Count], "key", [File Planet Key], "title", [File Title],
+            "star_line", [File Star Line], "verdict", [File Verdict], "reason", [File Reason],
+            "size", [File Size Text], "chance_rocky", [File Chance Rocky Text], "chance_zone", [File Chance Zone Text],
+            "testable", [File Testable], "settling", [File Settling],
+            "size_bar", [File Size Bar], "zone_bar", [File Zone Bar]
+        ),
+        TREATAS ( { ( "Kepler-1649 c", "yes" ) }, FactPlanet[FlaggedName], FactPlanet[Transits] )
+    ),
+    CALCULATETABLE (
+        ROW (
+            "step", 3, "state", "card TRAPPIST-1 e",
+            "count", [File Planet Count], "key", [File Planet Key], "title", [File Title],
+            "star_line", [File Star Line], "verdict", [File Verdict], "reason", [File Reason],
+            "size", [File Size Text], "chance_rocky", [File Chance Rocky Text], "chance_zone", [File Chance Zone Text],
+            "testable", [File Testable], "settling", [File Settling],
+            "size_bar", [File Size Bar], "zone_bar", [File Zone Bar]
+        ),
+        TREATAS ( { ( "TRAPPIST-1 e ◇", "yes" ) }, FactPlanet[FlaggedName], FactPlanet[Transits] )
+    ),
+    CALCULATETABLE (
+        ROW (
+            "step", 4, "state", "card Kepler-1652 b",
+            "count", [File Planet Count], "key", [File Planet Key], "title", [File Title],
+            "star_line", [File Star Line], "verdict", [File Verdict], "reason", [File Reason],
+            "size", [File Size Text], "chance_rocky", [File Chance Rocky Text], "chance_zone", [File Chance Zone Text],
+            "testable", [File Testable], "settling", [File Settling],
+            "size_bar", [File Size Bar], "zone_bar", [File Zone Bar]
+        ),
+        TREATAS ( { ( "Kepler-1652 b", "yes" ) }, FactPlanet[FlaggedName], FactPlanet[Transits] )
+    )
+)
+ORDER BY [step]

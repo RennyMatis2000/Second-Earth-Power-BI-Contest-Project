@@ -1,0 +1,13 @@
+EVALUATE
+GENERATE (
+    VALUES ( RankBy[Step] ),
+    UNION (
+        ROW ( "measure", "Alt Missing Line", "alt_text", [Alt Missing Line] ),
+        ROW ( "measure", "Alt Page Navigator", "alt_text", [Alt Page Navigator] ),
+        ROW ( "measure", "Alt Rank By Switch", "alt_text", [Alt Rank By Switch] ),
+        ROW ( "measure", "Alt Ranked Table", "alt_text", [Alt Ranked Table] ),
+        ROW ( "measure", "Alt Shortlist Headline", "alt_text", [Alt Shortlist Headline] ),
+        ROW ( "measure", "Alt The Ask", "alt_text", [Alt The Ask] )
+    )
+)
+ORDER BY RankBy[Step], [measure]

@@ -1,0 +1,25 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( Arrangement[Arrangement] ),
+    "points",
+        CALCULATE ( COUNTROWS ( FILTER ( VALUES ( FactPlanet[PlanetKey] ), NOT ISBLANK ( [Divider Across] ) && NOT ISBLANK ( [Divider Up] ) ) ) ) + 0,
+    "plotted_rows",
+        CALCULATE ( COUNTROWS ( FILTER ( FactPlanet, NOT ISBLANK ( [Divider Across] ) && NOT ISBLANK ( [Divider Up] ) ) ) ) + 0,
+    "distinct_details",
+        CALCULATE (
+            COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( FILTER ( FactPlanet, NOT ISBLANK ( [Divider Across] ) && NOT ISBLANK ( [Divider Up] ) ), "detail", FactPlanet[PlanetKey] ) ) )
+        ) + 0,
+    "leader_points",
+        VAR shown = [Arrangement Shown]
+        VAR slices = COUNTROWS ( FILTER ( ALL ( Slice ), Slice[Arrangement] = shown ) )
+        RETURN
+            CALCULATE (
+                COUNTROWS (
+                    FILTER (
+                        VALUES ( FactPlanet[PlanetKey] ),
+                        FactPlanet[PlanetKey] > 60 * slices && NOT ISBLANK ( [Divider Across] )
+                    )
+                )
+            ) + 0
+)
+ORDER BY Arrangement[Arrangement]

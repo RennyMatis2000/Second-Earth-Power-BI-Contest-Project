@@ -1,0 +1,7 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( Arrangement[Arrangement] ),
+    "measure", "Alt Census Header",
+    "alt_text", [Alt Census Header]
+)
+ORDER BY Arrangement[Arrangement]

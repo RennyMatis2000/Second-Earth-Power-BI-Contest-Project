@@ -1,0 +1,72 @@
+/// The four nested stages of the Census funnel, each a subset of the one before, with the star-temperature range of the last stage; no relationship
+table FunnelStage
+	lineageTag: 8117a8d9-f6ba-48f6-9275-9f4dd441699d
+
+	/// 1 All planets, 2 Rocky-sized, 3 In zone, 4 Star in range; Stage sorts by it
+	column StageOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1b559f38-633d-432c-a89a-cd7a99683d9d
+		summarizeBy: none
+		sourceColumn: [StageOrder]
+
+	/// The stage's label, short enough for the funnel's label gutter; the in-zone stage names how many planets of any size are in their zone, counted at refresh
+	column Stage
+		dataType: string
+		lineageTag: 59bfd790-18d3-4e08-8c8f-62e92da0337c
+		summarizeBy: none
+		sourceColumn: [Stage]
+		sortByColumn: StageOrder
+
+	/// Coolest star the definition keeps, in kelvin
+	column StarTempMinK
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 8776c31c-144d-44cb-9f85-707dd79ac633
+		summarizeBy: none
+		sourceColumn: [StarTempMinK]
+
+	/// Hottest star the definition keeps, in kelvin
+	column StarTempMaxK
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 4e5ea859-edf9-45b2-80a2-36ab75aa2800
+		summarizeBy: none
+		sourceColumn: [StarTempMaxK]
+
+	partition FunnelStage = calculated
+		mode: import
+		source =
+				VAR StarTempMinK = 2300
+				VAR StarTempMaxK = 7500
+				VAR InZoneAnySize =
+				    CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[HZStatus] = "In zone" )
+				VAR Stages =
+				    DATATABLE (
+				        "StageOrder", INTEGER,
+				        "StageName", STRING,
+				        {
+				            { 1, "All planets" },
+				            { 2, "Rocky-sized" },
+				            { 3, "In zone" },
+				            { 4, "Star" }
+				        }
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        Stages,
+				        "StageOrder", [StageOrder],
+				        "Stage",
+				            SWITCH (
+				                [StageOrder],
+				                3, [StageName] & " (" & FORMAT ( InZoneAnySize, "#,0" ) & " any size)",
+				                4, [StageName] & " " & FORMAT ( StarTempMinK, "#,0" ) & " to " & FORMAT ( StarTempMaxK, "#,0" ) & " K",
+				                [StageName]
+				            ),
+				        "StarTempMinK", StarTempMinK,
+				        "StarTempMaxK", StarTempMaxK
+				    )
+

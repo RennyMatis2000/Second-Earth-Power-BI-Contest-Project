@@ -1,0 +1,43 @@
+EVALUATE
+VAR seatOneKey =
+    CALCULATE ( MAX ( FactPlanet[PlanetKey] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[ShortlistRank] = 1 )
+VAR outsideNames =
+    CALCULATETABLE ( VALUES ( FactPlanet[PlanetName] ), ISBLANK ( FactPlanet[ShortlistRank] ) )
+VAR cards =
+    ADDCOLUMNS (
+        outsideNames,
+        "shownKey", CALCULATE ( [File Planet Key] ),
+        "isShort",
+            CALCULATE (
+                [File Short Card]
+                    && NOT ISBLANK ( [File First Fail] )
+                    && ISBLANK ( [File Separator] )
+                    && ISBLANK ( [File Verdict] )
+                    && ISBLANK ( [File Reason] )
+                    && ISBLANK ( [File Settling] )
+                    && ISBLANK ( [File Size Text] )
+                    && ISBLANK ( [File Size Bar] )
+                    && ISBLANK ( [File Chance Zone Text] )
+                    && ISBLANK ( [File Zone Bar] )
+                    && ISBLANK ( [File Size Heading] )
+                    && ISBLANK ( [File Size Bar Heading] )
+                    && ISBLANK ( [File Zone Heading] )
+                    && ISBLANK ( [File Zone Bar Heading] )
+                    && [File Rule Colour] = "#FFFFFF"
+            )
+    )
+VAR named =
+    ADDCOLUMNS (
+        cards,
+        "shownName",
+            VAR shownKey = [shownKey]
+            RETURN
+                CALCULATE ( MAX ( FactPlanet[PlanetName] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = shownKey )
+    )
+RETURN
+    ROW (
+        "outside", COUNTROWS ( named ),
+        "own_name", COUNTROWS ( FILTER ( named, [shownName] = FactPlanet[PlanetName] ) ) + 0,
+        "short", COUNTROWS ( FILTER ( named, [isShort] ) ) + 0,
+        "seat_1", COUNTROWS ( FILTER ( named, [shownKey] = seatOneKey ) ) + 0
+    )

@@ -1,0 +1,1 @@
+EVALUATE ROW("planets", COUNTROWS(FactPlanet))

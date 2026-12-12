@@ -1,0 +1,122 @@
+{
+  "rules": [
+    {
+      "id": "AT_MOST_FIVE_VISIBLE_PAGES",
+      "name": "At most five visible pages",
+      "description": "Fair Play: the report shows at most five pages.",
+      "logType": "error",
+      "itemType": "Report",
+      "test": [
+        {
+          "<=": [
+            {"count": [{"filter": [{"part": "Pages"}, {"!=": [{"var": "visibility"}, "HiddenInViewMode"]}]}]},
+            5
+          ]
+        },
+        {},
+        true
+      ]
+    },
+    {
+      "id": "PAGES_1920_BY_1080",
+      "name": "Every page but a tooltip page is 1920 x 1080",
+      "description": "Fair Play: every page keeps the contest's canvas size; tooltip pages, which open only as hover cards, are exempt.",
+      "logType": "error",
+      "itemType": "Report",
+      "test": [
+        {
+          "map": [
+            {
+              "filter": [
+                {"part": "Pages"},
+                {
+                  "and": [
+                    {"!=": [{"var": "type"}, "Tooltip"]},
+                    {"or": [{"!=": [{"var": "width"}, 1920]}, {"!=": [{"var": "height"}, 1080]}]}
+                  ]
+                }
+              ]
+            },
+            {"var": "displayName"}
+          ]
+        },
+        {},
+        []
+      ]
+    },
+    {
+      "id": "STARTER_PAGES_DELETED",
+      "name": "The starter's read-me pages are deleted",
+      "description": "The organisers' Read Me, Judging Criteria, Data Overview and Data Dictionary pages, and the contest logos on them, are not in the file.",
+      "logType": "error",
+      "itemType": "Report",
+      "test": [
+        {
+          "map": [
+            {
+              "filter": [
+                {"part": "Pages"},
+                {"in": [{"var": "displayName"}, ["Read Me", "Judging Criteria", "Data Overview", "Data Dictionary"]]}
+              ]
+            },
+            {"var": "displayName"}
+          ]
+        },
+        {},
+        []
+      ]
+    },
+    {
+      "id": "ALT_TEXT_ON_TAB_ORDER_VISUALS",
+      "name": "Every visual in tab order has alt text",
+      "description": "Accessibility: on visible pages, every visual a keyboard reaches has alt text; decorative layers sit out of tab order.",
+      "logType": "error",
+      "itemType": "Report",
+      "part": "Pages",
+      "test": [
+        {
+          "if": [
+            {"==": [{"var": "visibility"}, "HiddenInViewMode"]},
+            [],
+            {
+              "map": [
+                {
+                  "filter": [
+                    {"part": "Visuals"},
+                    {
+                      "and": [
+                        {"!!": [{"var": "visual"}]},
+                        {"!": [{"var": "isHidden"}]},
+                        {"or": [{"==": [{"var": "position.tabOrder"}, null]}, {">=": [{"var": "position.tabOrder"}, 0]}]},
+                        {
+                          "none": [
+                            {"var": "visual.visualContainerObjects.general"},
+                            {
+                              "or": [
+                                {"!!": [{"var": "properties.altText.expr.Measure"}]},
+                                {"!!": [{"var": "properties.altText.expr.Aggregation"}]},
+                                {
+                                  "and": [
+                                    {"!!": [{"var": "properties.altText.expr.Literal.Value"}]},
+                                    {"!=": [{"var": "properties.altText.expr.Literal.Value"}, "''"]}
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {"var": "name"}
+              ]
+            }
+          ]
+        },
+        {},
+        []
+      ]
+    }
+  ]
+}

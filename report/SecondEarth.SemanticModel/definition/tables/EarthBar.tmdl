@@ -1,0 +1,25 @@
+/// The two bars of The Shortlist panel on the Earth = 1 scale, Size and Starlight, as the bar chart's categories; no relationship, so the bar measures read the row with SELECTEDVALUE
+table EarthBar
+	lineageTag: 568d96a7-bd09-4c6f-89d2-8bd3d1340f65
+
+	/// 1 Size, 2 Starlight
+	column BarOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4b40b8af-b57a-4c26-b056-996e6f944d98
+		summarizeBy: none
+		sourceColumn: [BarOrder]
+
+	/// The bar's name, sorted by BarOrder
+	column Bar
+		dataType: string
+		lineageTag: 132ea33a-a914-4879-aaac-82bc259943af
+		summarizeBy: none
+		sourceColumn: [Bar]
+		sortByColumn: BarOrder
+
+	partition EarthBar = calculated
+		mode: import
+		source = DATATABLE ( "Bar", STRING, "BarOrder", INTEGER, { { "Size", 1 }, { "Starlight", 2 } } )
+

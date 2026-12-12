@@ -1,0 +1,29 @@
+EVALUATE
+UNION (
+    ROW (
+        "selection", "all",
+        "points",
+            CALCULATE ( COUNTROWS ( FILTER ( VALUES ( FactPlanet[PlanetName] ), NOT ISBLANK ( [Selected Across] ) && NOT ISBLANK ( [Selected Up] ) ) ) ) + 0,
+        "plotted_rows",
+            CALCULATE ( COUNTROWS ( FILTER ( FactPlanet, NOT ISBLANK ( [Selected Across] ) && NOT ISBLANK ( [Selected Up] ) ) ) ) + 0,
+        "distinct_details",
+            CALCULATE (
+                COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( FILTER ( FactPlanet, NOT ISBLANK ( [Selected Across] ) && NOT ISBLANK ( [Selected Up] ) ), "detail", FactPlanet[PlanetName] ) ) )
+            ) + 0
+    ),
+    CALCULATETABLE (
+        ROW (
+            "selection", "Proxima Cen b",
+            "points",
+                CALCULATE ( COUNTROWS ( FILTER ( VALUES ( FactPlanet[PlanetName] ), NOT ISBLANK ( [Selected Across] ) && NOT ISBLANK ( [Selected Up] ) ) ) ) + 0,
+            "plotted_rows",
+                CALCULATE ( COUNTROWS ( FILTER ( FactPlanet, NOT ISBLANK ( [Selected Across] ) && NOT ISBLANK ( [Selected Up] ) ) ) ) + 0,
+            "distinct_details",
+                CALCULATE (
+                    COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( FILTER ( FactPlanet, NOT ISBLANK ( [Selected Across] ) && NOT ISBLANK ( [Selected Up] ) ), "detail", FactPlanet[PlanetName] ) ) )
+                ) + 0
+        ),
+        FactPlanet[PlanetName] = "Proxima Cen b"
+    )
+)
+ORDER BY [selection]

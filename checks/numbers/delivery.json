@@ -1,0 +1,70 @@
+{
+  "entries": [
+    {
+      "id": "census-transit-story",
+      "visual": null,
+      "dax": "census-transit-story.dax",
+      "recount": "census_transit_story"
+    },
+    {
+      "id": "census-alt-text",
+      "visual": null,
+      "dax": "census-alt-text.dax",
+      "recount": "census_alt_text"
+    },
+    {
+      "id": "census-dropped",
+      "visual": null,
+      "dax": "census-dropped.dax",
+      "recount": "census_dropped"
+    },
+    {
+      "id": "census-not-plotted",
+      "visual": null,
+      "dax": "census-not-plotted.dax",
+      "recount": "census_not_plotted"
+    },
+    {
+      "id": "shortlist-headline",
+      "visual": null,
+      "dax": "shortlist-headline.dax",
+      "recount": "shortlist_headline"
+    },
+    {
+      "id": "shortlist-alt-text",
+      "visual": null,
+      "dax": "shortlist-alt-text.dax",
+      "recount": "shortlist_alt_text"
+    },
+    {
+      "id": "shortlist-table",
+      "visual": null,
+      "dax": "shortlist-table.dax",
+      "recount": "shortlist_table"
+    },
+    {
+      "id": "evidence-band",
+      "visual": null,
+      "dax": "evidence-band.dax",
+      "recount": "evidence_band"
+    },
+    {
+      "id": "method-alt-text",
+      "visual": null,
+      "dax": "method-alt-text.dax",
+      "recount": "method_alt_text"
+    },
+    {
+      "id": "missing-line",
+      "visual": null,
+      "dax": "missing-line.dax",
+      "recount": "missing_line"
+    },
+    {
+      "id": "definition-text",
+      "visual": null,
+      "dax": "definition-text.dax",
+      "recount": "definition_text"
+    }
+  ]
+}

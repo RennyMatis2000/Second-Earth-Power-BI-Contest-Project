@@ -1,0 +1,16 @@
+EVALUATE
+ADDCOLUMNS (
+    CROSSJOIN (
+        VALUES ( FactPlanet[MethodGroup] ),
+        SELECTCOLUMNS ( ALL ( Slice ), "Arrangement", Slice[Arrangement], "order", Slice[SliceOrder], "SliceName", Slice[SliceName] )
+    ),
+    "in_zone",
+        CALCULATE (
+            COUNTROWS ( FactPlanet ),
+            FactPlanet[ZoneSide] = "In the zone",
+            TREATAS ( { [SliceName] }, Slice[SliceName] )
+        ) + 0,
+    "placed",
+        CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsPlaced], TREATAS ( { [SliceName] }, Slice[SliceName] ) ) + 0
+)
+ORDER BY FactPlanet[MethodGroup], [Arrangement], [order]

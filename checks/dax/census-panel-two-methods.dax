@@ -1,0 +1,34 @@
+EVALUATE
+UNION (
+    CALCULATETABLE (
+        ROW (
+            "order", 1,
+            "selection", "Radial velocity and Other ways",
+            "heading", [Panel Heading],
+            "row_1", [Panel Row 1],
+            "row_2", [Panel Row 2],
+            "row_3", [Panel Row 3],
+            "row_4", [Panel Row 4],
+            "row_5", [Panel Row 5],
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        FactPlanet[MethodGroup] IN { "Radial velocity", "Other ways" }
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 2,
+            "selection", "Transit and Radial velocity",
+            "heading", [Panel Heading],
+            "row_1", [Panel Row 1],
+            "row_2", [Panel Row 2],
+            "row_3", [Panel Row 3],
+            "row_4", [Panel Row 4],
+            "row_5", [Panel Row 5],
+            "measure", "Alt Panel",
+            "alt_text", [Alt Panel]
+        ),
+        FactPlanet[MethodGroup] IN { "Transit", "Radial velocity" }
+    )
+)
+ORDER BY [order]

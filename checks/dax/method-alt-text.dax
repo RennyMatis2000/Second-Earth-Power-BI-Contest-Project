@@ -1,0 +1,13 @@
+EVALUATE
+UNION (
+    ROW ( "measure", "Alt Assumptions Text", "alt_text", [Alt Assumptions Text] ),
+    ROW ( "measure", "Alt Evidence Band", "alt_text", [Alt Evidence Band] ),
+    ROW ( "measure", "Alt Evidence Data Line", "alt_text", [Alt Evidence Data Line] ),
+    ROW ( "measure", "Alt Missing Bars", "alt_text", [Alt Missing Bars] ),
+    ROW ( "measure", "Alt Page Navigator", "alt_text", [Alt Page Navigator] ),
+    ROW ( "measure", "Alt Radius", "alt_text", [Alt Radius] ),
+    ROW ( "measure", "Alt Top Picks", "alt_text", [Alt Top Picks] ),
+    ROW ( "measure", "Alt Zone Chart", "alt_text", [Alt Zone Chart] ),
+    ROW ( "measure", "Alt Zone Position", "alt_text", [Alt Zone Position] )
+)
+ORDER BY [measure]

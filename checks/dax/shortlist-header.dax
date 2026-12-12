@@ -1,0 +1,5 @@
+EVALUATE
+ROW (
+    "title", [Shortlist Title],
+    "deck", [Shortlist Deck]
+)

@@ -1,0 +1,10 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    SeatFlag[FlagOrder],
+    SeatFlag[Flag],
+    "planets", [Flag Planets],
+    "label", [Flag Label],
+    "title", [Flag Bar Title],
+    "note", [Flag Bar Note]
+)
+ORDER BY SeatFlag[FlagOrder]

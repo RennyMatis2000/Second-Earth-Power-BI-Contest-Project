@@ -1,0 +1,35 @@
+EVALUATE
+GENERATE (
+    SELECTCOLUMNS (
+        CALCULATETABLE (
+            SUMMARIZE ( FactPlanet, FactPlanet[FlaggedName], FactPlanet[Transits] ),
+            NOT ISBLANK ( FactPlanet[ShortlistRank] )
+        ),
+        "hovered", FactPlanet[FlaggedName],
+        "transits", FactPlanet[Transits]
+    ),
+    CALCULATETABLE (
+        ROW (
+            "rank", MIN ( FactPlanet[ShortlistRank] ),
+            "count", [File Planet Count],
+            "key", [File Planet Key],
+            "title", [File Title],
+            "star_line", [File Star Line],
+            "verdict", [File Verdict],
+            "reason", [File Reason],
+            "size", [File Size Text],
+            "chance_rocky", [File Chance Rocky Text],
+            "chance_zone", [File Chance Zone Text],
+            "testable", [File Testable],
+            "settling", [File Settling],
+            "size_bar", [File Size Bar],
+            "zone_bar", [File Zone Bar],
+            "alt_title", [Alt File Title],
+            "alt_size", [Alt File Size],
+            "alt_zone", [Alt File Zone],
+            "alt_testable", [Alt File Testable]
+        ),
+        TREATAS ( { ( [hovered], [transits] ) }, FactPlanet[FlaggedName], FactPlanet[Transits] )
+    )
+)
+ORDER BY [rank]

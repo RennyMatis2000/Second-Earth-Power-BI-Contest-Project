@@ -1,0 +1,84 @@
+{
+  "visuals": [
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "23f1ab905154c5c82e41",
+      "reason": "Three tests the page's deck; the title card's alt text reads the title, then this deck"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000a010",
+      "reason": "Three tests the hero's words; the hero number's alt text reads the number, then these words"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000b000",
+      "reason": "Three tests a blank click guard over the circles, clear of the zone and star route buttons; a click in the plot selects it rather than raising the circles' scatter over the route buttons"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000b001",
+      "reason": "Three tests a blank click guard over the circles, clear of the zone and star route buttons; a click in the plot selects it rather than raising the circles' scatter over the route buttons"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000b002",
+      "reason": "Three tests a blank click guard over the circles, clear of the zone and star route buttons; a click in the plot selects it rather than raising the circles' scatter over the route buttons"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000b003",
+      "reason": "Three tests a blank click guard over the circles, clear of the zone and star route buttons; a click in the plot selects it rather than raising the circles' scatter over the route buttons"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000b004",
+      "reason": "Three tests a blank click guard over the circles, clear of the zone and star route buttons; a click in the plot selects it rather than raising the circles' scatter over the route buttons"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000b005",
+      "reason": "Three tests a blank click guard over the circles, clear of the zone and star route buttons; a click in the plot selects it rather than raising the circles' scatter over the route buttons"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000b006",
+      "reason": "Three tests a blank click guard over the circles, clear of the zone and star route buttons; a click in the plot selects it rather than raising the circles' scatter over the route buttons"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000c005",
+      "reason": "The shared white masthead bar behind the header"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000c006",
+      "reason": "The 1 px hairline separating the white masthead from the page canvas"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000c008",
+      "reason": "The hairline divider above the footer"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000c001",
+      "reason": "The dark anchor card behind the 21 hero count"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000c002",
+      "reason": "The white framed card behind the three-tests notes"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000c010",
+      "reason": "The white framed card behind the sensitivity matrix"
+    },
+    {
+      "page": "e2a0t3h7t5s0000p0003",
+      "visual": "3e57c1c1e5000000c011",
+      "reason": "The white framed card behind the starlight zone strip"
+    }
+  ]
+}

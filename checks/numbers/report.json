@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "id": "page-navigator",
+      "visual": null,
+      "dax": "page-navigator.dax",
+      "recount": "page_navigator"
+    }
+  ]
+}

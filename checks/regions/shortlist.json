@@ -1,0 +1,78 @@
+{
+  "page": "e2a0s4o7r3t0000p0002",
+  "regions": [
+    {
+      "name": "header",
+      "box": [
+        0,
+        0,
+        1920,
+        160
+      ]
+    },
+    {
+      "name": "definition line",
+      "box": [
+        96,
+        166,
+        1728,
+        30
+      ]
+    },
+    {
+      "name": "ranked table",
+      "box": [
+        96,
+        204,
+        1084,
+        720
+      ]
+    },
+    {
+      "name": "tradeoff scatter",
+      "box": [
+        1192,
+        204,
+        632,
+        276
+      ]
+    },
+    {
+      "name": "data gaps",
+      "box": [
+        1192,
+        492,
+        632,
+        220
+      ]
+    },
+    {
+      "name": "planet dossier",
+      "box": [
+        1192,
+        724,
+        632,
+        200
+      ]
+    },
+    {
+      "name": "the ask",
+      "box": [
+        96,
+        936,
+        1728,
+        56
+      ]
+    },
+    {
+      "name": "footer",
+      "box": [
+        96,
+        1000,
+        1728,
+        64
+      ],
+      "counted": false
+    }
+  ]
+}

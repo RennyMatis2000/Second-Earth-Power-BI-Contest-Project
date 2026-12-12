@@ -1,0 +1,12 @@
+EVALUATE
+UNION (
+    ADDCOLUMNS ( VALUES ( Arrangement[Arrangement] ), "measure", "Alt Arrange By", "alt_text", [Alt Arrange By] ),
+    ADDCOLUMNS ( VALUES ( Arrangement[Arrangement] ), "measure", "Alt Orbits", "alt_text", [Alt Orbits] ),
+    ADDCOLUMNS ( VALUES ( Arrangement[Arrangement] ), "measure", "Alt In Zone", "alt_text", [Alt In Zone] ),
+    ADDCOLUMNS ( VALUES ( Arrangement[Arrangement] ), "measure", "Alt Rocky In Zone", "alt_text", [Alt Rocky In Zone] ),
+    ADDCOLUMNS ( VALUES ( Arrangement[Arrangement] ), "measure", "Alt Sun Planets", "alt_text", [Alt Sun Planets] ),
+    ADDCOLUMNS ( VALUES ( Arrangement[Arrangement] ), "measure", "Alt Hero", "alt_text", [Alt Hero] ),
+    ADDCOLUMNS ( VALUES ( Arrangement[Arrangement] ), "measure", "Alt Methods", "alt_text", [Alt Methods] ),
+    ADDCOLUMNS ( VALUES ( Arrangement[Arrangement] ), "measure", "Alt Zones", "alt_text", [Alt Zones] )
+)
+ORDER BY [measure], Arrangement[Arrangement]

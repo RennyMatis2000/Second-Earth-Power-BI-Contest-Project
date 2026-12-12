@@ -1,0 +1,43 @@
+model Model
+	culture: en-CA
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-CA
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DevMode","MCP-PBIModeling"]
+
+annotation PBI_QueryOrder = ["FactPlanet","DimStar","DimDiscovery","DimYear","RefSolarSystem","CsvFolder"]
+
+ref table FactPlanet
+ref table DimStar
+ref table DimDiscovery
+ref table DimYear
+ref table RefSolarSystem
+ref table DateTableTemplate_9004b871-5019-4295-be17-138999418d43
+ref table LocalDateTable_4ff5ac37-315b-413e-9e42-c7fc36e36e8a
+ref table _Measures
+ref table MissingReason
+ref table FunnelStage
+ref table Definitions
+ref table RankBy
+ref table Arrangement
+ref table Slice
+ref table SlicePlanet
+ref table DividerPoint
+ref table SeatPoint
+ref table SeatRange
+ref table SunPlanet
+ref table CircleOutline
+ref table _Census
+ref table _Shortlist
+ref table _ThreeTests
+ref table SeatFlag
+ref table EarthBar
+
+ref cultureInfo en-CA
+

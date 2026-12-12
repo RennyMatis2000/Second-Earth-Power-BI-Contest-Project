@@ -1,0 +1,297 @@
+{
+  "roles": {
+    "canvas": "#FFFFFF",
+    "paper": "#F5F5F5",
+    "hairline": "#E0E0E0",
+    "ghost": "#D6D6D6",
+    "context dot": "#949494",
+    "bar grey": "#949494",
+    "grey": "#5C5C5C",
+    "charcoal": "#262626",
+    "ink": "#111111",
+    "habitable green": "#1A8040",
+    "green light": "#5CD68D",
+    "green dark": "#115C2D"
+  },
+  "bands": {
+    "ring": "the gouache ring on The Census",
+    "protractor": "the protractor's face on The Shortlist",
+    "ink_circle": "the ink circle's stroke on Three tests"
+  },
+  "minimum": {
+    "text": 4.5,
+    "mark": 3.0
+  },
+  "pairs": [
+    {"kind": "text", "fg": "ink", "bg": "canvas"},
+    {"kind": "text", "fg": "grey", "bg": "canvas"},
+    {"kind": "text", "fg": "charcoal", "bg": "canvas"},
+    {"kind": "text", "fg": "habitable green", "bg": "canvas"},
+    {"kind": "text", "fg": "green dark", "bg": "canvas"},
+    {"kind": "text", "fg": "ink", "bg": "paper"},
+    {"kind": "text", "fg": "grey", "bg": "paper"},
+    {"kind": "text", "fg": "charcoal", "bg": "paper"},
+    {"kind": "text", "fg": "habitable green", "bg": "paper"},
+    {"kind": "text", "fg": "green dark", "bg": "paper"},
+    {"kind": "text", "fg": "canvas", "bg": "ink"},
+    {"kind": "text", "fg": "ghost", "bg": "ink"},
+    {"kind": "text", "fg": "green light", "bg": "ink"},
+    {"kind": "text", "fg": "ink", "bg": "band:protractor"},
+    {"kind": "text", "fg": "grey", "bg": "band:protractor"},
+    {"kind": "text", "fg": "habitable green", "bg": "band:protractor"},
+    {"kind": "text", "fg": "ink", "bg": "bar grey"},
+    {"kind": "mark", "fg": "ink", "bg": "canvas"},
+    {"kind": "mark", "fg": "grey", "bg": "canvas"},
+    {"kind": "mark", "fg": "charcoal", "bg": "canvas"},
+    {"kind": "mark", "fg": "context dot", "bg": "canvas"},
+    {"kind": "mark", "fg": "habitable green", "bg": "canvas"},
+    {"kind": "mark", "fg": "green dark", "bg": "canvas"},
+    {"kind": "mark", "fg": "bar grey", "bg": "canvas"},
+    {"kind": "mark", "fg": "ink", "bg": "paper"},
+    {"kind": "mark", "fg": "grey", "bg": "paper"},
+    {"kind": "mark", "fg": "charcoal", "bg": "paper"},
+    {"kind": "mark", "fg": "habitable green", "bg": "paper"},
+    {"kind": "mark", "fg": "green dark", "bg": "paper"},
+    {"kind": "mark", "fg": "ink", "bg": "band:ring"},
+    {"kind": "mark", "fg": "canvas", "bg": "band:ring"},
+    {"kind": "mark", "fg": "ghost", "bg": "band:ring"},
+    {"kind": "mark", "fg": "ink", "bg": "band:protractor"},
+    {"kind": "mark", "fg": "habitable green", "bg": "band:protractor"},
+    {"kind": "mark", "fg": "context dot", "bg": "band:protractor"},
+    {"kind": "mark", "fg": "band:ink_circle", "bg": "canvas"},
+    {"kind": "mark", "fg": "band:ring", "bg": "canvas"},
+    {"kind": "mark", "fg": "band:ring", "bg": "ink"},
+    {"kind": "mark", "fg": "canvas", "bg": "ink"},
+    {"kind": "mark", "fg": "ghost", "bg": "ink"},
+    {"kind": "mark", "fg": "context dot", "bg": "ink"},
+    {"kind": "mark", "fg": "habitable green", "bg": "ink"},
+    {"kind": "mark", "fg": "green light", "bg": "ink"}
+  ],
+  "exempt": [
+    {
+      "fg": "canvas",
+      "bg": "paper",
+      "reason": "surface: white cards and the masthead sit on the paper page ground, separated by a hairline border"
+    },
+    {
+      "fg": "hairline",
+      "bg": "paper",
+      "reason": "decorative: 1 px card borders, masthead and footer dividers on paper"
+    },
+    {
+      "fg": "ghost",
+      "bg": "paper",
+      "reason": "decorative: ghost is drawn on white, protractor and ink surfaces, never on paper"
+    },
+    {
+      "fg": "context dot",
+      "bg": "paper",
+      "reason": "context dots are drawn on the dark disc, white cards and the protractor, never unbordered on paper"
+    },
+    {
+      "fg": "bar grey",
+      "bg": "paper",
+      "reason": "bar grey fills bars inside white or ink cards, never on paper"
+    },
+    {
+      "fg": "green light",
+      "bg": "paper",
+      "reason": "green light is used exclusively inside dark ink anchor cards, never on paper"
+    },
+    {
+      "fg": "paper",
+      "bg": "canvas",
+      "reason": "surface: paper is the opaque page canvas and subtle pill hover ground behind high-contrast text"
+    },
+    {
+      "fg": "paper",
+      "bg": "ink",
+      "reason": "surface: paper is the page canvas, never drawn on ink"
+    },
+    {
+      "fg": "paper",
+      "bg": "band:ring",
+      "reason": "surface: paper is the page canvas, never drawn on the ring"
+    },
+    {
+      "fg": "paper",
+      "bg": "band:protractor",
+      "reason": "surface: paper is the page canvas, never drawn on the protractor"
+    },
+    {
+      "fg": "paper",
+      "bg": "band:ink_circle",
+      "reason": "the ink circle is a thin stroke, not a ground"
+    },
+    {
+      "fg": "hairline",
+      "bg": "canvas",
+      "reason": "decorative: 1 px card borders, masthead and footer dividers, inactive pill outlines and non-zone slice fill (outlined in grey)"
+    },
+    {
+      "fg": "hairline",
+      "bg": "ink",
+      "reason": "decorative: hairline is used only on light surfaces, never on ink"
+    },
+    {
+      "fg": "hairline",
+      "bg": "band:ring",
+      "reason": "decorative: hairline is never drawn on the ring"
+    },
+    {
+      "fg": "hairline",
+      "bg": "band:protractor",
+      "reason": "decorative: hairline is never drawn on the protractor"
+    },
+    {
+      "fg": "hairline",
+      "bg": "band:ink_circle",
+      "reason": "the ink circle is a thin stroke, not a ground"
+    },
+    {
+      "fg": "ghost",
+      "bg": "canvas",
+      "reason": "decorative: the ghost layer on The Shortlist draws dimmed seats faintly under the plotted layer, out of tab order"
+    },
+    {
+      "fg": "charcoal",
+      "bg": "ink",
+      "reason": "charcoal draws the dark disc outer rim and light-card bars, never inside ink"
+    },
+    {
+      "fg": "charcoal",
+      "bg": "band:ring",
+      "reason": "charcoal is never drawn on the ring"
+    },
+    {
+      "fg": "charcoal",
+      "bg": "band:protractor",
+      "reason": "charcoal is drawn off the protractor face"
+    },
+    {
+      "fg": "charcoal",
+      "bg": "band:ink_circle",
+      "reason": "the ink circle is a thin stroke, not a ground"
+    },
+    {
+      "fg": "green light",
+      "bg": "canvas",
+      "reason": "green light is used exclusively inside dark ink anchor cards, never on white"
+    },
+    {
+      "fg": "green light",
+      "bg": "band:ring",
+      "reason": "green light is never drawn on the ring"
+    },
+    {
+      "fg": "green light",
+      "bg": "band:protractor",
+      "reason": "green light is never drawn on the protractor"
+    },
+    {
+      "fg": "green light",
+      "bg": "band:ink_circle",
+      "reason": "the ink circle is a thin stroke, not a ground"
+    },
+    {
+      "fg": "green dark",
+      "bg": "ink",
+      "reason": "green dark is drawn on light surfaces only, never on ink"
+    },
+    {
+      "fg": "green dark",
+      "bg": "band:ring",
+      "reason": "the green dark habitable-zone label sits on paper off the ring"
+    },
+    {
+      "fg": "green dark",
+      "bg": "band:protractor",
+      "reason": "green dark is drawn off the protractor face"
+    },
+    {
+      "fg": "green dark",
+      "bg": "band:ink_circle",
+      "reason": "the ink circle is a thin stroke, not a ground"
+    },
+    {
+      "fg": "grey",
+      "bg": "ink",
+      "reason": "decorative: the Census ghost layer draws every placed planet faintly in grey under the plotted layer on the dark disc, out of tab order, and the plotted layer carries each planet at 3:1"
+    },
+    {
+      "fg": "bar grey",
+      "bg": "ink",
+      "reason": "bar grey fills the right column's bars, on white or ink"
+    },
+    {
+      "fg": "grey",
+      "bg": "band:ring",
+      "reason": "grey is the deck, notes and footer off the ring and the decorative ghost layer under the plotted points"
+    },
+    {
+      "fg": "context dot",
+      "bg": "band:ring",
+      "reason": "context dots are the placed planets off the ring on the dark disc; the in-zone planets on the gouache ring are ink with a light ghost border or white discs with an ink outline"
+    },
+    {
+      "fg": "habitable green",
+      "bg": "band:ring",
+      "reason": "the green \"habitable zone\" label uses green dark on paper off the ring"
+    },
+    {
+      "fg": "bar grey",
+      "bg": "band:ring",
+      "reason": "bar grey fills the right column's bars, off the ring"
+    },
+    {
+      "fg": "canvas",
+      "bg": "band:protractor",
+      "reason": "white on the protractor is only the fill of hollow seats, inside an ink outline (ink on band:protractor)"
+    },
+    {
+      "fg": "ghost",
+      "bg": "band:protractor",
+      "reason": "ghost on the protractor draws the row arcs and Earth/Mars radial reference rays, which are guide lines, and the seat ghost, which dims the seats a seat click leaves out; the seats layer's alt text and the panel carry every seat"
+    },
+    {
+      "fg": "bar grey",
+      "bg": "band:protractor",
+      "reason": "bar grey fills bars off the protractor"
+    },
+    {
+      "fg": "canvas",
+      "bg": "band:ink_circle",
+      "reason": "the ink circle is a thin stroke, not a ground: Three tests sets its labels, cards and tables on surfaces"
+    },
+    {
+      "fg": "ink",
+      "bg": "band:ink_circle",
+      "reason": "the ink circle is a thin stroke, not a ground: Three tests sets its labels, cards and tables on surfaces"
+    },
+    {
+      "fg": "grey",
+      "bg": "band:ink_circle",
+      "reason": "the ink circle is a thin stroke, not a ground: Three tests sets its labels, cards and tables on surfaces"
+    },
+    {
+      "fg": "context dot",
+      "bg": "band:ink_circle",
+      "reason": "the ink circle is a thin stroke, not a ground: Three tests sets its labels, cards and tables on surfaces"
+    },
+    {
+      "fg": "ghost",
+      "bg": "band:ink_circle",
+      "reason": "the ink circle is a thin stroke, not a ground: Three tests sets its labels, cards and tables on surfaces"
+    },
+    {
+      "fg": "habitable green",
+      "bg": "band:ink_circle",
+      "reason": "the ink circle is a thin stroke, not a ground: Three tests sets its labels, cards and tables on surfaces"
+    },
+    {
+      "fg": "bar grey",
+      "bg": "band:ink_circle",
+      "reason": "the ink circle is a thin stroke, not a ground: Three tests sets its labels, cards and tables on surfaces"
+    }
+  ]
+}

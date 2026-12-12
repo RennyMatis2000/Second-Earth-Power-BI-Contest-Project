@@ -1,0 +1,15 @@
+EVALUATE
+UNION (
+    ROW ( "measure", "Alt Flag Bar", "alt_text", [Alt Flag Bar] ),
+    ROW ( "measure", "Alt Seat Panel", "alt_text", [Alt Seat Panel] ),
+    ROW ( "measure", "Alt Seats", "alt_text", [Alt Seats] ),
+    ROW ( "measure", "Alt Shortlist Definition", "alt_text", [Alt Shortlist Definition] ),
+    ROW ( "measure", "Alt Shortlist Hero", "alt_text", [Alt Shortlist Hero] ),
+    ROW ( "measure", "Alt Tier Hold", "alt_text", [Alt Tier Hold] ),
+    ROW ( "measure", "Alt Tier List", "alt_text", [Alt Tier List] ),
+    ROW ( "measure", "Alt Tier Measure Size First", "alt_text", [Alt Tier Measure Size First] ),
+    ROW ( "measure", "Alt Tier Observe Now", "alt_text", [Alt Tier Observe Now] ),
+    ROW ( "measure", "Alt Tier Re-measure First", "alt_text", [Alt Tier Re-measure First] ),
+    ROW ( "measure", "Alt Venus Note", "alt_text", [Alt Venus Note] )
+)
+ORDER BY [measure]

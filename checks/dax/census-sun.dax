@@ -1,0 +1,13 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( Arrangement[Arrangement] ),
+    "points",
+        CALCULATE ( COUNTROWS ( FILTER ( VALUES ( SunPlanet[PlanetName] ), NOT ISBLANK ( [Sun Planet Across] ) && NOT ISBLANK ( [Sun Planet Up] ) ) ) ) + 0,
+    "plotted_rows",
+        CALCULATE ( COUNTROWS ( FILTER ( SunPlanet, NOT ISBLANK ( [Sun Planet Across] ) && NOT ISBLANK ( [Sun Planet Up] ) ) ) ) + 0,
+    "distinct_details",
+        CALCULATE (
+            COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( FILTER ( SunPlanet, NOT ISBLANK ( [Sun Planet Across] ) && NOT ISBLANK ( [Sun Planet Up] ) ), "detail", SunPlanet[PlanetName] ) ) )
+        ) + 0
+)
+ORDER BY Arrangement[Arrangement]

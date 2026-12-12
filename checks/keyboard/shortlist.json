@@ -1,0 +1,18 @@
+{
+  "page": "e2a0s4o7r3t0000p0002",
+  "tables": [
+    {
+      "entry": "shortlist-ranked-table",
+      "rank_column": 0,
+      "rank_text": "rank_text",
+      "planet": "PlanetName",
+      "ranks": [
+        1,
+        6,
+        12,
+        19,
+        21
+      ]
+    }
+  ]
+}

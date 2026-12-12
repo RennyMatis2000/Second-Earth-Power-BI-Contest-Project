@@ -1,0 +1,288 @@
+{
+  "entries": [
+    {
+      "id": "census-header",
+      "visual": "e2a0c3n5u5s0000p0001/fbd91ffc70f45108c2be",
+      "dax": "census-header.dax",
+      "recount": "census_header",
+      "shown": [
+        "title",
+        "deck"
+      ]
+    },
+    {
+      "id": "census-header-alt",
+      "visual": null,
+      "dax": "census-header-alt.dax",
+      "recount": "census_header_alt"
+    },
+    {
+      "id": "census-found",
+      "visual": null,
+      "dax": "census-found.dax",
+      "recount": "census_found"
+    },
+    {
+      "id": "census-placing",
+      "visual": null,
+      "dax": "census-placing.dax",
+      "recount": "census_placing"
+    },
+    {
+      "id": "census-zone-side-all",
+      "visual": null,
+      "dax": "census-zone-side-all.dax",
+      "recount": "census_zone_side_all"
+    },
+    {
+      "id": "census-zone-side-by-method",
+      "visual": null,
+      "dax": "census-zone-side-by-method.dax",
+      "recount": "census_zone_side_by_method"
+    },
+    {
+      "id": "census-zone-side-by-star",
+      "visual": null,
+      "dax": "census-zone-side-by-star.dax",
+      "recount": "census_zone_side_by_star"
+    },
+    {
+      "id": "census-zone-side-by-distance",
+      "visual": null,
+      "dax": "census-zone-side-by-distance.dax",
+      "recount": "census_zone_side_by_distance"
+    },
+    {
+      "id": "reference-values",
+      "visual": null,
+      "dax": "reference-values.dax",
+      "recount": "reference_values"
+    },
+    {
+      "id": "census-arrange-by",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0011",
+      "dax": "census-arrange-by.dax",
+      "recount": "census_arrange_by",
+      "shown": [
+        "Arrangement"
+      ]
+    },
+    {
+      "id": "census-orbits",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0004",
+      "layers": [
+        "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0001"
+      ],
+      "dax": "census-orbits.dax",
+      "recount": "census_orbits",
+      "shown": [
+        "points"
+      ]
+    },
+    {
+      "id": "census-in-zone",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0005",
+      "dax": "census-in-zone.dax",
+      "recount": "census_in_zone",
+      "shown": [
+        "points"
+      ]
+    },
+    {
+      "id": "census-rocky",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0008",
+      "layers": [
+        "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0003"
+      ],
+      "dax": "census-rocky.dax",
+      "recount": "census_rocky",
+      "shown": [
+        "points"
+      ]
+    },
+    {
+      "id": "census-hit",
+      "visual": null,
+      "layers": [
+        "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0009"
+      ],
+      "dax": "census-hit.dax",
+      "recount": "census_hit"
+    },
+    {
+      "id": "census-ring",
+      "visual": null,
+      "layers": [
+        "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0007"
+      ],
+      "dax": "census-ring.dax",
+      "recount": "census_ring"
+    },
+    {
+      "id": "census-sun",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0006",
+      "dax": "census-sun.dax",
+      "recount": "census_sun",
+      "shown": [
+        "points"
+      ]
+    },
+    {
+      "id": "census-dividers",
+      "visual": null,
+      "layers": [
+        "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0002"
+      ],
+      "dax": "census-dividers.dax",
+      "recount": "census_dividers"
+    },
+    {
+      "id": "census-hero",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0030",
+      "dax": "census-hero.dax",
+      "recount": "census_hero",
+      "shown": [
+        "found"
+      ]
+    },
+    {
+      "id": "census-hero-route",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0032",
+      "dax": "census-hero-route.dax",
+      "recount": "census_hero_route",
+      "shown": []
+    },
+    {
+      "id": "census-discoveries",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0060",
+      "dax": "census-discoveries.dax",
+      "recount": "census_discoveries",
+      "shown": [
+        "planets"
+      ]
+    },
+    {
+      "id": "census-methods",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0033",
+      "dax": "census-methods.dax",
+      "recount": "census_methods",
+      "shown": [
+        "planets"
+      ]
+    },
+    {
+      "id": "census-bias-note",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0061",
+      "dax": "census-bias-note.dax",
+      "recount": "census_bias_note",
+      "shown": [
+        "note"
+      ]
+    },
+    {
+      "id": "census-zones",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0034",
+      "dax": "census-zones.dax",
+      "recount": "census_zones",
+      "shown": [
+        "rate",
+        "label"
+      ]
+    },
+    {
+      "id": "census-zones-distance",
+      "visual": null,
+      "dax": "census-zones-distance.dax",
+      "recount": "census_zones_distance"
+    },
+    {
+      "id": "census-zones-by-method",
+      "visual": null,
+      "dax": "census-zones-by-method.dax",
+      "recount": "census_zones_by_method"
+    },
+    {
+      "id": "census-zones-filtered-axis",
+      "visual": null,
+      "dax": "census-zones-filtered-axis.dax",
+      "recount": "census_zones_filtered_axis"
+    },
+    {
+      "id": "census-note",
+      "visual": null,
+      "dax": "census-note.dax",
+      "recount": "census_note"
+    },
+    {
+      "id": "census-labels",
+      "visual": null,
+      "dax": "census-labels.dax",
+      "recount": "census_labels"
+    },
+    {
+      "id": "census-panel",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0042",
+      "dax": "census-panel.dax",
+      "recount": "census_panel",
+      "shown": [
+        "value_1",
+        "value_2",
+        "value_3",
+        "value_4",
+        "row_5"
+      ]
+    },
+    {
+      "id": "census-panel-alt",
+      "visual": null,
+      "dax": "census-panel-alt.dax",
+      "recount": "census_panel_alt"
+    },
+    {
+      "id": "census-panel-two-methods",
+      "visual": null,
+      "dax": "census-panel-two-methods.dax",
+      "recount": "census_panel_two_methods"
+    },
+    {
+      "id": "census-seat",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0044",
+      "dax": "census-seat.dax",
+      "recount": "census_seat",
+      "shown": []
+    },
+    {
+      "id": "census-alt",
+      "visual": null,
+      "dax": "census-alt.dax",
+      "recount": "census_alt"
+    },
+    {
+      "id": "census-new-alt",
+      "visual": null,
+      "dax": "census-new-alt.dax",
+      "recount": "census_new_alt"
+    },
+    {
+      "id": "planet-card-outside-21",
+      "visual": null,
+      "dax": "planet-card-outside-21.dax",
+      "recount": "planet_card_outside_21"
+    },
+    {
+      "id": "census-showing",
+      "visual": "e2a0c3n5u5s0000p0001/c3n5u5s00000000v0050",
+      "dax": "census-showing.dax",
+      "recount": "census_showing_text",
+      "shown": [
+        "showing"
+      ]
+    },
+    {
+      "id": "census-showing-alt",
+      "visual": null,
+      "dax": "census-showing-alt.dax",
+      "recount": "census_showing_alt"
+    }
+  ]
+}

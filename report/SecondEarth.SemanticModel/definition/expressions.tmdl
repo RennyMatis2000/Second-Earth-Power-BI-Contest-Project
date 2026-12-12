@@ -1,0 +1,6 @@
+/// Folder holding the five Earth 2.0 CSV files, ending in a backslash
+expression CsvFolder = "C:\Earth2\csv\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1cc497ba-8591-4fa4-bce9-0fe224dbb389
+
+	annotation PBI_ResultType = Text
+

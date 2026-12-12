@@ -1,0 +1,7 @@
+EVALUATE
+SELECTCOLUMNS (
+    FILTER ( RefSolarSystem, RefSolarSystem[PlanetName] IN { "Earth", "Venus" } ),
+    "PlanetName", RefSolarSystem[PlanetName],
+    "EarthSimilarity", ROUND ( RefSolarSystem[EarthSimilarity], 3 )
+)
+ORDER BY [PlanetName]

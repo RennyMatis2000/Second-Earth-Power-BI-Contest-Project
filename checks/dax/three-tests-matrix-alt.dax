@@ -1,0 +1,5 @@
+EVALUATE
+ROW (
+    "measure", "Alt Top Picks",
+    "alt_text", [Alt Top Picks]
+)

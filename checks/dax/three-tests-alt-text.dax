@@ -1,0 +1,25 @@
+EVALUATE
+UNION (
+    ROW ( "measure", "Alt Three Tests Circles", "alt_text", [Alt Three Tests Circles] ),
+    ROW ( "measure", "Alt Three Tests Star Card", "alt_text", [Alt Three Tests Star Card] ),
+    ROW ( "measure", "Alt Three Tests Rocky Card", "alt_text", [Alt Three Tests Rocky Card] ),
+    ROW ( "measure", "Alt Three Tests Zone Card", "alt_text", [Alt Three Tests Zone Card] ),
+    ROW ( "measure", "Alt Three Tests Size Fail", "alt_text", [Alt Three Tests Size Fail] ),
+    ROW ( "measure", "Alt Three Tests Zone Fail", "alt_text", [Alt Three Tests Zone Fail] ),
+    ROW ( "measure", "Alt Three Tests Hero", "alt_text", [Alt Three Tests Hero] ),
+    ROW ( "measure", "Alt Three Tests Notes", "alt_text", [Alt Three Tests Notes] ),
+    ROW ( "measure", "Alt Three Tests Lens Left", "alt_text", [Alt Three Tests Lens Left] ),
+    ROW ( "measure", "Alt Three Tests Lens Right", "alt_text", [Alt Three Tests Lens Right] ),
+    ROW ( "measure", "Alt Three Tests Earth", "alt_text", [Alt Three Tests Earth] ),
+    ROW ( "measure", "Alt Three Tests Seat Label", "alt_text", [Alt Three Tests Seat Label] ),
+    ROW ( "measure", "Alt Three Tests Seat Route", "alt_text", [Alt Three Tests Seat Route] ),
+    ROW (
+        "measure", "Alt Three Tests Seat Label",
+        "alt_text", CALCULATE ( [Alt Three Tests Seat Label], FactPlanet[ShortlistRank] = 1 )
+    ),
+    ROW (
+        "measure", "Alt Three Tests Seat Route",
+        "alt_text", CALCULATE ( [Alt Three Tests Seat Route], FactPlanet[ShortlistRank] = 1 )
+    )
+)
+ORDER BY [measure], [alt_text]

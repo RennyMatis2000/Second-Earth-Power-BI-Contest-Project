@@ -1,0 +1,75 @@
+EVALUATE
+VAR circles =
+    SUMMARIZE (
+        CircleOutline,
+        CircleOutline[Circle],
+        CircleOutline[Planets],
+        CircleOutline[CentreX],
+        CircleOutline[CentreY],
+        CircleOutline[Radius]
+    )
+VAR starCircle = FILTER ( circles, CircleOutline[Circle] = "Star" )
+VAR rockyCircle = FILTER ( circles, CircleOutline[Circle] = "Rocky" )
+VAR zoneCircle = FILTER ( circles, CircleOutline[Circle] = "Zone" )
+VAR nStar = MAXX ( starCircle, CircleOutline[Planets] )
+VAR nRocky = MAXX ( rockyCircle, CircleOutline[Planets] )
+VAR nZone = MAXX ( zoneCircle, CircleOutline[Planets] )
+VAR rStar = MAXX ( starCircle, CircleOutline[Radius] )
+VAR rRocky = MAXX ( rockyCircle, CircleOutline[Radius] )
+VAR rZone = MAXX ( zoneCircle, CircleOutline[Radius] )
+VAR xStar = MAXX ( starCircle, CircleOutline[CentreX] )
+VAR yStar = MAXX ( starCircle, CircleOutline[CentreY] )
+VAR xRocky = MAXX ( rockyCircle, CircleOutline[CentreX] )
+VAR yRocky = MAXX ( rockyCircle, CircleOutline[CentreY] )
+VAR xZone = MAXX ( zoneCircle, CircleOutline[CentreX] )
+VAR yZone = MAXX ( zoneCircle, CircleOutline[CentreY] )
+VAR planetsPerUnit = nStar / ( PI () * rStar * rStar )
+VAR dRockyZone = SQRT ( ( xZone - xRocky ) ^ 2 + ( yZone - yRocky ) ^ 2 )
+VAR lensRockyZone =
+    rRocky * rRocky * ACOS ( ( dRockyZone * dRockyZone + rRocky * rRocky - rZone * rZone ) / ( 2 * dRockyZone * rRocky ) )
+        + rZone * rZone * ACOS ( ( dRockyZone * dRockyZone + rZone * rZone - rRocky * rRocky ) / ( 2 * dRockyZone * rZone ) )
+        - 0.5 * SQRT ( ( - dRockyZone + rRocky + rZone ) * ( dRockyZone + rRocky - rZone ) * ( dRockyZone - rRocky + rZone ) * ( dRockyZone + rRocky + rZone ) )
+VAR dStarRocky = SQRT ( ( xRocky - xStar ) ^ 2 + ( yRocky - yStar ) ^ 2 )
+VAR lensStarRocky =
+    rStar * rStar * ACOS ( ( dStarRocky * dStarRocky + rStar * rStar - rRocky * rRocky ) / ( 2 * dStarRocky * rStar ) )
+        + rRocky * rRocky * ACOS ( ( dStarRocky * dStarRocky + rRocky * rRocky - rStar * rStar ) / ( 2 * dStarRocky * rRocky ) )
+        - 0.5 * SQRT ( ( - dStarRocky + rStar + rRocky ) * ( dStarRocky + rStar - rRocky ) * ( dStarRocky - rStar + rRocky ) * ( dStarRocky + rStar + rRocky ) )
+VAR dStarZone = SQRT ( ( xZone - xStar ) ^ 2 + ( yZone - yStar ) ^ 2 )
+VAR perCircle =
+    ADDCOLUMNS (
+        VALUES ( CircleOutline[Circle] ),
+        "@points", CALCULATE ( COUNTROWS ( CircleOutline ) ),
+        "@angles", CALCULATE ( COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( CircleOutline, "@angle", MOD ( CircleOutline[Seq], 360 ) ) ) ) ),
+        "@gap", CALCULATE (
+            VAR first = FILTER ( CircleOutline, CircleOutline[Seq] = MIN ( CircleOutline[Seq] ) )
+            VAR last = FILTER ( CircleOutline, CircleOutline[Seq] = MAX ( CircleOutline[Seq] ) )
+            RETURN
+                SQRT ( ( MAXX ( last, CircleOutline[X] ) - MAXX ( first, CircleOutline[X] ) ) ^ 2 + ( MAXX ( last, CircleOutline[Y] ) - MAXX ( first, CircleOutline[Y] ) ) ^ 2 )
+        )
+    )
+VAR offCircle =
+    MAXX (
+        CircleOutline,
+        ABS ( SQRT ( ( CircleOutline[X] - CircleOutline[CentreX] ) ^ 2 + ( CircleOutline[Y] - CircleOutline[CentreY] ) ^ 2 ) - CircleOutline[Radius] )
+    )
+RETURN
+    ROW (
+        "star_planets", nStar,
+        "rocky_planets", nRocky,
+        "zone_planets", nZone,
+        "star_area", ROUND ( PI () * rStar * rStar * planetsPerUnit, 0 ),
+        "rocky_area", ROUND ( PI () * rRocky * rRocky * planetsPerUnit, 0 ),
+        "zone_area", ROUND ( PI () * rZone * rZone * planetsPerUnit, 0 ),
+        "rocky_zone_lens", ROUND ( lensRockyZone * planetsPerUnit, 0 ),
+        "star_rocky_overlap", ROUND ( lensStarRocky * planetsPerUnit, 0 ),
+        "zone_inside_star", dStarZone + rZone <= rStar,
+        "points", COUNTROWS ( CircleOutline ),
+        "plotted_rows", COUNTROWS ( FILTER ( VALUES ( CircleOutline[Point] ), NOT ISBLANK ( [Three Tests Outline Across] ) && NOT ISBLANK ( [Three Tests Outline Up] ) ) ),
+        "distinct_details", DISTINCTCOUNT ( CircleOutline[Point] ),
+        "points_per_circle_min", MINX ( perCircle, [@points] ),
+        "points_per_circle_max", MAXX ( perCircle, [@points] ),
+        "angles_per_circle_min", MINX ( perCircle, [@angles] ),
+        "angles_per_circle_max", MAXX ( perCircle, [@angles] ),
+        "closed", MAXX ( perCircle, [@gap] ) < 0.000001,
+        "on_circle", offCircle < 0.000001
+    )

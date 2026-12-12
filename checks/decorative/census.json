@@ -1,0 +1,189 @@
+{
+  "visuals": [
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "4f93daac9ef349a77867",
+      "reason": "The Census the page's deck; the title card's alt text reads the title, then this deck"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0001",
+      "reason": "The ghost layer: every placed planet in faint grey over the ring image, which stays when a click filters the plotted layer; the plotted layer's alt text gives the same counts"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0002",
+      "reason": "The slice dividers and the leaders to the Sun's planets, drawn as points; the corner labels and Alt Zones name the slices"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0003",
+      "reason": "The faint outlines of the 21 that stay when a click filters the 21's layer; that layer's alt text names them by slice"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0007",
+      "reason": "The ring round the one selected planet; the panel's alt text names that planet"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0009",
+      "reason": "The transparent hit layer on top of the stack: every placed planet the arrangement draws, so a hover opens the Planet card and a click dims the rest; it draws nothing, and the layers under it carry the alt texts"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0010",
+      "reason": "The words Arrange by before the slicer, whose alt text says what it arranges"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0012",
+      "reason": "Corner label, top left: the slice's name; Alt Zones names every slice of the arrangement"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0013",
+      "reason": "Corner label, top left: the slice's range or placed count, under its name; the habitable zone bar's alt text reads both"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0014",
+      "reason": "Corner label, top right: the slice's name; Alt Zones names every slice of the arrangement"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0015",
+      "reason": "Corner label, top right: the slice's range or placed count, under its name; the habitable zone bar's alt text reads both"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0016",
+      "reason": "Corner label, bottom right: the slice's name; Alt Zones names every slice of the arrangement"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0017",
+      "reason": "Corner label, bottom right: the slice's range or placed count, under its name; the habitable zone bar's alt text reads both"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0018",
+      "reason": "Corner label, bottom left: the slice's name by star type, a space by distance"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0019",
+      "reason": "Corner label, bottom left: the slice's range by star type, a space by distance; the habitable zone bar's alt text reads the range"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0020",
+      "reason": "The heading over the Sun's planets' labels; the Sun's planets' layer's alt text names them"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0021",
+      "reason": "Venus's label by star type; the Sun's planets' layer's alt text names it"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0022",
+      "reason": "Earth's label by star type; the Sun's planets' layer's alt text names it"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0023",
+      "reason": "Mars's label by star type; the Sun's planets' layer's alt text names it"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0024",
+      "reason": "The Sun's planets' one label by distance; the Sun's planets' layer's alt text says where they sit"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0025",
+      "reason": "The word star at the ring's centre"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0026",
+      "reason": "The words too hot inside the ring; the plotted layer's alt text counts the planets too hot"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0027",
+      "reason": "The words too cold outside the ring; the plotted layer's alt text counts the planets too cold"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0028",
+      "reason": "The words habitable zone on the ring; the in-zone layers' alt texts count the planets in it"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0031",
+      "reason": "The line under the hero; the hero's alt text reads the number, then this line"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0036",
+      "reason": "The note under the slice bar; Alt Zones ends with the same note"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0040",
+      "reason": "The panel's heading; Alt Panel on the panel's values reads the heading first"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0041",
+      "reason": "The grey words before each of the panel's rows; Alt Panel reads each row whole"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0043",
+      "reason": "The words of See its rank under the route button, whose alt text says where it goes"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0051",
+      "reason": "The subtle background card behind the hero count section in the right column"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0052",
+      "reason": "The subtle background card behind the discovery methods bar chart in the right column"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0053",
+      "reason": "The subtle background card behind the habitable zone bar chart and note in the right column"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0054",
+      "reason": "The subtle background card behind the summary panel in the right column"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0055",
+      "reason": "The shared white masthead bar behind the header"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0056",
+      "reason": "The 1 px hairline separating the white masthead from the page canvas"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0058",
+      "reason": "The hairline divider above the footer"
+    },
+    {
+      "page": "e2a0c3n5u5s0000p0001",
+      "visual": "c3n5u5s00000000v0062",
+      "reason": "The subtle background card behind the Discoveries per year column chart in the right column"
+    }
+  ]
+}

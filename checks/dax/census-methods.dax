@@ -1,0 +1,8 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( FactPlanet[MethodGroup] ),
+    "order", CALCULATE ( MIN ( FactPlanet[MethodGroupOrder] ) ),
+    "planets", [Method Found],
+    "axis_end", [Method Axis End]
+)
+ORDER BY [order]

@@ -1,0 +1,49 @@
+{
+  "visuals": [
+    {
+      "page": "e2a0s4o7r3t0000p0002",
+      "visual": "419252276252aace543e",
+      "reason": "The Shortlist the page's deck; the title card's alt text reads the title, then this deck"
+    },
+    {
+      "page": "e2a0s4o7r3t0000p0002",
+      "visual": "22a00000000000000055",
+      "reason": "The shared white masthead bar behind the header"
+    },
+    {
+      "page": "e2a0s4o7r3t0000p0002",
+      "visual": "22a00000000000000056",
+      "reason": "The 1 px hairline separating the white masthead from the page canvas"
+    },
+    {
+      "page": "e2a0s4o7r3t0000p0002",
+      "visual": "22a00000000000000058",
+      "reason": "The hairline divider above the footer"
+    },
+    {
+      "page": "e2a0s4o7r3t0000p0002",
+      "visual": "22a00000000000000064",
+      "reason": "The white framed card behind the ranked table"
+    },
+    {
+      "page": "e2a0s4o7r3t0000p0002",
+      "visual": "22a00000000000000065",
+      "reason": "The white framed card behind the similarity against distance scatter"
+    },
+    {
+      "page": "e2a0s4o7r3t0000p0002",
+      "visual": "22a00000000000000062",
+      "reason": "The white framed card behind the missing-data flag bar"
+    },
+    {
+      "page": "e2a0s4o7r3t0000p0002",
+      "visual": "22a00000000000000063",
+      "reason": "The ink dark anchor card behind the selected planet dossier"
+    },
+    {
+      "page": "e2a0s4o7r3t0000p0002",
+      "visual": "22a00000000000000071",
+      "reason": "The white framed card behind the ask bar"
+    }
+  ]
+}

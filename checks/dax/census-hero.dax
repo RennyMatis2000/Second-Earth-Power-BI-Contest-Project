@@ -1,0 +1,6 @@
+EVALUATE
+ROW (
+    "found", [Found Count],
+    "since", [Found Since],
+    "first_year", CALCULATE ( MIN ( FactPlanet[DiscoveryYear] ), REMOVEFILTERS () )
+)

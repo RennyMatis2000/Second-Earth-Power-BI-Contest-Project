@@ -1,0 +1,1034 @@
+/// The 21 seats as The Shortlist's seats layer draws them, one row per planet with no relationship, so neither a drill nor a tier or flag click removes a row and the seats' sizes never rescale; home of The Shortlist's measures
+table _Shortlist
+	lineageTag: 963be13c-39ba-425a-b7a2-2a77d21cf26a
+
+	/// The Shortlist's title: the planets in Observe now, the 21 and the rank 1 planet; ignores every filter
+	measure 'Shortlist Title' =
+			VAR ready = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[ActionTier] = "Observe now" )
+			VAR shortlist = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsBaselineCandidate] )
+			VAR leader = CALCULATE ( SELECTEDVALUE ( FactPlanet[PlanetName] ), REMOVEFILTERS (), FactPlanet[ShortlistRank] = 1 )
+			RETURN
+			    FORMAT ( ready, "#,0" ) & " of the " & FORMAT ( shortlist, "#,0" ) & " are ready to observe now, " & leader & " first"
+		displayFolder: Header
+		lineageTag: a3df8a4e-1485-4235-9649-6521da36931c
+
+	/// The Shortlist's deck: how the 21 candidates are ranked and what sets observing order
+	measure 'Shortlist Deck' = "Ranked by action tier, then Earth similarity; certainty ranges and missing data set what to observe first."
+		displayFolder: Header
+		lineageTag: be7eba38-21aa-4e19-8e64-fca8d2098676
+
+	/// Alt text for The Shortlist's header: its title, then its deck
+	measure 'Alt Shortlist Header' = [Shortlist Title] & ". " & [Shortlist Deck]
+		displayFolder: Alt text
+		lineageTag: f08a62c3-6ba7-4d26-aeba-eca1d47f210f
+
+	/// The definition line under the header: what Earth-like means here, the rocky size limits, the zone model and the star temperature range, read from FunnelStage as The Census's funnel reads it
+	measure 'Shortlist Definition' =
+			VAR smallest = 0.5
+			VAR largest = 1.6
+			VAR coolest = CALCULATE ( MIN ( FunnelStage[StarTempMinK] ), REMOVEFILTERS ( FunnelStage ) )
+			VAR hottest = CALCULATE ( MAX ( FunnelStage[StarTempMaxK] ), REMOVEFILTERS ( FunnelStage ) )
+			RETURN
+			    "Earth-like here: " & FORMAT ( smallest, "0.0" ) & " to " & FORMAT ( largest, "0.0" )
+			        & " × Earth's size, starlight between its own star's two zone edges (Kopparapu 2014), star "
+			        & FORMAT ( coolest, "#,0" ) & " to " & FORMAT ( hottest, "#,0" ) & " K."
+		displayFolder: Definition
+		lineageTag: 21802691-6cc7-4bfa-9ed8-230f352ba04c
+
+	/// Alt text for the definition line: the definition itself
+	measure 'Alt Shortlist Definition' = [Shortlist Definition]
+		displayFolder: Alt text
+		lineageTag: f3ee4de8-cb07-45ef-b1fd-64fd741ebeea
+
+	/// The hero number: the planets in Observe now; ignores every filter
+	measure 'Ready Count' = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[ActionTier] = "Observe now" )
+		formatString: 0
+		displayFolder: Hero
+		lineageTag: 060938d7-e8b2-4e2f-a2dd-865a35c3f462
+
+	/// Alt text for the hero: how many of the 21 are ready to observe now and which, by rank
+	measure 'Alt Shortlist Hero' =
+			VAR ready = [Ready Count]
+			VAR shortlist = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsBaselineCandidate] )
+			VAR names =
+			    CALCULATE (
+			        CONCATENATEX ( FactPlanet, FactPlanet[PlanetName], ", ", FactPlanet[ShortlistRank], ASC ),
+			        REMOVEFILTERS (),
+			        FactPlanet[ActionTier] = "Observe now"
+			    )
+			RETURN
+			    FORMAT ( ready, "0" ) & " of the " & FORMAT ( shortlist, "0" ) & " are ready to observe now: " & names
+		displayFolder: Alt text
+		lineageTag: 03f5bb95-4c97-448a-a5c2-d79cfba4e652
+
+	/// Across the protractor, from the hot edge on the left to the cold edge on the right: where the seats layer draws the seat (SeatPoint[SeatX]); blank when a tier or flag click leaves the planet out
+	measure 'Seat Hot To Cold' =
+			VAR planet = SELECTEDVALUE ( _Shortlist[PlanetName] )
+			RETURN
+			    CALCULATE ( SELECTEDVALUE ( SeatPoint[SeatX] ), KEEPFILTERS ( SeatPoint[PlanetName] = planet ) )
+		formatString: 0.0
+		displayFolder: Seats
+		lineageTag: f1dc64ac-25f3-43e8-9871-122670d61ba9
+
+	/// Up the protractor from its centre: where the seats layer draws the seat (SeatPoint[SeatY]); blank when a tier or flag click leaves the planet out
+	measure 'Seat Height' =
+			VAR planet = SELECTEDVALUE ( _Shortlist[PlanetName] )
+			RETURN
+			    CALCULATE ( SELECTEDVALUE ( SeatPoint[SeatY] ), KEEPFILTERS ( SeatPoint[PlanetName] = planet ) )
+		formatString: 0.0
+		displayFolder: Seats
+		lineageTag: c4d556bd-2955-49bb-83da-af59e57b9f53
+
+	/// The seat's size value: its radius less Size Floor, squared, so Desktop's scatter, which draws a marker's radius as 1.36 px plus a part in proportion to the square root of the value over the largest value, draws every seat's radius at Seat Px Per Radius times the planet's radius; set for all 21 whatever is clicked, so the sizes never rescale
+	measure 'Seat Disc Area' =
+			VAR radius = SELECTEDVALUE ( _Shortlist[RadiusEarth] )
+			RETURN
+			    IF ( NOT ISBLANK ( radius ), ( radius - [Size Floor] ) ^ 2 )
+		formatString: 0.00
+		displayFolder: Seats
+		lineageTag: 1bdc0537-3e00-42b6-99c0-6767f75a7eca
+
+	/// Across the protractor: where the hit layer puts a seat's clickable point (SeatPoint[SeatX]), under the seat the seats layer draws
+	measure 'Hit Hot To Cold' = SELECTEDVALUE ( SeatPoint[SeatX] )
+		formatString: 0.0
+		displayFolder: Seats
+		lineageTag: 0ad4c56f-ed7a-4b3e-a77e-73034e5d1bdb
+
+	/// Up the protractor: where the hit layer puts a seat's clickable point (SeatPoint[SeatY])
+	measure 'Hit Height' = SELECTEDVALUE ( SeatPoint[SeatY] )
+		formatString: 0.0
+		displayFolder: Seats
+		lineageTag: 2d4a4117-f66e-4394-bf0c-507b5c1d2f52
+
+	/// The hit layer's size value: 1 for every seat, so every clickable point is drawn at one size whatever a tier or flag click leaves, and no target grows when fewer seats are shown
+	measure 'Hit Disc Area' = IF ( NOT ISBLANK ( SELECTEDVALUE ( SeatPoint[RadiusEarth] ) ), 1 )
+		formatString: 0
+		displayFolder: Seats
+		lineageTag: 7e3935c0-2623-4191-97d0-5601eb9a5d50
+
+	/// The seat's fill by action tier: Observe now green, Re-measure first charcoal, Measure size first white (hollow, with the layer's ink outline), Hold context grey
+	measure 'Seat Colour' =
+			SWITCH (
+			    SELECTEDVALUE ( _Shortlist[ActionTier] ),
+			    "Observe now", "#1A8040",
+			    "Re-measure first", "#262626",
+			    "Measure size first", "#FFFFFF",
+			    "Hold", "#949494"
+			)
+		displayFolder: Seats
+		lineageTag: 863517ae-f2c8-4d28-adfa-1f5f0f8ddcaf
+
+	/// The seat ghost's fill, the theme's ghost grey, under every seat a tier or flag click leaves; a click on a seat leaves the ghost whole, so the other seats read as dimmed
+	measure 'Seat Ghost Colour' = IF ( NOT ISBLANK ( SELECTEDVALUE ( _Shortlist[PlanetName] ) ), "#D6D6D6" )
+		displayFolder: Seats
+		lineageTag: 9e950452-060a-5ce5-a884-a70ef58e561d
+
+	/// Alt text for the seats chart: the seats, the rows, the ready count, seat 1's place in its zone and Earth's and Mars's
+	measure 'Alt Seats' =
+			VAR seats = CALCULATE ( COUNTROWS ( SeatPoint ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ) )
+			VAR leaderName = CALCULATE ( SELECTEDVALUE ( SeatPoint[PlanetName] ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ), SeatPoint[ShortlistRank] = 1 )
+			VAR leaderPlace = CALCULATE ( SELECTEDVALUE ( SeatPoint[ZonePosition] ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ), SeatPoint[ShortlistRank] = 1 )
+			VAR earthPlace = CALCULATE ( SELECTEDVALUE ( SunPlanet[ZonePosition] ), REMOVEFILTERS ( SunPlanet ), SunPlanet[PlanetName] = "Earth" )
+			VAR marsPlace = CALCULATE ( SELECTEDVALUE ( SunPlanet[ZonePosition] ), REMOVEFILTERS ( SunPlanet ), SunPlanet[PlanetName] = "Mars" )
+			RETURN
+			    FORMAT ( seats, "0" ) & " seats by place in their own star's zone, hot edge left, rows by action tier; "
+			        & FORMAT ( [Ready Count], "0" ) & " ready to observe now on the inner row; seat 1, " & leaderName & ", at "
+			        & FORMAT ( leaderPlace, "0.00" ) & "; Earth at " & FORMAT ( earthPlace, "0.00" ) & ", Mars at " & FORMAT ( marsPlace, "0.00" )
+		displayFolder: Alt text
+		lineageTag: bc862197-83ab-4fcc-864f-772355e89ecd
+
+	/// Across the protractor: where Earth and Mars sit on the inner arc (SunPlanet[SeatX]); blank for Venus, off the hot edge
+	measure 'Sun Seat Hot To Cold' = SELECTEDVALUE ( SunPlanet[SeatX] )
+		formatString: 0.0
+		displayFolder: Sun
+		lineageTag: c70e1cb2-7f90-443d-b589-914dace43001
+
+	/// Up the protractor: where Earth and Mars sit on the inner arc (SunPlanet[SeatY]); blank for Venus, off the hot edge
+	measure 'Sun Seat Height' = SELECTEDVALUE ( SunPlanet[SeatY] )
+		formatString: 0.0
+		displayFolder: Sun
+		lineageTag: e6d095ac-6402-4e62-9e79-d23131a49a95
+
+	/// Earth's and Mars's size values on the seats' scale (radius less Size Floor, squared); Venus, which is not drawn, carries the seats' largest value, so this layer's largest value matches the seats layer's and both draw radii on one scale
+	measure 'Sun Disc Area' =
+			VAR planet = SELECTEDVALUE ( SunPlanet[PlanetName] )
+			VAR radius = SELECTEDVALUE ( SunPlanet[RadiusEarth] )
+			VAR largest = CALCULATE ( MAX ( _Shortlist[RadiusEarth] ), REMOVEFILTERS ( _Shortlist ) )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( planet ),
+			        IF (
+			            NOT ISBLANK ( SELECTEDVALUE ( SunPlanet[SeatX] ) ),
+			            ( radius - [Size Floor] ) ^ 2,
+			            ( largest - [Size Floor] ) ^ 2
+			        )
+			    )
+		formatString: 0.00
+		displayFolder: Sun
+		lineageTag: f5377108-528d-4ee3-a7bd-4d1745d6cdc0
+
+	/// The note under the protractor's left half: Venus's zone position, off the hot edge
+	measure 'Venus Note' =
+			VAR venusPlace = CALCULATE ( SELECTEDVALUE ( SunPlanet[ZonePosition] ), REMOVEFILTERS ( SunPlanet ), SunPlanet[PlanetName] = "Venus" )
+			RETURN
+			    "Venus is off the hot edge, at " & IF ( venusPlace < 0, "−" ) & FORMAT ( ABS ( venusPlace ), "0.00" )
+		displayFolder: Sun
+		lineageTag: c76dde91-e09d-4d7b-a71e-bf2657b63e40
+
+	/// Alt text for the Venus note: the note itself
+	measure 'Alt Venus Note' = [Venus Note]
+		displayFolder: Alt text
+		lineageTag: de8756bd-ed92-4cf1-bd59-13f6eabd694f
+
+	/// Across the protractor: where the range layer draws a point of a seat's range, its stem or the join to its true place (SeatRange[X]); blank for the other parts and when a click leaves the planet out
+	measure 'Range Hot To Cold' =
+			VAR planet = SELECTEDVALUE ( SeatRange[PlanetName] )
+			VAR part = SELECTEDVALUE ( SeatRange[Part] )
+			VAR seated = CALCULATE ( COUNTROWS ( SeatPoint ), KEEPFILTERS ( SeatPoint[PlanetName] = planet ) )
+			RETURN
+			    IF ( seated = 1 && part IN { "range", "stem", "join" }, SELECTEDVALUE ( SeatRange[X] ) )
+		formatString: 0.0
+		displayFolder: Ranges
+		lineageTag: c98d6431-c642-4511-a85a-675668cc8bab
+
+	/// Up the protractor: where the range layer draws a point of a seat's range, its stem or the join to its true place (SeatRange[Y]); blank for the other parts and when a click leaves the planet out
+	measure 'Range Height' =
+			VAR planet = SELECTEDVALUE ( SeatRange[PlanetName] )
+			VAR part = SELECTEDVALUE ( SeatRange[Part] )
+			VAR seated = CALCULATE ( COUNTROWS ( SeatPoint ), KEEPFILTERS ( SeatPoint[PlanetName] = planet ) )
+			RETURN
+			    IF ( seated = 1 && part IN { "range", "stem", "join" }, SELECTEDVALUE ( SeatRange[Y] ) )
+		formatString: 0.0
+		displayFolder: Ranges
+		lineageTag: 9e27ee57-87bd-4804-a6e3-72b4e7e9939b
+
+	/// A range-layer point's colour: ink for a range or stem whose range crosses a zone edge (its hot end below 0 or its cold end above 1), context grey for the others and for the join to a true place; blank for the parts other layers draw
+	measure 'Range Colour' =
+			VAR part = SELECTEDVALUE ( SeatRange[Part] )
+			VAR hot = SELECTEDVALUE ( SeatRange[RangeHot] )
+			VAR cold = SELECTEDVALUE ( SeatRange[RangeCold] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        part = "join", "#949494",
+			        part IN { "range", "stem" }, IF ( hot < 0 || cold > 1, "#111111", "#949494" )
+			    )
+		displayFolder: Ranges
+		lineageTag: 5ca7d45e-def6-4273-8680-b8a4de989bef
+
+	/// Across the protractor: an open end (SeatRange Part end): where a range runs past a zone edge, on its lane at the protractor's base, and two on each side of the seat whose starlight error is given as 0 (Kepler-62 f); blank when a click leaves the planet out
+	measure 'Open End Hot To Cold' =
+			VAR planet = SELECTEDVALUE ( SeatRange[PlanetName] )
+			VAR part = SELECTEDVALUE ( SeatRange[Part] )
+			VAR seated = CALCULATE ( COUNTROWS ( SeatPoint ), KEEPFILTERS ( SeatPoint[PlanetName] = planet ) )
+			RETURN
+			    IF ( seated = 1 && part = "end", SELECTEDVALUE ( SeatRange[X] ) )
+		formatString: 0.0
+		displayFolder: Ranges
+		lineageTag: b455d6d7-3213-4bc6-b436-363c3f12172f
+
+	/// Up the protractor: an open end, as Open End Hot To Cold
+	measure 'Open End Height' =
+			VAR planet = SELECTEDVALUE ( SeatRange[PlanetName] )
+			VAR part = SELECTEDVALUE ( SeatRange[Part] )
+			VAR seated = CALCULATE ( COUNTROWS ( SeatPoint ), KEEPFILTERS ( SeatPoint[PlanetName] = planet ) )
+			RETURN
+			    IF ( seated = 1 && part = "end", SELECTEDVALUE ( SeatRange[Y] ) )
+		formatString: 0.0
+		displayFolder: Ranges
+		lineageTag: b630d421-b2ae-482e-8506-453cb8f47520
+
+	/// Across the protractor: the true place on its row of a seat the spread moved further than its radius plus 4 (SeatRange Part true); blank when a click leaves the planet out
+	measure 'True Hot To Cold' =
+			VAR planet = SELECTEDVALUE ( SeatRange[PlanetName] )
+			VAR part = SELECTEDVALUE ( SeatRange[Part] )
+			VAR seated = CALCULATE ( COUNTROWS ( SeatPoint ), KEEPFILTERS ( SeatPoint[PlanetName] = planet ) )
+			RETURN
+			    IF ( seated = 1 && part = "true", SELECTEDVALUE ( SeatRange[X] ) )
+		formatString: 0.0
+		displayFolder: Ranges
+		lineageTag: 347380f7-2b2c-443a-8fba-5ea06769e503
+
+	/// Up the protractor: the true place of a moved seat, as True Hot To Cold
+	measure 'True Height' =
+			VAR planet = SELECTEDVALUE ( SeatRange[PlanetName] )
+			VAR part = SELECTEDVALUE ( SeatRange[Part] )
+			VAR seated = CALCULATE ( COUNTROWS ( SeatPoint ), KEEPFILTERS ( SeatPoint[PlanetName] = planet ) )
+			RETURN
+			    IF ( seated = 1 && part = "true", SELECTEDVALUE ( SeatRange[Y] ) )
+		formatString: 0.0
+		displayFolder: Ranges
+		lineageTag: 57ce08f8-2f5b-47bb-a29a-52df8430683f
+
+	/// The planet the panel shows and the ring marks: the seat clicked on the hit layer (SeatPoint) or chosen by keyboard on the seats layer (_Shortlist), else the planet drilled to if a tier or flag click has not left it out, else the best-ranked seat a tier or flag click leaves, else seat 1; blank when a tier and a flag share no seat
+	measure 'Seat Shown Name' =
+			VAR clicked = COALESCE ( SELECTEDVALUE ( SeatPoint[PlanetName] ), SELECTEDVALUE ( _Shortlist[PlanetName] ) )
+			VAR drilled = CALCULATE ( SELECTEDVALUE ( FactPlanet[PlanetName] ), ALLSELECTED ( FactPlanet[PlanetName] ) )
+			VAR drilledSeat = CALCULATE ( SELECTEDVALUE ( SeatPoint[PlanetName] ), KEEPFILTERS ( SeatPoint[PlanetName] = drilled ) )
+			VAR leader = CALCULATE ( SELECTEDVALUE ( SeatPoint[PlanetName] ), TOPN ( 1, SeatPoint, SeatPoint[ShortlistRank], ASC ) )
+			VAR overall = CALCULATE ( SELECTEDVALUE ( SeatPoint[PlanetName] ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ), SeatPoint[ShortlistRank] = 1 )
+			RETURN
+			    IF ( NOT ISEMPTY ( SeatPoint ), COALESCE ( clicked, drilledSeat, leader, overall ) )
+		displayFolder: Panel
+		lineageTag: 5019d330-6a72-4cdf-8c02-33d76374005a
+
+	/// Across the protractor: the ring layer's one point, on the seat of the planet Seat Shown Name picks (SeatPoint[SeatX]); the layer sits on _Shortlist, which a drill does not reach, so the ring follows a click after a drill; blank for every other seat
+	measure 'Ring Hot To Cold' =
+			VAR planet = SELECTEDVALUE ( _Shortlist[PlanetName] )
+			VAR shown = CALCULATE ( [Seat Shown Name], ALLSELECTED ( _Shortlist ) )
+			VAR seatX = CALCULATE ( SELECTEDVALUE ( SeatPoint[SeatX] ), KEEPFILTERS ( SeatPoint[PlanetName] = planet ) )
+			RETURN
+			    IF ( NOT ISBLANK ( seatX ) && planet = shown, seatX )
+		formatString: 0.0
+		displayFolder: Panel
+		lineageTag: 54a7c367-4f24-4454-a358-15ddcb1b3d99
+
+	/// Up the protractor: the ring layer's one point, as Ring Hot To Cold (SeatPoint[SeatY])
+	measure 'Ring Height' =
+			VAR planet = SELECTEDVALUE ( _Shortlist[PlanetName] )
+			VAR shown = CALCULATE ( [Seat Shown Name], ALLSELECTED ( _Shortlist ) )
+			VAR seatY = CALCULATE ( SELECTEDVALUE ( SeatPoint[SeatY] ), KEEPFILTERS ( SeatPoint[PlanetName] = planet ) )
+			RETURN
+			    IF ( NOT ISBLANK ( seatY ) && planet = shown, seatY )
+		formatString: 0.0
+		displayFolder: Panel
+		lineageTag: 507f7bcc-4911-472f-a09c-7bb3160c5ec4
+
+	/// The panel's subtitle: the shown planet's rank number, its ShortlistRank; when a tier and a flag share no candidate, a note that says so
+	measure 'Seat Panel Rank' =
+			VAR planet = [Seat Shown Name]
+			VAR seatNumber = CALCULATE ( SELECTEDVALUE ( FactPlanet[ShortlistRank] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			RETURN
+			    IF ( ISEMPTY ( SeatPoint ), "No candidate in this tier has this flag", IF ( NOT ISBLANK ( seatNumber ), "Rank " & FORMAT ( seatNumber, "0" ) ) )
+		displayFolder: Panel
+		lineageTag: 70438fd7-5f00-48a4-aa22-c80545da4d35
+
+	/// The panel's size row: the shown planet's radius against Earth's with its range, or how it was estimated when it was never measured
+	measure 'Seat Size Text' =
+			VAR planet = [Seat Shown Name]
+			VAR radius = CALCULATE ( SELECTEDVALUE ( FactPlanet[RadiusEarth] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR low = CALCULATE ( SELECTEDVALUE ( FactPlanet[RadiusLo] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR high = CALCULATE ( SELECTEDVALUE ( FactPlanet[RadiusHi] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR known = CALCULATE ( SELECTEDVALUE ( FactPlanet[RadiusRangeKnown] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR source = CALCULATE ( SELECTEDVALUE ( FactPlanet[RadiusSource] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR massType = CALCULATE ( SELECTEDVALUE ( FactPlanet[MassType] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( radius ),
+			        "Size: " & FORMAT ( radius, "0.00" ) & " × Earth, "
+			            & SWITCH (
+			                TRUE (),
+			                known = 1, FORMAT ( low, "0.00" ) & " to " & FORMAT ( high, "0.00" ),
+			                source = "Estimated" && massType = "Msini", "estimated from a minimum mass, so it may be larger",
+			                source = "Estimated", "estimated from its mass",
+			                "range not recorded"
+			            )
+			    )
+		displayFolder: Panel
+		lineageTag: cd9a0bdb-aa7b-46e6-aa13-096f69a5b8a4
+
+	/// The panel's starlight row: the shown planet's starlight against Earth's with its range, or that its error is given as 0 or not recorded
+	measure 'Seat Starlight Text' =
+			VAR planet = [Seat Shown Name]
+			VAR starlight = CALCULATE ( SELECTEDVALUE ( FactPlanet[Insolation] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR low = CALCULATE ( SELECTEDVALUE ( FactPlanet[StarlightLo] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR high = CALCULATE ( SELECTEDVALUE ( FactPlanet[StarlightHi] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR known = CALCULATE ( SELECTEDVALUE ( FactPlanet[StarlightRangeKnown] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR lowErr = CALCULATE ( SELECTEDVALUE ( FactPlanet[InsolationLower] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR highErr = CALCULATE ( SELECTEDVALUE ( FactPlanet[InsolationUpper] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR zeroErr = NOT ISBLANK ( lowErr ) && NOT ISBLANK ( highErr ) && ( lowErr = 0 || highErr = 0 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( starlight ),
+			        "Starlight: " & FORMAT ( starlight, "0.00" ) & " × Earth's, "
+			            & IF ( known = 1, FORMAT ( low, "0.00" ) & " to " & FORMAT ( high, "0.00" ), IF ( zeroErr, "error given as 0", "error not recorded" ) )
+			    )
+		displayFolder: Panel
+		lineageTag: 35592e8f-7aad-4bd5-bcb0-107cf010d97a
+
+	/// The panel's star row: the shown planet's star temperature and type by StarTypeBand, with the Sun's temperature as the reference
+	measure 'Seat Star Text' =
+			VAR planet = [Seat Shown Name]
+			VAR temperature = CALCULATE ( MAXX ( FactPlanet, RELATED ( DimStar[StarTempK] ) ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR band = CALCULATE ( SELECTEDVALUE ( FactPlanet[StarTypeBand] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR sunTemperature = CALCULATE ( MAX ( RefSolarSystem[StarTempK] ), REMOVEFILTERS ( RefSolarSystem ), RefSolarSystem[PlanetName] = "Earth" )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( temperature ),
+			        "Star: " & FORMAT ( temperature, "#,0" ) & " K, "
+			            & SWITCH ( band, "Red dwarfs", "red dwarf", "Orange dwarfs", "orange dwarf", "Sun-like stars", "Sun-like star", "Hotter stars", "hotter star" )
+			            & " (Sun " & FORMAT ( sunTemperature, "#,0" ) & " K)"
+			    )
+		displayFolder: Panel
+		lineageTag: dc7f7d3a-1960-4e5a-a927-cf4ced9ca4f6
+
+	/// The panel's distance row: the shown planet's star's distance in light years, to one decimal under 10 and whole above
+	measure 'Seat Distance Text' =
+			VAR planet = [Seat Shown Name]
+			VAR distance = CALCULATE ( MAXX ( FactPlanet, RELATED ( DimStar[DistanceLy] ) ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( distance ),
+			        "Distance: " & IF ( distance < 10, FORMAT ( distance, "0.0" ), FORMAT ( distance, "#,0" ) ) & " light years"
+			    )
+		displayFolder: Panel
+		lineageTag: 258b6c32-0c73-49ca-bbe8-c466ece3ff98
+
+	/// The panel's zone row: the chance the shown planet is in its star's zone, in words with the number (>99% where it rounds to 100%), or error given as 0 / error not recorded when the chance is blank, followed by its decimal zone position from the hot edge
+	measure 'Seat Zone Text' =
+			VAR planet = [Seat Shown Name]
+			VAR band = CALCULATE ( SELECTEDVALUE ( FactPlanet[ZoneChanceBand] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR chance = CALCULATE ( SELECTEDVALUE ( FactPlanet[ChanceInZone] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR pos = CALCULATE ( SELECTEDVALUE ( FactPlanet[HZPosition] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR lowErr = CALCULATE ( SELECTEDVALUE ( FactPlanet[InsolationLower] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR highErr = CALCULATE ( SELECTEDVALUE ( FactPlanet[InsolationUpper] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR zeroErr = NOT ISBLANK ( lowErr ) && NOT ISBLANK ( highErr ) && ( lowErr = 0 || highErr = 0 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( band ),
+			        "Zone: "
+			            & IF (
+			                ISBLANK ( chance ),
+			                IF ( zeroErr, "error given as 0", "error not recorded" ) & ", at " & FORMAT ( pos, "0.00" ) & " from hot",
+			                band & ", " & IF ( ROUND ( chance, 2 ) >= 1, ">99%", FORMAT ( chance, "0%" ) ) & ", at " & FORMAT ( pos, "0.00" ) & " from hot"
+			            )
+			    )
+		displayFolder: Panel
+		lineageTag: c75a5c43-257b-43fe-9d4d-7f52f1f84529
+
+	/// The panel's last row: the evidence needed to settle the shown planet's tier (FactPlanet[SettlingMeasurement])
+	measure 'Seat Settling Text' =
+			VAR planet = [Seat Shown Name]
+			VAR settle = CALCULATE ( SELECTEDVALUE ( FactPlanet[SettlingMeasurement] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			RETURN
+			    IF ( NOT ISBLANK ( settle ), "Evidence needed: " & LOWER ( LEFT ( settle, 1 ) ) & MID ( settle, 2, LEN ( settle ) ) )
+		displayFolder: Panel
+		lineageTag: 29fc430f-2dd6-49e3-9516-32e127c6c9bd
+
+	/// Alt text for the seat panel: the shown planet's seat, name, size, starlight, chance in the zone and the evidence needed, or the note when no seat is shown
+	measure 'Alt Seat Panel' =
+			IF (
+			    ISBLANK ( [Seat Shown Name] ),
+			    [Seat Panel Rank] & " (0 of " & FORMAT ( CALCULATE ( COUNTROWS ( SeatPoint ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ) ), "0" ) & ")",
+			    [Seat Panel Rank] & ", " & [Seat Shown Name] & ". " & [Seat Size Text] & ". " & [Seat Starlight Text] & ". " & [Seat Zone Text] & ". " & [Seat Settling Text]
+			)
+		displayFolder: Alt text
+		lineageTag: 689791c1-0ed4-42ee-a369-8b7738c44d58
+
+	/// Seats in each action tier on the tier list's bars
+	measure 'Tier Seats' = COUNTROWS ( SeatPoint )
+		formatString: 0
+		displayFolder: Tiers
+		lineageTag: ca9f5a01-33b8-49ad-81c6-d213c076e0c2
+
+	/// Why a seat is in Observe now, as the tier list says it
+	measure 'Tier Reason Observe Now' = "measured size; whole range rocky and in the zone"
+		displayFolder: Tiers
+		lineageTag: 367a1051-beea-42bb-ad72-d24710b24a5a
+
+	/// Why a seat is in Re-measure first, as the tier list says it
+	measure 'Tier Reason Re-measure First' = "a size or starlight range crosses a limit"
+		displayFolder: Tiers
+		lineageTag: abe90477-7e29-4889-9c2d-d0cc53cf6b67
+
+	/// Why a seat is in Measure size first, as the tier list says it
+	measure 'Tier Reason Measure Size First' = "size estimated from mass, never measured"
+		displayFolder: Tiers
+		lineageTag: 725a1cdc-84ec-4bf3-ba55-8786641cd917
+
+	/// Why a seat is in Hold, as the tier list says it
+	measure 'Tier Reason Hold' = "astronomers dispute the planet exists"
+		displayFolder: Tiers
+		lineageTag: 8f63f5d3-d988-437b-b50f-0e9d244409de
+
+	/// Alt text for the tier list's bars: the seats in each action tier, in tier order
+	measure 'Alt Tier List' =
+			VAR tiers =
+			    ADDCOLUMNS (
+			        CALCULATETABLE ( SUMMARIZE ( SeatPoint, SeatPoint[ActionTierOrder], SeatPoint[ActionTier] ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ) ),
+			        "@seats",
+			            VAR tier = SeatPoint[ActionTier]
+			            RETURN
+			                CALCULATE ( COUNTROWS ( SeatPoint ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ), SeatPoint[ActionTier] = tier )
+			    )
+			RETURN
+			    "Candidates by action tier: " & CONCATENATEX ( tiers, SeatPoint[ActionTier] & " " & [@seats], ", ", SeatPoint[ActionTierOrder], ASC )
+		displayFolder: Alt text
+		lineageTag: 7ba64e5c-9e4b-42aa-b297-fc8ab0b77896
+
+	/// Alt text for the tier list's Observe now line: its seats and its reason
+	measure 'Alt Tier Observe Now' =
+			VAR seats = CALCULATE ( COUNTROWS ( SeatPoint ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ), SeatPoint[ActionTier] = "Observe now" )
+			RETURN
+			    "Observe now, " & FORMAT ( seats, "0" ) & " seats: " & [Tier Reason Observe Now]
+		displayFolder: Alt text
+		lineageTag: e2c6a4f3-9310-4c25-87a3-2422f70c5235
+
+	/// Alt text for the tier list's Re-measure first line: its seats and its reason
+	measure 'Alt Tier Re-measure First' =
+			VAR seats = CALCULATE ( COUNTROWS ( SeatPoint ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ), SeatPoint[ActionTier] = "Re-measure first" )
+			RETURN
+			    "Re-measure first, " & FORMAT ( seats, "0" ) & " seats: " & [Tier Reason Re-measure First]
+		displayFolder: Alt text
+		lineageTag: 0314af62-ef8e-4411-b55e-5220f0e8345e
+
+	/// Alt text for the tier list's Measure size first line: its seats and its reason
+	measure 'Alt Tier Measure Size First' =
+			VAR seats = CALCULATE ( COUNTROWS ( SeatPoint ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ), SeatPoint[ActionTier] = "Measure size first" )
+			RETURN
+			    "Measure size first, " & FORMAT ( seats, "0" ) & " seats: " & [Tier Reason Measure Size First]
+		displayFolder: Alt text
+		lineageTag: 6f23ff7c-aaee-4169-9d04-4a796e4082df
+
+	/// Alt text for the tier list's Hold line: its seats and its reason
+	measure 'Alt Tier Hold' =
+			VAR seats = CALCULATE ( COUNTROWS ( SeatPoint ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ), SeatPoint[ActionTier] = "Hold" )
+			RETURN
+			    "Hold, " & FORMAT ( seats, "0" ) & " seats: " & [Tier Reason Hold]
+		displayFolder: Alt text
+		lineageTag: 3eeb9da2-abda-45de-a269-c499550f1b9c
+
+	/// Planets of the 21 with each estimate or gap on the flag bar, counted once each
+	measure 'Flag Planets' = DISTINCTCOUNT ( SeatFlag[PlanetName] )
+		formatString: 0
+		displayFolder: Flags
+		lineageTag: 8910cec0-56d6-4718-b220-30f21d5dcdc1
+
+	/// The flag bar's label: its planets, with the zone flag's diamond on Zone extrapolated, the mark its three seats carry
+	measure 'Flag Label' =
+			VAR planets = [Flag Planets]
+			VAR diamond = CALCULATE ( MAX ( FactPlanet[ZoneFlag] ), REMOVEFILTERS () )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( planets ),
+			        FORMAT ( planets, "0" ) & IF ( SELECTEDVALUE ( SeatFlag[Flag] ) = "Zone extrapolated", " " & diamond )
+			    )
+		displayFolder: Flags
+		lineageTag: 870db4dd-38bf-4007-a93d-acaa8259e4b6
+
+	/// The flag bar's title: what is estimated or missing for the 21
+	measure 'Flag Bar Title' =
+			VAR seats = CALCULATE ( COUNTROWS ( SeatPoint ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ) )
+			RETURN
+			    "What is estimated or missing for the " & FORMAT ( seats, "0" )
+		displayFolder: Flags
+		lineageTag: 156caa4a-c245-4365-b2be-6dda8b880329
+
+	/// The flag bar's subtitle: how many of the estimated sizes come from a minimum mass, so they may be larger
+	measure 'Flag Bar Note' =
+			VAR sizes = CALCULATE ( DISTINCTCOUNT ( SeatFlag[PlanetName] ), REMOVEFILTERS ( SeatFlag ), REMOVEFILTERS ( SeatPoint ), SeatFlag[Flag] = "Size estimated" )
+			VAR fromMinimum = CALCULATE ( DISTINCTCOUNT ( SeatFlag[PlanetName] ), REMOVEFILTERS ( SeatFlag ), REMOVEFILTERS ( SeatPoint ), SeatFlag[Flag] = "Size estimated", SeatFlag[FromMinimumMass] = TRUE () )
+			RETURN
+			    FORMAT ( fromMinimum, "0" ) & " of the " & FORMAT ( sizes, "0" ) & " sizes from a minimum mass, so they may be larger"
+		displayFolder: Flags
+		lineageTag: 7011c274-145e-462a-b179-d223fbf1bbab
+
+	/// Alt text for the flag bar: each estimate or gap with its planets, then the minimum-mass note
+	measure 'Alt Flag Bar' =
+			VAR flagged =
+			    ADDCOLUMNS (
+			        CALCULATETABLE ( SUMMARIZE ( SeatFlag, SeatFlag[FlagOrder], SeatFlag[Flag] ), REMOVEFILTERS ( SeatFlag ), REMOVEFILTERS ( SeatPoint ) ),
+			        "@planets", CALCULATE ( DISTINCTCOUNT ( SeatFlag[PlanetName] ), REMOVEFILTERS ( SeatPoint ) )
+			    )
+			RETURN
+			    [Flag Bar Title] & ": " & CONCATENATEX ( flagged, SeatFlag[Flag] & " " & [@planets], ", ", SeatFlag[FlagOrder], ASC ) & "; " & [Flag Bar Note]
+		displayFolder: Alt text
+		lineageTag: 29b757a0-c31e-48fe-903b-bd27acd2cead
+
+	/// A tier mark's fill by action tier: Observe now green, Re-measure first charcoal, Measure size first white (hollow, with an ink outline), Hold context grey
+	measure 'Tier Colour' =
+			SWITCH (
+			    SELECTEDVALUE ( SeatPoint[ActionTier] ),
+			    "Observe now", "#1A8040",
+			    "Re-measure first", "#262626",
+			    "Measure size first", "#FFFFFF",
+			    "Hold", "#949494"
+			)
+		displayFolder: Tiers
+		lineageTag: 59e6997c-4148-43d0-a8dd-353288971080
+
+	/// How far the seat's label centre sits inward from the seat's centre toward the protractor's centre: the label's near edge clears the seat's disc (Seat Px Per Radius) by 5 px and the ring (24 px) by 3 px, plus half the label's extent along that line (7.6 px a character wide, 16 px tall); the same whatever is clicked, blank when a tier or flag click leaves the planet out
+	measure 'Label Inset' =
+			VAR planet = SELECTEDVALUE ( _Shortlist[PlanetName] )
+			VAR across = CALCULATE ( SELECTEDVALUE ( SeatPoint[SeatX] ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ), SeatPoint[PlanetName] = planet )
+			VAR height = CALCULATE ( SELECTEDVALUE ( SeatPoint[SeatY] ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ), SeatPoint[PlanetName] = planet )
+			VAR rowRadius = SQRT ( across * across + height * height )
+			VAR seatRadius = [Seat Px Per Radius] * SELECTEDVALUE ( _Shortlist[RadiusEarth] )
+			VAR labelWidth = 7.6 * LEN ( SELECTEDVALUE ( _Shortlist[Seat] ) )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( across ) && NOT ISBLANK ( [Seat Hot To Cold] ),
+			        MAX ( seatRadius + 5, 27 ) + labelWidth / 2 * ABS ( across ) / rowRadius + 8 * ABS ( height ) / rowRadius
+			    )
+		formatString: 0.0
+		displayFolder: Seats
+		lineageTag: 210a15aa-949f-41b0-885e-4e79cd09acc5
+
+	/// 1 when the label goes beside its seat instead of inward of it: inward, the label's box (7.6 px a character wide, 16 px tall) would lie nearer another seat's centre than its own, counting every seat whatever is clicked; 0 otherwise; blank when a tier or flag click leaves the planet out
+	measure 'Label Beside' =
+			VAR planet = SELECTEDVALUE ( _Shortlist[PlanetName] )
+			VAR across = CALCULATE ( SELECTEDVALUE ( SeatPoint[SeatX] ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ), SeatPoint[PlanetName] = planet )
+			VAR height = CALCULATE ( SELECTEDVALUE ( SeatPoint[SeatY] ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ), SeatPoint[PlanetName] = planet )
+			VAR inset = [Label Inset]
+			VAR shrink = 1 - inset / SQRT ( across * across + height * height )
+			VAR centreX = across * shrink
+			VAR centreY = height * shrink
+			VAR halfWidth = 3.8 * LEN ( SELECTEDVALUE ( _Shortlist[Seat] ) )
+			VAR seatPlaces =
+			    CALCULATETABLE (
+			        SELECTCOLUMNS ( SeatPoint, "@planet", SeatPoint[PlanetName], "@x", SeatPoint[SeatX], "@y", SeatPoint[SeatY] ),
+			        REMOVEFILTERS ( SeatPoint ),
+			        REMOVEFILTERS ( SeatFlag )
+			    )
+			VAR seatGaps =
+			    ADDCOLUMNS (
+			        seatPlaces,
+			        "@gap",
+			            VAR gapX = MAX ( ABS ( [@x] - centreX ) - halfWidth, 0 )
+			            VAR gapY = MAX ( ABS ( [@y] - centreY ) - 8, 0 )
+			            RETURN
+			                SQRT ( gapX * gapX + gapY * gapY )
+			    )
+			VAR ownGap = MAXX ( FILTER ( seatGaps, [@planet] = planet ), [@gap] )
+			VAR otherGap = MINX ( FILTER ( seatGaps, [@planet] <> planet ), [@gap] )
+			RETURN
+			    IF ( NOT ISBLANK ( inset ), IF ( ownGap > otherGap, 1, 0 ) )
+		formatString: 0
+		displayFolder: Seats
+		lineageTag: 160b155f-8c94-5b16-924d-e47108f8aa7e
+
+	/// Across the protractor: where the label layer centres the seat's label: Label Inset inward from the seat toward the protractor's centre, or, where Label Beside, beside the seat toward the protractor's middle with its near end as far from the seat's centre as Label Inset's clearance; blank when a tier or flag click leaves the planet out
+	measure 'Label Hot To Cold' =
+			VAR across = [Seat Hot To Cold]
+			VAR height = [Seat Height]
+			VAR inset = [Label Inset]
+			VAR clearance = MAX ( [Seat Px Per Radius] * SELECTEDVALUE ( _Shortlist[RadiusEarth] ) + 5, 27 )
+			VAR halfWidth = 3.8 * LEN ( SELECTEDVALUE ( _Shortlist[Seat] ) )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( across ),
+			        IF (
+			            [Label Beside] = 1,
+			            across + IF ( across < 0, 1, -1 ) * ( clearance + halfWidth ),
+			            across * ( 1 - inset / SQRT ( across * across + height * height ) )
+			        )
+			    )
+		formatString: 0.0
+		displayFolder: Seats
+		lineageTag: a8c95084-c51a-42d8-a1a7-046805c767a9
+
+	/// Up the protractor: the label layer's point for the seat's label, the label's middle (Label Middle Height) raised by the seat's radius plus 12.8 px because Desktop draws a 12 pt category label's middle that far under its point's edge; blank when a tier or flag click leaves the planet out
+	measure 'Label Height' =
+			VAR middle = [Label Middle Height]
+			RETURN
+			    IF ( NOT ISBLANK ( middle ), middle + [Seat Px Per Radius] * SELECTEDVALUE ( _Shortlist[RadiusEarth] ) + 12.8 )
+		formatString: 0.0
+		displayFolder: Seats
+		lineageTag: 8e65eac1-9706-4a8f-ab49-ba176e4522db
+
+	/// Up the protractor: the Sun label layer's point for Earth's or Mars's name, which goes on the side of the disc away from the nearest seat label: under the disc, where Desktop draws it from the disc's own point, when that label is above; else 3 px above the disc (Seat Px Per Radius): the disc's top, 3 px, half the 13 px high letters, then the point's own radius and the 15.4 px Desktop draws a 14 pt category label's middle under its point's edge; blank for Venus, off the hot edge
+	measure 'Sun Label Height' =
+			VAR across = [Sun Seat Hot To Cold]
+			VAR height = [Sun Seat Height]
+			VAR radius = SELECTEDVALUE ( SunPlanet[RadiusEarth] )
+			VAR seatLabels =
+			    FILTER (
+			        ADDCOLUMNS ( ALL ( _Shortlist ), "labelX", [Label Hot To Cold], "labelY", [Label Middle Height] ),
+			        NOT ISBLANK ( [labelX] )
+			    )
+			VAR nearest = TOPN ( 1, seatLabels, ( [labelX] - across ) ^ 2 + ( [labelY] - height ) ^ 2, ASC )
+			VAR nearestY = MAXX ( nearest, [labelY] )
+			RETURN
+			    IF ( NOT ISBLANK ( height ), IF ( nearestY > height, height, height + 2 * [Seat Px Per Radius] * radius + 3 + 6.5 + 15.4 ) )
+		formatString: 0.0
+		displayFolder: Sun
+		lineageTag: 7b62b60d-c599-421b-b20a-e312b042d4cd
+
+	/// Up the protractor: the middle of the seat's label: Label Inset inward from the seat toward the protractor's centre, or the seat's own height where Label Beside; blank when a tier or flag click leaves the planet out
+	measure 'Label Middle Height' =
+			VAR across = [Seat Hot To Cold]
+			VAR height = [Seat Height]
+			VAR inset = [Label Inset]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( across ),
+			        IF ( [Label Beside] = 1, height, height * ( 1 - inset / SQRT ( across * across + height * height ) ) )
+			    )
+		formatString: 0.0
+		displayFolder: Seats
+		lineageTag: fdf3743f-a8a1-491f-9017-f12ba424db85
+
+	/// Pixels per Earth radius that every disc on the seats chart is drawn at: Desktop's scatter on this page draws a marker's radius as 1.36 px plus 18.37 px times the square root of its size value over the layer's largest (fitted on the 23 discs of a render to within 0.07 px), so the largest seat's radius is 19.73 px
+	measure 'Seat Px Per Radius' = 19.73 / CALCULATE ( MAX ( _Shortlist[RadiusEarth] ), REMOVEFILTERS ( _Shortlist ) )
+		formatString: 0.00
+		displayFolder: Seats
+		lineageTag: 7c9f324b-fd56-4c67-a00c-1e1067d895a4
+
+	/// The radius, in Earth radii, that Desktop's 1.36 px marker floor stands for; each size value takes it off the planet's radius before squaring, so every disc's drawn radius is Seat Px Per Radius times the planet's radius
+	measure 'Size Floor' = 1.36 / [Seat Px Per Radius]
+		formatString: 0.000
+		displayFolder: Seats
+		lineageTag: 07f475f0-1f10-4d61-9fd0-89ea2956659c
+
+	/// The size bar's length: the shown planet's radius in Earth radii (Earth = 1), for the planet Seat Shown Name picks
+	measure 'Seat Size Value' =
+			VAR planet = [Seat Shown Name]
+			RETURN
+			    CALCULATE ( SELECTEDVALUE ( FactPlanet[RadiusEarth] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+		formatString: 0.00
+		displayFolder: Panel
+		lineageTag: 9fc6a180-3dbd-4295-8d8d-b717bbe87767
+
+	/// The size bar's whisker, low end: the shown planet's lower radius bound in Earth radii, blank when its range is not known
+	measure 'Seat Size Low' =
+			VAR planet = [Seat Shown Name]
+			VAR known = CALCULATE ( SELECTEDVALUE ( FactPlanet[RadiusRangeKnown] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			RETURN
+			    IF ( known = 1, CALCULATE ( SELECTEDVALUE ( FactPlanet[RadiusLo] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet ) )
+		formatString: 0.00
+		displayFolder: Panel
+		lineageTag: f1033027-8efd-4d65-84aa-749d786d16db
+
+	/// The size bar's whisker, high end: the shown planet's upper radius bound in Earth radii, blank when its range is not known
+	measure 'Seat Size High' =
+			VAR planet = [Seat Shown Name]
+			VAR known = CALCULATE ( SELECTEDVALUE ( FactPlanet[RadiusRangeKnown] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			RETURN
+			    IF ( known = 1, CALCULATE ( SELECTEDVALUE ( FactPlanet[RadiusHi] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet ) )
+		formatString: 0.00
+		displayFolder: Panel
+		lineageTag: f5847b9b-5626-435a-b719-a3a3a39b927f
+
+	/// The starlight bar's length: the starlight the shown planet gets, as a multiple of Earth's (Earth = 1)
+	measure 'Seat Starlight Value' =
+			VAR planet = [Seat Shown Name]
+			RETURN
+			    CALCULATE ( SELECTEDVALUE ( FactPlanet[Insolation] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+		formatString: 0.00
+		displayFolder: Panel
+		lineageTag: c2c3b831-e402-413f-9fcd-e6c1cc56669c
+
+	/// The starlight bar's whisker, low end: the shown planet's lower starlight bound, blank when its error is missing or given as 0
+	measure 'Seat Starlight Low' =
+			VAR planet = [Seat Shown Name]
+			VAR known = CALCULATE ( SELECTEDVALUE ( FactPlanet[StarlightRangeKnown] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			RETURN
+			    IF ( known = 1, CALCULATE ( SELECTEDVALUE ( FactPlanet[StarlightLo] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet ) )
+		formatString: 0.00
+		displayFolder: Panel
+		lineageTag: fd8cf69a-1fda-4b57-8378-5d1b7be023cd
+
+	/// The starlight bar's whisker, high end: the shown planet's upper starlight bound, blank when its error is missing or given as 0
+	measure 'Seat Starlight High' =
+			VAR planet = [Seat Shown Name]
+			VAR known = CALCULATE ( SELECTEDVALUE ( FactPlanet[StarlightRangeKnown] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			RETURN
+			    IF ( known = 1, CALCULATE ( SELECTEDVALUE ( FactPlanet[StarlightHi] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet ) )
+		formatString: 0.00
+		displayFolder: Panel
+		lineageTag: 619f8f96-1568-4883-b841-1eb12fcc2336
+
+	/// The Showing line: the tier, the flag and the planet a click or a drill has picked on the page, read from the filters themselves so a tier and a flag with no seat in common still show, joined by a middle dot; blank when nothing is picked
+	measure 'Shortlist Showing' =
+			VAR tier = IF ( COUNTROWS ( FILTERS ( SeatPoint[ActionTier] ) ) = 1 && ISFILTERED ( SeatPoint[ActionTier] ), MINX ( FILTERS ( SeatPoint[ActionTier] ), SeatPoint[ActionTier] ) )
+			VAR flag = IF ( COUNTROWS ( FILTERS ( SeatFlag[Flag] ) ) = 1 && ISFILTERED ( SeatFlag[Flag] ), MINX ( FILTERS ( SeatFlag[Flag] ), SeatFlag[Flag] ) )
+			VAR clicked = IF ( ( ISFILTERED ( SeatPoint[PlanetName] ) || ISFILTERED ( SeatPoint[ShortlistRank] ) || ISFILTERED ( SeatPoint[FlaggedName] ) ) && HASONEVALUE ( SeatPoint[PlanetName] ), SELECTEDVALUE ( SeatPoint[PlanetName] ) )
+			VAR keyed = IF ( ISFILTERED ( _Shortlist[Seat] ), SELECTEDVALUE ( _Shortlist[PlanetName] ) )
+			VAR drilled = IF ( COUNTROWS ( FILTERS ( FactPlanet[PlanetName] ) ) = 1 && ISFILTERED ( FactPlanet[PlanetName] ), MINX ( FILTERS ( FactPlanet[PlanetName] ), FactPlanet[PlanetName] ) )
+			VAR parts = { ( 1, tier ), ( 2, flag ), ( 3, COALESCE ( clicked, keyed, drilled ) ) }
+			VAR picked = CONCATENATEX ( FILTER ( parts, NOT ISBLANK ( [Value2] ) ), [Value2], " · ", [Value1], ASC )
+			RETURN
+			    IF ( picked <> "", "Showing: " & picked )
+		displayFolder: Showing
+		lineageTag: 12eecfd5-9cd8-423a-8fe3-42a141a0b889
+
+	/// Alt text for the Showing line: what a click or a drill has picked and how many candidates that leaves in view, or that all the candidates show
+	measure 'Alt Shortlist Showing' =
+			VAR total = CALCULATE ( COUNTROWS ( SeatPoint ), REMOVEFILTERS () )
+			VAR shown = COUNTROWS ( SeatPoint ) + 0
+			RETURN
+			    IF (
+			        ISBLANK ( [Shortlist Showing] ),
+			        "Showing line: blank, nothing picked, all " & FORMAT ( total, "0" ) & " candidates in view",
+			        "Showing line: " & SUBSTITUTE ( [Shortlist Showing], "Showing: ", "" ) & ", "
+			            & FORMAT ( shown, "0" ) & IF ( shown = 1, " candidate in view", " candidates in view" )
+			    )
+		displayFolder: Alt text
+		lineageTag: 6766a0e9-45ce-4f2a-bbf3-0154e363fcce
+
+	/// A panel bar's length on the Earth = 1 scale: Seat Size Value on the Size row of EarthBar, Seat Starlight Value on the Starlight row
+	measure 'Earth Bar Value' = SWITCH ( SELECTEDVALUE ( EarthBar[Bar] ), "Size", [Seat Size Value], "Starlight", [Seat Starlight Value] )
+		formatString: 0.00
+		displayFolder: Panel
+		lineageTag: 5adf67cc-31af-47ec-a472-653b72ab1f32
+
+	/// A panel bar's whisker, low end: Seat Size Low or Seat Starlight Low by the EarthBar row, blank where the range is not known
+	measure 'Earth Bar Low' = SWITCH ( SELECTEDVALUE ( EarthBar[Bar] ), "Size", [Seat Size Low], "Starlight", [Seat Starlight Low] )
+		formatString: 0.00
+		displayFolder: Panel
+		lineageTag: 64b7ea26-c9d3-4575-8ea1-53792a2db71e
+
+	/// A panel bar's whisker, high end: Seat Size High or Seat Starlight High by the EarthBar row, blank where the range is not known
+	measure 'Earth Bar High' = SWITCH ( SELECTEDVALUE ( EarthBar[Bar] ), "Size", [Seat Size High], "Starlight", [Seat Starlight High] )
+		formatString: 0.00
+		displayFolder: Panel
+		lineageTag: 5b787736-67be-47ad-9e68-1df52cdde490
+
+	/// Invisible anchor bar at 1.88 on the Earth = 1 scale, clear of every planet's upper whisker (max 1.78) and Earth at 1, so each row's value label sits in a clean column to the right
+	measure 'Earth Bar Anchor' = IF ( NOT ISBLANK ( [Earth Bar Value] ), 1.88 )
+		formatString: 0.00
+		displayFolder: Panel
+		lineageTag: 5adf67cc-31af-47ec-a472-653b72ab1f33
+
+	/// Two-decimal value label for the dossier's Earth bars, placed at the anchor bar's end so it never collides with whiskers or the Earth reference line
+	measure 'Earth Bar Label' = IF ( NOT ISBLANK ( [Earth Bar Value] ), FORMAT ( [Earth Bar Value], "0.00" ) )
+		displayFolder: Panel
+		lineageTag: 5adf67cc-31af-47ec-a472-653b72ab1f34
+
+	/// The panel's note under the bars: how the shown planet's size was estimated when it has no measured range, and that its starlight error is given as 0 or not recorded when its starlight range is not known; blank when both ranges are known
+	measure 'Seat Range Note' =
+			VAR planet = [Seat Shown Name]
+			VAR sizeKnown = CALCULATE ( SELECTEDVALUE ( FactPlanet[RadiusRangeKnown] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR source = CALCULATE ( SELECTEDVALUE ( FactPlanet[RadiusSource] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR massType = CALCULATE ( SELECTEDVALUE ( FactPlanet[MassType] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR starlightKnown = CALCULATE ( SELECTEDVALUE ( FactPlanet[StarlightRangeKnown] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR lowErr = CALCULATE ( SELECTEDVALUE ( FactPlanet[InsolationLower] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR highErr = CALCULATE ( SELECTEDVALUE ( FactPlanet[InsolationUpper] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetName] = planet )
+			VAR zeroErr = NOT ISBLANK ( lowErr ) && NOT ISBLANK ( highErr ) && ( lowErr = 0 || highErr = 0 )
+			VAR sizeNote =
+			    SWITCH (
+			        TRUE (),
+			        sizeKnown = 1, BLANK (),
+			        source = "Estimated" && massType = "Msini", "Size from minimum mass; may be larger",
+			        source = "Estimated", "Size estimated from its mass",
+			        "Size range not recorded"
+			    )
+			VAR starlightNote = IF ( starlightKnown <> 1, IF ( zeroErr, "Starlight error given as 0", "Starlight error not recorded" ) )
+			RETURN
+			    IF ( NOT ISBLANK ( planet ), CONCATENATEX ( FILTER ( { ( 1, sizeNote ), ( 2, starlightNote ) }, NOT ISBLANK ( [Value2] ) ), [Value2], "; ", [Value1], ASC ) )
+		displayFolder: Panel
+		lineageTag: 106eff5c-e86a-4219-92bb-df86b06936e1
+
+	/// Alt text for the panel's two bars: the shown planet's size and starlight against Earth's, with their ranges or how they were estimated; blank bars when no planet is picked
+	measure 'Alt Seat Earth Bars' =
+			IF (
+			    NOT ISBLANK ( [Seat Shown Name] ),
+			    [Seat Shown Name] & " against Earth at 1. " & [Seat Size Text] & ". " & [Seat Starlight Text] & ".",
+			    "Size and starlight bars: blank, no planet is picked; Earth sits at 1 on both"
+			)
+		displayFolder: Alt text
+		lineageTag: da26bd4c-899f-447e-b04f-54d13eacf492
+
+	/// The ranked table's tier cell on SeatPoint: the tier's symbol and full words, ignoring drillthrough filters on FactPlanet
+	measure 'Seat Verdict' =
+			VAR pk = SELECTEDVALUE ( SeatPoint[PlanetKey] )
+			RETURN
+			    IF ( NOT ISBLANK ( pk ), CALCULATE ( [Verdict Text], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = pk ) )
+		displayFolder: Table
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d501
+
+	/// Text colour for the ranked table's tier cell on white: habitable green for Observe now, charcoal for Re-measure first, grey for Measure size first and Hold, each at least 4.5:1 on white
+	measure 'Seat Verdict Text Colour' =
+			SWITCH (
+			    SELECTEDVALUE ( SeatPoint[ActionTier] ),
+			    "Observe now", "#1A8040",
+			    "Re-measure first", "#262626",
+			    "Measure size first", "#5C5C5C",
+			    "Hold", "#5C5C5C"
+			)
+		displayFolder: Table
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d502
+
+	/// Earth similarity to three decimals for the SeatPoint row, ignoring drillthrough filters on FactPlanet
+	measure 'Seat Similarity' =
+			VAR pk = SELECTEDVALUE ( SeatPoint[PlanetKey] )
+			RETURN
+			    IF ( NOT ISBLANK ( pk ), CALCULATE ( MAX ( FactPlanet[EarthSimilarity] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = pk ) )
+		formatString: 0.000
+		displayFolder: Table
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d503
+
+	/// Size range in Earth radii for the SeatPoint row, or estimated where never measured, ignoring drillthrough filters on FactPlanet
+	measure 'Seat Size Range' =
+			VAR pk = SELECTEDVALUE ( SeatPoint[PlanetKey] )
+			RETURN
+			    IF ( NOT ISBLANK ( pk ), CALCULATE ( [Size Range Text], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = pk ) )
+		displayFolder: Table
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d504
+
+	/// Decimal zone position from the hot edge (0) to the cold edge (1) for the SeatPoint row
+	measure 'Seat Zone Pos' = SELECTEDVALUE ( SeatPoint[ZonePosition] )
+		formatString: 0.00
+		displayFolder: Table
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d505
+
+	/// Chance of lying in the habitable zone in words and percent for the SeatPoint row, ignoring drillthrough filters on FactPlanet
+	measure 'Seat Zone Chance' =
+			VAR pk = SELECTEDVALUE ( SeatPoint[PlanetKey] )
+			RETURN
+			    IF ( NOT ISBLANK ( pk ), CALCULATE ( [Zone Chance Text], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = pk ) )
+		displayFolder: Table
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d506
+
+	/// Distance in whole light years for the SeatPoint row, ignoring drillthrough filters on FactPlanet
+	measure 'Seat Light Years' =
+			VAR pk = SELECTEDVALUE ( SeatPoint[PlanetKey] )
+			RETURN
+			    IF ( NOT ISBLANK ( pk ), CALCULATE ( [Light Years Shown], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = pk ) )
+		formatString: #,0
+		displayFolder: Table
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d507
+
+	/// Host star temperature band for the SeatPoint row, matching the dossier and The Census, ignoring drillthrough filters on FactPlanet
+	measure 'Seat Star' =
+			VAR pk = SELECTEDVALUE ( SeatPoint[PlanetKey] )
+			VAR band = IF ( NOT ISBLANK ( pk ), CALCULATE ( SELECTEDVALUE ( FactPlanet[StarTypeBand] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = pk ) )
+			RETURN
+			    SWITCH (
+			        band,
+			        "Red dwarfs", "Red dwarf",
+			        "Orange dwarfs", "Orange dwarf",
+			        "Sun-like stars", "Sun-like star",
+			        "Hotter stars", "Hotter star"
+			    )
+		displayFolder: Table
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d508
+
+	/// Marker size by action tier for the trade-off scatter, giving Observe now and Hold a non-colour cue in greyscale: Observe now large (10), Re-measure first and Measure size first medium (3), Hold small (0.5)
+	measure 'Scatter Tier Size' =
+			SWITCH (
+			    SELECTEDVALUE ( SeatPoint[ActionTier] ),
+			    "Observe now", 10,
+			    "Re-measure first", 3,
+			    "Measure size first", 3,
+			    "Hold", 0.5
+			)
+		formatString: 0.0
+		displayFolder: Scatter
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d515
+
+	/// Exact distance in light years for the trade-off scatter's log horizontal axis on SeatPoint, ignoring drillthrough filters on FactPlanet
+	measure 'Scatter Distance Ly' =
+			VAR pk = SELECTEDVALUE ( SeatPoint[PlanetKey] )
+			RETURN
+			    IF ( NOT ISBLANK ( pk ), CALCULATE ( MAXX ( FactPlanet, RELATED ( DimStar[DistanceLy] ) ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = pk ) )
+		formatString: 0.0
+		displayFolder: Scatter
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d509
+
+	/// Venus's Earth similarity from RefSolarSystem for the trade-off scatter's horizontal reference line
+	measure 'Venus Similarity' = CALCULATE ( MAX ( RefSolarSystem[EarthSimilarity] ), REMOVEFILTERS ( RefSolarSystem ), RefSolarSystem[PlanetName] = "Venus" )
+		formatString: 0.000
+		displayFolder: Scatter
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d510
+
+	/// Trade-off scatter note: how many of the nearest candidates before the closest measured radius have estimated sizes, plus the marker-size tier key
+	measure 'Tradeoff Scatter Note' =
+			VAR candidates = CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), FactPlanet[IsBaselineCandidate] )
+			VAR nearestMeasured = MINX ( FILTER ( candidates, FactPlanet[RadiusSource] = "Measured" ), RELATED ( DimStar[DistanceLy] ) )
+			VAR nearestEstimated = COUNTROWS ( FILTER ( candidates, RELATED ( DimStar[DistanceLy] ) < nearestMeasured && FactPlanet[RadiusSource] = "Estimated" ) ) + 0
+			RETURN
+			    "Nearest " & FORMAT ( nearestEstimated, "0" ) & " have estimated sizes · large: Observe now, small: Hold"
+		displayFolder: Scatter
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d511
+
+	/// Alt text for the ranked table of all 21 candidates on SeatPoint
+	measure 'Alt Shortlist Table' =
+			VAR total = CALCULATE ( COUNTROWS ( SeatPoint ), REMOVEFILTERS ( SeatPoint ), REMOVEFILTERS ( SeatFlag ) )
+			VAR shown = COUNTROWS ( SeatPoint ) + 0
+			VAR firstThree = TOPN ( 3, SeatPoint, SeatPoint[ShortlistRank], ASC )
+			RETURN
+			    "Ranked table showing " & FORMAT ( shown, "0" ) & " of " & FORMAT ( total, "0" ) & " candidates ("
+			        & FORMAT ( [Ready Count], "0" ) & " Observe now): "
+			        & CONCATENATEX (
+			            firstThree,
+			            FORMAT ( SeatPoint[ShortlistRank], "0" ) & " " & SeatPoint[PlanetName] & " (" & FORMAT ( [Seat Similarity], "0.000" ) & ")",
+			            ", ",
+			            SeatPoint[ShortlistRank], ASC
+			        ) & "."
+		displayFolder: Alt text
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d512
+
+	/// Alt text for the Earth similarity against log distance trade-off scatter
+	measure 'Alt Tradeoff Scatter' =
+			VAR shown = COUNTROWS ( SeatPoint ) + 0
+			VAR venus = [Venus Similarity]
+			RETURN
+			    "Scatter of Earth similarity against log distance for " & FORMAT ( shown, "0" )
+			        & " candidates, with Venus marked at " & FORMAT ( venus, "0.000" ) & ". "
+			        & [Tradeoff Scatter Note] & "; " & FORMAT ( [Ready Count], "0" ) & " are ready to observe now."
+		displayFolder: Alt text
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d513
+
+	/// Alt text for the trade-off scatter note
+	measure 'Alt Tradeoff Scatter Note' = [Tradeoff Scatter Note]
+		displayFolder: Alt text
+		lineageTag: 3a7c8912-1b4c-4822-9f41-01a2b3c4d514
+
+	/// 1 to 21, as FactPlanet[ShortlistRank]
+	column ShortlistRank
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6f3b18f9-0f31-4ced-b77a-4a5b0398d98a
+		summarizeBy: none
+		sourceColumn: [ShortlistRank]
+
+	/// The seat's label, which the label layer draws inward of the seat: its rank, with the planet's name for the five Observe now seats and a diamond for zone edges extrapolated; sorted by ShortlistRank
+	column Seat
+		dataType: string
+		lineageTag: 4fe69102-5d9d-4153-a229-1fe2439ee61f
+		summarizeBy: none
+		sourceColumn: [Seat]
+		sortByColumn: ShortlistRank
+
+	/// The planet's name, as SeatPoint[PlanetName]
+	column PlanetName
+		dataType: string
+		isHidden
+		lineageTag: 0581f2f9-8d7f-48ff-93e5-9540a8fd8d2a
+		summarizeBy: none
+		sourceColumn: [PlanetName]
+		sortByColumn: ShortlistRank
+
+	/// The action tier, as FactPlanet[ActionTier], which sets the seat's colour
+	column ActionTier
+		dataType: string
+		isHidden
+		lineageTag: 80213a32-d463-4695-86ea-be3c0d283688
+		summarizeBy: none
+		sourceColumn: [ActionTier]
+
+	/// Radius in Earth radii, as FactPlanet[RadiusEarth], which sizes the seat
+	column RadiusEarth
+		dataType: double
+		isHidden
+		lineageTag: 586cdb84-f712-4d2a-b1cb-6ddfdc9c32c0
+		summarizeBy: none
+		sourceColumn: [RadiusEarth]
+
+	partition _Shortlist = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS (
+				    FILTER (
+				        ALLNOBLANKROW (
+				            FactPlanet[PlanetName],
+				            FactPlanet[IsBaselineCandidate],
+				            FactPlanet[ShortlistRank],
+				            FactPlanet[ActionTier],
+				            FactPlanet[RadiusEarth],
+				            FactPlanet[ZoneFlag]
+				        ),
+				        FactPlanet[IsBaselineCandidate]
+				    ),
+				    "Seat",
+				        FORMAT ( FactPlanet[ShortlistRank], "0" )
+				            & IF ( FactPlanet[ActionTier] = "Observe now", " " & FactPlanet[PlanetName] )
+				            & IF ( NOT ISBLANK ( FactPlanet[ZoneFlag] ), " " & FactPlanet[ZoneFlag] ),
+				    "PlanetName", FactPlanet[PlanetName],
+				    "ShortlistRank", FactPlanet[ShortlistRank],
+				    "ActionTier", FactPlanet[ActionTier],
+				    "RadiusEarth", FactPlanet[RadiusEarth]
+				)
+

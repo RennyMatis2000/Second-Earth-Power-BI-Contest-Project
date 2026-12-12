@@ -1,0 +1,7 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( Arrangement[Arrangement] ),
+    "title", [Census Title],
+    "deck", [Census Deck]
+)
+ORDER BY Arrangement[Arrangement]

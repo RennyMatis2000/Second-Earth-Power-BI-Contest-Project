@@ -1,0 +1,18 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( Arrangement[Arrangement] ),
+    "top_left", [Label Top Left],
+    "top_left_detail", [Label Top Left Detail],
+    "top_right", [Label Top Right],
+    "top_right_detail", [Label Top Right Detail],
+    "bottom_right", [Label Bottom Right],
+    "bottom_right_detail", [Label Bottom Right Detail],
+    "bottom_left", [Label Bottom Left],
+    "bottom_left_detail", [Label Bottom Left Detail],
+    "sun_heading", [Sun Label Heading],
+    "sun_venus", [Sun Label Venus],
+    "sun_earth", [Sun Label Earth],
+    "sun_mars", [Sun Label Mars],
+    "sun_distance", [Sun Label Distance]
+)
+ORDER BY Arrangement[Arrangement]

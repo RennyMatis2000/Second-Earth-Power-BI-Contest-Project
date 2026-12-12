@@ -1,0 +1,16 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    SeatPoint[ShortlistRank],
+    SeatPoint[PlanetName],
+    SeatPoint[ActionTier],
+    "distance_ly", [Scatter Distance Ly],
+    "similarity", [Seat Similarity],
+    "colour", [Tier Colour],
+    "marker_size", [Scatter Tier Size],
+    "venus_similarity", [Venus Similarity],
+    "scatter_note", [Tradeoff Scatter Note],
+    "points", CALCULATE ( COUNTROWS ( SeatPoint ), REMOVEFILTERS ( SeatPoint ) ),
+    "plotted_rows", CALCULATE ( COUNTROWS ( SeatPoint ), REMOVEFILTERS ( SeatPoint ) ),
+    "distinct_details", CALCULATE ( DISTINCTCOUNT ( SeatPoint[PlanetName] ), REMOVEFILTERS ( SeatPoint ) )
+)
+ORDER BY SeatPoint[ShortlistRank]

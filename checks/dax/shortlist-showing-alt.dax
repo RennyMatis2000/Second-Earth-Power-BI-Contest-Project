@@ -1,0 +1,65 @@
+DEFINE
+    VAR tiers = SUMMARIZE ( SeatPoint, SeatPoint[ActionTierOrder], SeatPoint[ActionTier] )
+    VAR flags = SUMMARIZE ( SeatFlag, SeatFlag[FlagOrder], SeatFlag[Flag] )
+    VAR seats = SUMMARIZE ( SeatPoint, SeatPoint[ShortlistRank], SeatPoint[PlanetName] )
+    VAR drill = TREATAS ( { "TOI-700 d" }, FactPlanet[PlanetName] )
+EVALUATE
+UNION (
+    ROW (
+        "step", 0,
+        "measure", "Alt Shortlist Showing",
+        "alt_text", [Alt Shortlist Showing]
+    ),
+    SELECTCOLUMNS (
+        tiers,
+        "step", 100 + SeatPoint[ActionTierOrder],
+        "measure", "Alt Shortlist Showing",
+        "alt_text", [Alt Shortlist Showing]
+    ),
+    SELECTCOLUMNS (
+        flags,
+        "step", 200 + SeatFlag[FlagOrder],
+        "measure", "Alt Shortlist Showing",
+        "alt_text", [Alt Shortlist Showing]
+    ),
+    SELECTCOLUMNS (
+        seats,
+        "step", 300 + SeatPoint[ShortlistRank],
+        "measure", "Alt Shortlist Showing",
+        "alt_text", [Alt Shortlist Showing]
+    ),
+    CALCULATETABLE (
+        SELECTCOLUMNS (
+            { 1 },
+            "step", 400,
+            "measure", "Alt Shortlist Showing",
+            "alt_text", [Alt Shortlist Showing]
+        ),
+        drill
+    ),
+    SELECTCOLUMNS (
+        CROSSJOIN ( tiers, flags ),
+        "step", 500 + 10 * SeatPoint[ActionTierOrder] + SeatFlag[FlagOrder],
+        "measure", "Alt Shortlist Showing",
+        "alt_text", [Alt Shortlist Showing]
+    ),
+    CALCULATETABLE (
+        SELECTCOLUMNS (
+            tiers,
+            "step", 600 + SeatPoint[ActionTierOrder],
+            "measure", "Alt Shortlist Showing",
+            "alt_text", [Alt Shortlist Showing]
+        ),
+        drill
+    ),
+    CALCULATETABLE (
+        SELECTCOLUMNS (
+            flags,
+            "step", 700 + SeatFlag[FlagOrder],
+            "measure", "Alt Shortlist Showing",
+            "alt_text", [Alt Shortlist Showing]
+        ),
+        drill
+    )
+)
+ORDER BY [step]

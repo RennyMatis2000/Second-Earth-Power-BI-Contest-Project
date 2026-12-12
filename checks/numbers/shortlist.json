@@ -1,0 +1,150 @@
+{
+  "entries": [
+    {
+      "id": "shortlist-header",
+      "visual": "e2a0s4o7r3t0000p0002/dd8ceb4f822d22044762",
+      "dax": "shortlist-header.dax",
+      "recount": "shortlist_header",
+      "shown": [
+        "title",
+        "deck"
+      ]
+    },
+    {
+      "id": "shortlist-header-alt",
+      "visual": null,
+      "dax": "shortlist-header-alt.dax",
+      "recount": "shortlist_header_alt"
+    },
+    {
+      "id": "seat-flags",
+      "visual": null,
+      "dax": "seat-flags.dax",
+      "recount": "seat_flags"
+    },
+    {
+      "id": "shortlist-definition",
+      "visual": "e2a0s4o7r3t0000p0002/22a00000000000000011",
+      "dax": "shortlist-definition.dax",
+      "recount": "shortlist_definition",
+      "shown": [
+        "definition"
+      ]
+    },
+    {
+      "id": "shortlist-ranked-table",
+      "visual": "e2a0s4o7r3t0000p0002/22a00000000000000007",
+      "dax": "shortlist-ranked-table.dax",
+      "recount": "shortlist_ranked_table",
+      "shown": [
+        "ShortlistRank",
+        "FlaggedName",
+        "verdict",
+        "verdict_colour",
+        "similarity",
+        "size_range",
+        "zone_pos",
+        "zone_chance",
+        "light_years",
+        "star"
+      ]
+    },
+    {
+      "id": "shortlist-tradeoff",
+      "visual": "e2a0s4o7r3t0000p0002/22a00000000000000010",
+      "dax": "shortlist-tradeoff.dax",
+      "recount": "shortlist_tradeoff",
+      "shown": [
+        "PlanetName",
+        "distance_ly",
+        "similarity",
+        "colour",
+        "marker_size",
+        "venus_similarity",
+        "scatter_note"
+      ]
+    },
+    {
+      "id": "shortlist-flag-bar",
+      "visual": "e2a0s4o7r3t0000p0002/22a00000000000000030",
+      "dax": "shortlist-flag-bar.dax",
+      "recount": "shortlist_flag_bar",
+      "shown": [
+        "Flag",
+        "planets",
+        "label",
+        "title",
+        "note"
+      ]
+    },
+    {
+      "id": "shortlist-panel",
+      "visual": "e2a0s4o7r3t0000p0002/22a00000000000000040",
+      "dax": "shortlist-panel.dax",
+      "recount": "shortlist_panel",
+      "shown": [
+        "title",
+        "rank",
+        "star",
+        "distance",
+        "zone",
+        "settle",
+        "note"
+      ]
+    },
+    {
+      "id": "shortlist-earth-bars",
+      "visual": "e2a0s4o7r3t0000p0002/22a00000000000000041",
+      "dax": "shortlist-earth-bars.dax",
+      "recount": "shortlist_earth_bars",
+      "shown": [
+        "value",
+        "low",
+        "high",
+        "label"
+      ]
+    },
+    {
+      "id": "shortlist-earth-bar-labels",
+      "visual": null,
+      "dax": "shortlist-earth-bar-labels.dax",
+      "recount": "shortlist_earth_bar_labels"
+    },
+    {
+      "id": "shortlist-the-ask",
+      "visual": "e2a0s4o7r3t0000p0002/22a00000000000000045",
+      "dax": "shortlist-the-ask.dax",
+      "recount": "shortlist_the_ask",
+      "shown": [
+        "the_ask"
+      ]
+    },
+    {
+      "id": "shortlist-alt",
+      "visual": null,
+      "dax": "shortlist-alt.dax",
+      "recount": "shortlist_alt"
+    },
+    {
+      "id": "shortlist-redesign-alt",
+      "visual": null,
+      "dax": "shortlist-redesign-alt.dax",
+      "recount": "shortlist_redesign_alt"
+    },
+    {
+      "id": "shortlist-showing",
+      "visual": "e2a0s4o7r3t0000p0002/22a00000000000000050",
+      "dax": "shortlist-showing.dax",
+      "recount": "shortlist_showing_text",
+      "shown": [
+        "showing"
+      ]
+    },
+    {
+      "id": "shortlist-showing-alt",
+      "visual": null,
+      "dax": "shortlist-showing-alt.dax",
+      "recount": "shortlist_showing_alt"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+EVALUATE
+CALCULATETABLE (
+    ADDCOLUMNS (
+        CALCULATETABLE ( VALUES ( Slice[SliceName] ), Slice[Arrangement] = "Distance" ),
+        "order", CALCULATE ( MIN ( Slice[SliceOrder] ) ),
+        "in_zone", CALCULATE ( [Slice In Zone] ),
+        "placed", CALCULATE ( [Slice Placed] ),
+        "rate", CALCULATE ( [Slice In Zone Rate] ),
+        "label", CALCULATE ( [Slice Label] ),
+        "axis_end", CALCULATE ( [Slice Rate Axis End] )
+    ),
+    TREATAS ( { "Distance" }, Arrangement[Arrangement] )
+)
+ORDER BY [order]

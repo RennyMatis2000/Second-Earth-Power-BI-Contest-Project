@@ -1,0 +1,28 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( Arrangement[Arrangement] ),
+    "points",
+        CALCULATE ( COUNTROWS ( FILTER ( VALUES ( FactPlanet[PlanetName] ), NOT ISBLANK ( [Orbit Across] ) && NOT ISBLANK ( [Orbit Up] ) ) ) ) + 0,
+    "plotted_rows",
+        CALCULATE ( COUNTROWS ( FILTER ( FactPlanet, NOT ISBLANK ( [Orbit Across] ) && NOT ISBLANK ( [Orbit Up] ) ) ) ) + 0,
+    "distinct_details",
+        CALCULATE (
+            COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( FILTER ( FactPlanet, NOT ISBLANK ( [Orbit Across] ) && NOT ISBLANK ( [Orbit Up] ) ), "detail", FactPlanet[PlanetName] ) ) )
+        ) + 0,
+    "too_hot",
+        CALCULATE (
+            COUNTROWS ( FILTER ( VALUES ( FactPlanet[PlanetName] ), NOT ISBLANK ( [Orbit Across] ) ) ),
+            FactPlanet[ZoneSide] = "Too hot"
+        ) + 0,
+    "in_zone",
+        CALCULATE (
+            COUNTROWS ( FILTER ( VALUES ( FactPlanet[PlanetName] ), NOT ISBLANK ( [Orbit Across] ) ) ),
+            FactPlanet[ZoneSide] = "In the zone"
+        ) + 0,
+    "too_cold",
+        CALCULATE (
+            COUNTROWS ( FILTER ( VALUES ( FactPlanet[PlanetName] ), NOT ISBLANK ( [Orbit Across] ) ) ),
+            FactPlanet[ZoneSide] = "Too cold"
+        ) + 0
+)
+ORDER BY Arrangement[Arrangement]

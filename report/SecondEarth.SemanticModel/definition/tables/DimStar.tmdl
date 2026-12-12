@@ -1,0 +1,227 @@
+/// One row per host star
+table DimStar
+	lineageTag: 248b0f33-49f1-463f-8889-6a3e60ecc25e
+
+	/// Unique star key
+	column StarKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8104c778-d7fc-4ec1-af80-a14bfeb81711
+		summarizeBy: none
+		sourceColumn: StarKey
+
+	/// Host star name
+	column StarName
+		dataType: string
+		lineageTag: 09e2a524-1332-4256-8347-9155e115fddc
+		summarizeBy: none
+		sourceColumn: StarName
+
+	/// Star surface temperature in kelvin. The Sun = 5,772 K
+	column StarTempK
+		dataType: double
+		lineageTag: 780ea78d-6bb2-44e7-b7e9-b68681585e53
+		summarizeBy: none
+		sourceColumn: StarTempK
+
+	/// How far above StarTempK the true value could reasonably be
+	column StarTempKUpper
+		dataType: double
+		lineageTag: 39e62968-8c00-493f-b5a5-72e636a506b8
+		summarizeBy: none
+		sourceColumn: StarTempKUpper
+
+	/// How far below StarTempK the true value could reasonably be (stored as a negative number)
+	column StarTempKLower
+		dataType: double
+		lineageTag: 658a8dd4-d79a-4bc7-8d61-59e6df0362e0
+		summarizeBy: none
+		sourceColumn: StarTempKLower
+
+	/// Star radius. The Sun = 1
+	column StarRadiusSun
+		dataType: double
+		lineageTag: 3e64a7c5-c6c7-46fd-a221-2b77994a0e78
+		summarizeBy: none
+		sourceColumn: StarRadiusSun
+
+	/// Star mass. The Sun = 1
+	column StarMassSun
+		dataType: double
+		lineageTag: 5d7d43d8-67e3-4467-830f-a26c8bcae701
+		summarizeBy: none
+		sourceColumn: StarMassSun
+
+	/// Star brightness as log10 of the Sun's. The Sun = 0
+	column StarLogLuminosity
+		dataType: double
+		lineageTag: 509ccc8b-58ea-4147-8890-ac2bdb100b02
+		summarizeBy: none
+		sourceColumn: StarLogLuminosity
+
+	/// Share of elements heavier than helium compared with the Sun (log scale). The Sun = 0
+	column StarMetallicity
+		dataType: double
+		lineageTag: 7f1f8778-5e60-4567-90db-84f292773391
+		summarizeBy: none
+		sourceColumn: StarMetallicity
+
+	/// Star age in billions of years. The Sun = 4.6
+	column StarAgeGyr
+		dataType: double
+		lineageTag: 9ce87001-fec8-4248-bc2c-c4a0fda56974
+		summarizeBy: none
+		sourceColumn: StarAgeGyr
+
+	/// Spectral type as published, e.g. G2 V
+	column SpectralTypeRaw
+		dataType: string
+		lineageTag: f542d9b5-1bbc-46e5-999f-6e8728b26f01
+		summarizeBy: none
+		sourceColumn: SpectralTypeRaw
+
+	/// Distance from us in parsecs (1 parsec = 3.26 light-years)
+	column DistancePc
+		dataType: double
+		lineageTag: 42a43c8c-8492-47cd-a7cc-0843a5bda4ce
+		summarizeBy: none
+		sourceColumn: DistancePc
+
+	/// How far above DistancePc the true value could reasonably be
+	column DistancePcUpper
+		dataType: double
+		lineageTag: ae2b2f30-67e5-4ce1-a543-7d53a54f0950
+		summarizeBy: none
+		sourceColumn: DistancePcUpper
+
+	/// How far below DistancePc the true value could reasonably be (stored as a negative number)
+	column DistancePcLower
+		dataType: double
+		lineageTag: adcd6047-87c7-4abb-90d3-36c2dad1ff20
+		summarizeBy: none
+		sourceColumn: DistancePcLower
+
+	/// How bright the star looks from Earth. Lower = brighter; naked-eye limit is about 6
+	column VisualMagnitude
+		dataType: double
+		lineageTag: e08e2fa4-40aa-4dad-9b42-9d6074abb7a2
+		summarizeBy: none
+		sourceColumn: VisualMagnitude
+
+	/// Right ascension in degrees: position on the sky, like longitude
+	column RA
+		dataType: double
+		lineageTag: f426cde0-2ad8-452d-9f0b-3f4bddc137c4
+		summarizeBy: none
+		sourceColumn: RA
+
+	/// Declination in degrees: position on the sky, like latitude
+	column Dec
+		dataType: double
+		lineageTag: 0a88e2f4-8c61-4041-b6d2-7e4d91769173
+		summarizeBy: none
+		sourceColumn: Dec
+
+	/// Number of stars in the system
+	column StarsInSystem
+		dataType: int64
+		formatString: 0
+		lineageTag: 27bc04f9-b59c-4c53-9b7f-524137172f32
+		summarizeBy: none
+		sourceColumn: StarsInSystem
+
+	/// Number of known planets in the system
+	column PlanetsInSystem
+		dataType: int64
+		formatString: 0
+		lineageTag: 23093ba1-b20e-40ab-8af0-ee7a2d9de3e5
+		summarizeBy: none
+		sourceColumn: PlanetsInSystem
+
+	/// O, B, A, F, G, K or M. The Sun is G; M dwarfs are small, cool and common
+	column SpectralClass
+		dataType: string
+		lineageTag: 20ad7805-4a4a-43c5-879c-cc84a1c81be7
+		summarizeBy: none
+		sourceColumn: SpectralClass
+
+	/// Distance from us in light-years
+	column DistanceLy
+		dataType: double
+		lineageTag: 45306b87-dd95-4e9f-8bfc-060d72870d7e
+		summarizeBy: none
+		sourceColumn: DistanceLy
+
+	/// Starlight at the hot edge of this star's habitable zone. Earth = 1
+	column HZInnerFlux
+		dataType: double
+		lineageTag: 309ce2f1-c8a6-410b-94ac-d456c044a53d
+		summarizeBy: none
+		sourceColumn: HZInnerFlux
+
+	/// Starlight at the cold edge of this star's habitable zone. Earth = 1
+	column HZOuterFlux
+		dataType: double
+		lineageTag: 07f2e410-5015-443f-9302-5aab90e8032c
+		summarizeBy: none
+		sourceColumn: HZOuterFlux
+
+	/// Hot edge of the habitable zone as a distance from the star, in AU
+	column HZInnerAU
+		dataType: double
+		lineageTag: ecfa2ec2-cfcb-42d5-9bb7-c07db01cee09
+		summarizeBy: none
+		sourceColumn: HZInnerAU
+
+	/// Cold edge of the habitable zone as a distance from the star, in AU
+	column HZOuterAU
+		dataType: double
+		lineageTag: df93358c-a7dc-43a5-84ee-27ef30bb6397
+		summarizeBy: none
+		sourceColumn: HZOuterAU
+
+	/// How far to trust the zone edges: Within, Extrapolated, Outside model range, No star temperature
+	column HZModelRange
+		dataType: string
+		lineageTag: 4e3b1646-9c03-4b99-afe6-cbf925eed933
+		summarizeBy: none
+		sourceColumn: HZModelRange
+
+	partition DimStar = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolder & "DimStar.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"StarKey", Int64.Type},
+				        {"StarName", type text},
+				        {"StarTempK", type number},
+				        {"StarTempKUpper", type number},
+				        {"StarTempKLower", type number},
+				        {"StarRadiusSun", type number},
+				        {"StarMassSun", type number},
+				        {"StarLogLuminosity", type number},
+				        {"StarMetallicity", type number},
+				        {"StarAgeGyr", type number},
+				        {"SpectralTypeRaw", type text},
+				        {"DistancePc", type number},
+				        {"DistancePcUpper", type number},
+				        {"DistancePcLower", type number},
+				        {"VisualMagnitude", type number},
+				        {"RA", type number},
+				        {"Dec", type number},
+				        {"StarsInSystem", Int64.Type},
+				        {"PlanetsInSystem", Int64.Type},
+				        {"SpectralClass", type text},
+				        {"DistanceLy", type number},
+				        {"HZInnerFlux", type number},
+				        {"HZOuterFlux", type number},
+				        {"HZInnerAU", type number},
+				        {"HZOuterAU", type number},
+				        {"HZModelRange", type text}
+				    }, "en-US")
+				in
+				    Typed
+

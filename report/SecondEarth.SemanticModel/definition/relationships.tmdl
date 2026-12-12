@@ -1,0 +1,30 @@
+relationship b8f8739d-5dde-520e-8672-8a07c6e6971d
+	fromColumn: FactPlanet.StarKey
+	toColumn: DimStar.StarKey
+
+relationship d74ad837-031b-5c0c-90a5-70cb27a2048d
+	fromColumn: FactPlanet.DiscoveryKey
+	toColumn: DimDiscovery.DiscoveryKey
+
+relationship d73ba90f-2715-56b2-a5fa-761519971078
+	fromColumn: FactPlanet.DiscoveryYear
+	toColumn: DimYear.Year
+
+relationship 7430b763-84b3-4c0c-8215-22d6b4818182
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactPlanet.SnapshotDate
+	toColumn: LocalDateTable_4ff5ac37-315b-413e-9e42-c7fc36e36e8a.Date
+
+relationship 1fdfcc46-bd5b-4c5f-a976-28395234b579
+	fromColumn: SlicePlanet.SliceKey
+	toColumn: Slice.SliceKey
+
+relationship 3b119666-d7b4-44be-9edf-9af3fc182f2b
+	crossFilteringBehavior: bothDirections
+	fromColumn: SlicePlanet.PlanetKey
+	toColumn: FactPlanet.PlanetKey
+
+relationship 036c9169-734d-4371-98e7-f63cd443b583
+	crossFilteringBehavior: bothDirections
+	fromColumn: SeatFlag.PlanetName
+	toColumn: SeatPoint.PlanetName

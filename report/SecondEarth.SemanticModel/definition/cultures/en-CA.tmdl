@@ -1,0 +1,242 @@
+cultureInfo en-CA
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "factplanet.planetname": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "FactPlanet",
+			          "ConceptualProperty": "PlanetName"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Planet": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "factplanet.discoveryyear": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "FactPlanet",
+			          "ConceptualProperty": "DiscoveryYear"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Discovered": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "factplanet.radiusearth": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "FactPlanet",
+			          "ConceptualProperty": "RadiusEarth"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Radius (Earth = 1)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "factplanet.massearth": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "FactPlanet",
+			          "ConceptualProperty": "MassEarth"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Mass (Earth = 1)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "factplanet.insolation": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "FactPlanet",
+			          "ConceptualProperty": "Insolation"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Starlight (Earth = 1)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "factplanet.hzstatus": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "FactPlanet",
+			          "ConceptualProperty": "HZStatus"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Habitable zone": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "factplanet.sizeclass": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "FactPlanet",
+			          "ConceptualProperty": "SizeClass"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Planet type": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "factplanet.candidateconfidence": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "FactPlanet",
+			          "ConceptualProperty": "CandidateConfidence"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Candidate confidence": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dimstar.starname": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "DimStar",
+			          "ConceptualProperty": "StarName"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Star": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dimstar.distancely": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "DimStar",
+			          "ConceptualProperty": "DistanceLy"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Distance (ly)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dimdiscovery.discoverymethod": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "DimDiscovery",
+			          "ConceptualProperty": "DiscoveryMethod"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Method": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

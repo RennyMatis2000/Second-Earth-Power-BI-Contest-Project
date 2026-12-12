@@ -1,0 +1,5 @@
+EVALUATE
+ROW (
+    "count", [Three Tests Star Count],
+    "sun", [Three Tests Sun Line]
+)

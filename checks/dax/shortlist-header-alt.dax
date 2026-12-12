@@ -1,0 +1,5 @@
+EVALUATE
+ROW (
+    "measure", "Alt Shortlist Header",
+    "alt_text", [Alt Shortlist Header]
+)

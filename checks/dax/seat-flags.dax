@@ -1,0 +1,9 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    SeatFlag[FlagOrder],
+    SeatFlag[Flag],
+    "planets", COUNTROWS ( SeatFlag ),
+    "from_minimum_mass", CALCULATE ( COUNTROWS ( SeatFlag ), SeatFlag[FromMinimumMass] ) + 0,
+    "names", CONCATENATEX ( SeatFlag, SeatFlag[PlanetName], ", ", SeatFlag[PlanetName], ASC )
+)
+ORDER BY SeatFlag[FlagOrder]

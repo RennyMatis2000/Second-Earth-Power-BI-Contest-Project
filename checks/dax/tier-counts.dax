@@ -1,0 +1,8 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    FactPlanet[ActionTierOrder],
+    FactPlanet[ActionTier],
+    "symbol", [Tier Symbol],
+    "planets", [Tier Count]
+)
+ORDER BY FactPlanet[ActionTierOrder]

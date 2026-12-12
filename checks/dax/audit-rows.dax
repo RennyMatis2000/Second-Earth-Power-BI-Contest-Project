@@ -1,0 +1,8 @@
+EVALUATE
+ROW(
+    "DimDiscovery", COUNTROWS(DimDiscovery),
+    "DimStar", COUNTROWS(DimStar),
+    "DimYear", COUNTROWS(DimYear),
+    "FactPlanet", COUNTROWS(FactPlanet),
+    "RefSolarSystem", COUNTROWS(RefSolarSystem)
+)

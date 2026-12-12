@@ -1,0 +1,917 @@
+/// Home of The Census's measures; its one column is hidden
+table _Census
+	lineageTag: a3484338-7637-4d73-8706-c44ce6cefe37
+
+	/// The Census's title for the selected arrangement (Star type when none): by star type, the placed planets too hot for liquid water out of all placed; by distance, the placed planets beyond 500 light years out of those placed with a distance; ignores every filter but the arrangement
+	measure 'Census Title' =
+			VAR arrangement = SELECTEDVALUE ( Arrangement[Arrangement], "Star type" )
+			VAR placed = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsPlaced] )
+			VAR tooHot = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[ZoneSide] = "Too hot" )
+			VAR withDistance =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsPlaced], NOT ISBLANK ( FactPlanet[DistanceBand] ) )
+			VAR far =
+			    CALCULATE (
+			        COUNTROWS ( FactPlanet ),
+			        REMOVEFILTERS (),
+			        FactPlanet[IsPlaced],
+			        FactPlanet[DistanceBand] = "Beyond 500 light years"
+			    )
+			RETURN
+			    IF (
+			        arrangement = "Distance",
+			        FORMAT ( far, "#,0" ) & " of " & FORMAT ( withDistance, "#,0" ) & " placed planets lie more than 500 light years away",
+			        FORMAT ( tooHot, "#,0" ) & " of " & FORMAT ( placed, "#,0" ) & " placed planets orbit too close to their star for liquid water"
+			    )
+		displayFolder: Header
+		lineageTag: 5fad05cc-b4c6-40f2-90c6-1fa931b4db49
+
+	/// The Census's deck: the green gouache band marks the habitable zone, white rings trace Venus's, Earth's and Mars's orbits, and white discs mark the rocky-sized in-zone planets with their share of all planets found; ignores every filter
+	measure 'Census Deck' =
+			VAR found = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS () )
+			VAR rockyInZone = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsBaselineCandidate] )
+			RETURN
+			    "Green band: habitable zone. White rings: Venus, Earth, Mars orbits. White discs: "
+			        & FORMAT ( rockyInZone, "#,0" ) & " rocky in-zone ("
+			        & FORMAT ( DIVIDE ( rockyInZone, found ), "0.00%" ) & " of "
+			        & FORMAT ( found, "#,0" ) & ")."
+		displayFolder: Header
+		lineageTag: d75f9673-23e0-467a-9d98-310e9723ac7e
+
+	/// Alt text for The Census's header: its title, then its deck
+	measure 'Alt Census Header' = [Census Title] & ". " & [Census Deck]
+		displayFolder: Alt text
+		lineageTag: 54dcba53-f68e-465a-a7a8-068e35182e26
+
+	/// The arrangement the Arrange by slicer selects, Star type when none is
+	measure 'Arrangement Shown' = SELECTEDVALUE ( Arrangement[Arrangement], "Star type" )
+		displayFolder: Chart
+		lineageTag: c4d3f315-d452-40e3-a963-e86f30f8ba46
+
+	/// How far right of the star a placed planet sits on The Census, in its arrangement's slice; blank for a planet the arrangement cannot place
+	measure 'Orbit Across' = SWITCH ( [Arrangement Shown], "Distance", MAX ( FactPlanet[CensusXDist] ), MAX ( FactPlanet[CensusXStar] ) )
+		formatString: 0.00
+		displayFolder: Chart
+		lineageTag: 73fcadc4-0e28-44ef-a946-2005ab50dc16
+
+	/// How far above the star a placed planet sits on The Census, in its arrangement's slice; blank for a planet the arrangement cannot place
+	measure 'Orbit Up' = SWITCH ( [Arrangement Shown], "Distance", MAX ( FactPlanet[CensusYDist] ), MAX ( FactPlanet[CensusYStar] ) )
+		formatString: 0.00
+		displayFolder: Chart
+		lineageTag: 20e703cd-4d9d-49dc-ad17-930eabcef932
+
+	/// A placed planet's dot colour on the dark circle: white for the 21 rocky-sized planets in the zone (their discs are drawn over it), light ghost grey in the zone, context grey off it
+	measure 'Orbit Colour' =
+			SWITCH (
+			    TRUE (),
+			    SELECTEDVALUE ( FactPlanet[IsBaselineCandidate], FALSE () ), "#FFFFFF",
+			    SELECTEDVALUE ( FactPlanet[ZoneSide] ) = "In the zone", "#D6D6D6",
+			    "#949494"
+			)
+		displayFolder: Chart
+		lineageTag: bb1127e8-5b4e-4700-ae9b-01c842181a61
+
+	/// Orbit Across for a planet inside its star's habitable zone that is not one of the 21 rocky-sized ones; blank for the rest
+	measure 'In Zone Across' =
+			IF (
+			    SELECTEDVALUE ( FactPlanet[ZoneSide] ) = "In the zone"
+			        && NOT SELECTEDVALUE ( FactPlanet[IsBaselineCandidate], FALSE () ),
+			    [Orbit Across]
+			)
+		formatString: 0.00
+		displayFolder: Chart
+		lineageTag: 442c2bc5-2856-4908-8bf2-d35fbe5d8f4d
+
+	/// Orbit Up for a planet inside its star's habitable zone that is not one of the 21 rocky-sized ones; blank for the rest
+	measure 'In Zone Up' =
+			IF (
+			    SELECTEDVALUE ( FactPlanet[ZoneSide] ) = "In the zone"
+			        && NOT SELECTEDVALUE ( FactPlanet[IsBaselineCandidate], FALSE () ),
+			    [Orbit Up]
+			)
+		formatString: 0.00
+		displayFolder: Chart
+		lineageTag: d4679549-dbd1-4a38-aabc-4a30e8415d5f
+
+	/// Orbit Across for the 21 rocky-sized planets inside their star's habitable zone; blank for the rest
+	measure 'Rocky In Zone Across' = IF ( SELECTEDVALUE ( FactPlanet[IsBaselineCandidate], FALSE () ), [Orbit Across] )
+		formatString: 0.00
+		displayFolder: Chart
+		lineageTag: 787e6bb0-b543-4cd9-847d-bf7c12585318
+
+	/// Orbit Up for the 21 rocky-sized planets inside their star's habitable zone; blank for the rest
+	measure 'Rocky In Zone Up' = IF ( SELECTEDVALUE ( FactPlanet[IsBaselineCandidate], FALSE () ), [Orbit Up] )
+		formatString: 0.00
+		displayFolder: Chart
+		lineageTag: 534b1856-63d3-4d22-8c52-8672f2bb37b5
+
+	/// Orbit Across for the one planet a click selects, for the ring drawn round it; blank until exactly one planet is selected
+	measure 'Selected Across' = IF ( COUNTROWS ( ALLSELECTED ( FactPlanet[PlanetName] ) ) = 1, [Orbit Across] )
+		formatString: 0.00
+		displayFolder: Chart
+		lineageTag: 832ba205-3a3b-4605-b89b-47b1cc8926b2
+
+	/// Orbit Up for the one planet a click selects, for the ring drawn round it; blank until exactly one planet is selected
+	measure 'Selected Up' = IF ( COUNTROWS ( ALLSELECTED ( FactPlanet[PlanetName] ) ) = 1, [Orbit Up] )
+		formatString: 0.00
+		displayFolder: Chart
+		lineageTag: 85caa177-6662-44e4-a880-ad760d360c9a
+
+	/// How far right of the star Venus, Earth or Mars sits: on the Sun's ray by star type, on the 12 o'clock ray at 0 light years by distance
+	measure 'Sun Planet Across' = SWITCH ( [Arrangement Shown], "Distance", MAX ( SunPlanet[CensusXDist] ), MAX ( SunPlanet[CensusXStar] ) )
+		formatString: 0.00
+		displayFolder: Chart
+		lineageTag: e5c2d0fe-2e44-48ae-8bdc-82b70730767b
+
+	/// How far above the star Venus, Earth or Mars sits: on the Sun's ray by star type, on the 12 o'clock ray at 0 light years by distance
+	measure 'Sun Planet Up' = SWITCH ( [Arrangement Shown], "Distance", MAX ( SunPlanet[CensusYDist] ), MAX ( SunPlanet[CensusYStar] ) )
+		formatString: 0.00
+		displayFolder: Chart
+		lineageTag: ca025b2b-9200-4d75-9980-1335cda317f1
+
+	/// How far right of the star a point of a slice divider or leader sits, carried on the first planet keys so one Details field draws them: 60 keys per divider, the arrangement's dividers first, then the leaders from the Sun's planets' labels to their discs, 120 keys each for Venus, Earth and Mars by star type so each draws solid, 60 for Mars by distance; Venus's leader stops short of Earth's halo; blank for every other key
+	measure 'Divider Across' =
+			VAR arrangement = [Arrangement Shown]
+			VAR byDistance = arrangement = "Distance"
+			VAR k = SELECTEDVALUE ( FactPlanet[PlanetKey] ) - 1
+			VAR dividers = IF ( byDistance, 3, 4 )
+			VAR perLeader = IF ( byDistance, 60, 120 )
+			VAR leaders = IF ( byDistance, 1, 3 )
+			VAR ray = INT ( k / 60 )
+			VAR divider = IF ( k >= 0 && ray < dividers, IF ( byDistance, 21, 11 ) + ray )
+			VAR leaderKey = k - dividers * 60
+			VAR leader = IF ( leaderKey >= 0 && leaderKey < leaders * perLeader, INT ( leaderKey / perLeader ) )
+			VAR t = ( leaderKey - leader * perLeader ) / ( perLeader - 1 )
+			VAR sunName =
+			    IF ( NOT ISBLANK ( leader ), IF ( byDistance, "Mars", SWITCH ( leader, 0, "Venus", 1, "Earth", 2, "Mars" ) ) )
+			VAR startX = IF ( byDistance, 128, -393 )
+			VAR startY = IF ( byDistance, 405, SWITCH ( sunName, "Venus", -103, "Earth", -142, -181 ) )
+			VAR gap = IF ( NOT byDistance && sunName = "Venus", 38, 11 )
+			VAR planetX = CALCULATE ( [Sun Planet Across], REMOVEFILTERS ( SunPlanet ), SunPlanet[PlanetName] = sunName )
+			VAR planetY = CALCULATE ( [Sun Planet Up], REMOVEFILTERS ( SunPlanet ), SunPlanet[PlanetName] = sunName )
+			VAR length = SQRT ( ( startX - planetX ) ^ 2 + ( startY - planetY ) ^ 2 )
+			VAR endX = planetX + ( startX - planetX ) * gap / length
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT ISBLANK ( divider ), LOOKUPVALUE ( DividerPoint[X], DividerPoint[SliceKey], divider, DividerPoint[Seq], k - ray * 60 ),
+			        NOT ISBLANK ( sunName ), startX + ( endX - startX ) * t
+			    )
+		formatString: 0.00
+		displayFolder: Chart
+		lineageTag: 7e622352-68ba-4e99-9187-c6536865fa57
+
+	/// How far above the star a point of a slice divider or leader sits, carried on the first planet keys so one Details field draws them: 60 keys per divider, the arrangement's dividers first, then the leaders from the Sun's planets' labels to their discs, 120 keys each for Venus, Earth and Mars by star type so each draws solid, 60 for Mars by distance; Venus's leader stops short of Earth's halo; blank for every other key
+	measure 'Divider Up' =
+			VAR arrangement = [Arrangement Shown]
+			VAR byDistance = arrangement = "Distance"
+			VAR k = SELECTEDVALUE ( FactPlanet[PlanetKey] ) - 1
+			VAR dividers = IF ( byDistance, 3, 4 )
+			VAR perLeader = IF ( byDistance, 60, 120 )
+			VAR leaders = IF ( byDistance, 1, 3 )
+			VAR ray = INT ( k / 60 )
+			VAR divider = IF ( k >= 0 && ray < dividers, IF ( byDistance, 21, 11 ) + ray )
+			VAR leaderKey = k - dividers * 60
+			VAR leader = IF ( leaderKey >= 0 && leaderKey < leaders * perLeader, INT ( leaderKey / perLeader ) )
+			VAR t = ( leaderKey - leader * perLeader ) / ( perLeader - 1 )
+			VAR sunName =
+			    IF ( NOT ISBLANK ( leader ), IF ( byDistance, "Mars", SWITCH ( leader, 0, "Venus", 1, "Earth", 2, "Mars" ) ) )
+			VAR startX = IF ( byDistance, 128, -393 )
+			VAR startY = IF ( byDistance, 405, SWITCH ( sunName, "Venus", -103, "Earth", -142, -181 ) )
+			VAR gap = IF ( NOT byDistance && sunName = "Venus", 38, 11 )
+			VAR planetX = CALCULATE ( [Sun Planet Across], REMOVEFILTERS ( SunPlanet ), SunPlanet[PlanetName] = sunName )
+			VAR planetY = CALCULATE ( [Sun Planet Up], REMOVEFILTERS ( SunPlanet ), SunPlanet[PlanetName] = sunName )
+			VAR length = SQRT ( ( startX - planetX ) ^ 2 + ( startY - planetY ) ^ 2 )
+			VAR endY = planetY + ( startY - planetY ) * gap / length
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT ISBLANK ( divider ), LOOKUPVALUE ( DividerPoint[Y], DividerPoint[SliceKey], divider, DividerPoint[Seq], k - ray * 60 ),
+			        NOT ISBLANK ( sunName ), startY + ( endY - startY ) * t
+			    )
+		formatString: 0.00
+		displayFolder: Chart
+		lineageTag: 8e357e40-01e6-4068-87c2-3d1158ff959a
+
+	/// The slice name set outside the ring at its top left: Hotter stars by star type, Beyond 500 light years by distance
+	measure 'Label Top Left' = LOOKUPVALUE ( Slice[SliceName], Slice[SliceKey], IF ( [Arrangement Shown] = "Distance", 23, 14 ) )
+		displayFolder: Labels
+		lineageTag: 0174483d-00da-44f8-9ed2-a3613fa04399
+
+	/// Under the top-left slice name: its temperature range by star type, its placed planets by distance; ignores every filter but the arrangement
+	measure 'Label Top Left Detail' =
+			IF (
+			    [Arrangement Shown] = "Distance",
+			    FORMAT ( CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsPlaced], Slice[SliceKey] = 23 ), "#,0" ) & " placed",
+			    LOOKUPVALUE ( Slice[RangeText], Slice[SliceKey], 14 )
+			)
+		displayFolder: Labels
+		lineageTag: 8d989595-1513-4e17-87d3-0061d6c30478
+
+	/// The slice name set outside the ring at its top right: Red dwarfs by star type, Within 50 light years by distance
+	measure 'Label Top Right' = LOOKUPVALUE ( Slice[SliceName], Slice[SliceKey], IF ( [Arrangement Shown] = "Distance", 21, 11 ) )
+		displayFolder: Labels
+		lineageTag: 52ccd336-1a75-4400-a774-017ee888456e
+
+	/// Under the top-right slice name: its temperature range by star type, the nearest slice's placed planets by distance; ignores every filter but the arrangement
+	measure 'Label Top Right Detail' =
+			IF (
+			    [Arrangement Shown] = "Distance",
+			    "the nearest " & FORMAT ( CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsPlaced], Slice[SliceKey] = 21 ), "#,0" ) & " placed",
+			    LOOKUPVALUE ( Slice[RangeText], Slice[SliceKey], 11 )
+			)
+		displayFolder: Labels
+		lineageTag: a3be8f87-1de7-4d3c-a6c8-9bddfc19944d
+
+	/// The slice name set outside the ring at its bottom right: Orange dwarfs by star type, 50 to 500 light years by distance
+	measure 'Label Bottom Right' = LOOKUPVALUE ( Slice[SliceName], Slice[SliceKey], IF ( [Arrangement Shown] = "Distance", 22, 12 ) )
+		displayFolder: Labels
+		lineageTag: 2c01ff6f-39e4-40ed-b0da-0bfca86b2455
+
+	/// Under the bottom-right slice name: its temperature range by star type, its placed planets by distance; ignores every filter but the arrangement
+	measure 'Label Bottom Right Detail' =
+			IF (
+			    [Arrangement Shown] = "Distance",
+			    FORMAT ( CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsPlaced], Slice[SliceKey] = 22 ), "#,0" ) & " placed",
+			    LOOKUPVALUE ( Slice[RangeText], Slice[SliceKey], 12 )
+			)
+		displayFolder: Labels
+		lineageTag: 2c2d037a-5369-4aaa-84ba-61a7a9920bae
+
+	/// The slice name set outside the ring at its bottom left: Sun-like stars by star type, a space by distance, whose three slices are named at the other corners
+	measure 'Label Bottom Left' = IF ( [Arrangement Shown] = "Distance", " ", LOOKUPVALUE ( Slice[SliceName], Slice[SliceKey], 13 ) )
+		displayFolder: Labels
+		lineageTag: 0a29541b-d037-41a5-82ed-485470ec9ae2
+
+	/// Under the bottom-left slice name: its temperature range by star type, a space by distance
+	measure 'Label Bottom Left Detail' = IF ( [Arrangement Shown] = "Distance", " ", LOOKUPVALUE ( Slice[RangeText], Slice[SliceKey], 13 ) )
+		displayFolder: Labels
+		lineageTag: a1816afe-8b06-4b56-8e34-5e4789fe5a53
+
+	/// The heading over the Sun's planets' labels at the ring's left by star type; a space by distance
+	measure 'Sun Label Heading' = IF ( [Arrangement Shown] = "Distance", " ", "the Sun's planets" )
+		displayFolder: Labels
+		lineageTag: 09fc1965-f98c-4b42-869c-076348664344
+
+	/// Venus's label at the ring's left by star type, with a leader to its disc; a space by distance
+	measure 'Sun Label Venus' = IF ( [Arrangement Shown] = "Distance", " ", LOOKUPVALUE ( SunPlanet[PlanetName], SunPlanet[SunOrder], 1 ) )
+		displayFolder: Labels
+		lineageTag: 0dcd42c7-5482-417b-b32a-c98898c46878
+
+	/// Earth's label at the ring's left by star type, with a leader to its disc; a space by distance
+	measure 'Sun Label Earth' = IF ( [Arrangement Shown] = "Distance", " ", LOOKUPVALUE ( SunPlanet[PlanetName], SunPlanet[SunOrder], 2 ) )
+		displayFolder: Labels
+		lineageTag: eacbb7fb-25fa-4f05-a150-1b11e2d507ec
+
+	/// Mars's label at the ring's left by star type, with a leader to its disc; a space by distance
+	measure 'Sun Label Mars' = IF ( [Arrangement Shown] = "Distance", " ", LOOKUPVALUE ( SunPlanet[PlanetName], SunPlanet[SunOrder], 3 ) )
+		displayFolder: Labels
+		lineageTag: 4647eddb-1167-4275-b5f0-902bf98ce925
+
+	/// The one label of the Sun's planets by distance, above the 12 o'clock ray where they sit at 0 light years, with a leader to Mars; a space by star type
+	measure 'Sun Label Distance' = IF ( [Arrangement Shown] = "Distance", "Venus, Earth and Mars, 0 light years", " " )
+		displayFolder: Labels
+		lineageTag: b9b27cf5-658a-4b1f-a5cd-453da780100d
+
+	/// The hero: every planet in the catalogue, found around other stars; ignores every filter
+	measure 'Found Count' = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS () )
+		formatString: #,0
+		displayFolder: Right column
+		lineageTag: 3187e9f4-a402-4b76-9ebf-03ae1f2f45ed
+
+	/// The line under the hero, with the year of the earliest discovery; ignores every filter
+	measure 'Found Since' = "found since " & CALCULATE ( MIN ( FactPlanet[DiscoveryYear] ), REMOVEFILTERS () )
+		displayFolder: Right column
+		lineageTag: 1dfb21da-cb4c-4333-9faa-1fc527575912
+
+	/// Planets found by a method, in the current filters (a slice click narrows it)
+	measure 'Method Found' = COUNTROWS ( FactPlanet ) + 0
+		formatString: #,0
+		displayFolder: Right column
+		lineageTag: 35c89c69-b76b-426a-bd73-1395121d409f
+
+	/// Placed planets of a slice inside their star's habitable zone, in the current filters; blank for a slice of the other arrangement
+	measure 'Slice In Zone' =
+			IF (
+			    SELECTEDVALUE ( Slice[Arrangement] ) = [Arrangement Shown],
+			    CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone" ) + 0
+			)
+		formatString: #,0
+		displayFolder: Right column
+		lineageTag: b1214526-eb85-4e23-a0d1-5fd19c0c4497
+
+	/// A slice's bar label: its planets in the zone of its placed planets, in the current filters
+	measure 'Slice Label' =
+			IF (
+			    SELECTEDVALUE ( Slice[Arrangement] ) = [Arrangement Shown],
+			    FORMAT ( [Slice In Zone], "#,0" ) & " of "
+			        & FORMAT ( CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsPlaced] ) + 0, "#,0" )
+			)
+		displayFolder: Right column
+		lineageTag: c18bb1e6-0f76-40d1-9cba-fdf6750ee344
+
+	/// The note under the slice bars: planets that cannot be placed (no starlight or zone edges recorded), and by distance also the placed planets with no distance; ignores every filter but the arrangement
+	measure 'Not Placed Note' =
+			VAR notPlaced = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsPlaced] = FALSE () )
+			VAR noDistance =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsPlaced], ISBLANK ( FactPlanet[DistanceBand] ) )
+			RETURN
+			    IF (
+			        [Arrangement Shown] = "Distance",
+			        FORMAT ( notPlaced + noDistance, "#,0" ) & " not drawn: " & FORMAT ( notPlaced, "#,0" ) & " can't be placed, "
+			            & FORMAT ( noDistance, "#,0" ) & " no distance",
+			        FORMAT ( notPlaced, "#,0" ) & " can't be placed: no starlight or zone edges recorded"
+			    )
+		displayFolder: Right column
+		lineageTag: e60205ac-7ca0-44ab-ae01-afba0e8f1e9a
+
+	/// What the panel shows, by precedence: a planet a click selects, then a slice with a method, a slice, a method, else all placed planets
+	measure 'Panel State' =
+			VAR planet = ISFILTERED ( FactPlanet[PlanetName] ) && HASONEVALUE ( FactPlanet[PlanetName] )
+			VAR slice = ISFILTERED ( Slice[SliceName] ) && HASONEVALUE ( Slice[SliceName] )
+			VAR method = ISFILTERED ( FactPlanet[MethodGroup] ) && HASONEVALUE ( FactPlanet[MethodGroup] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        planet, "planet",
+			        slice && method, "slice and method",
+			        slice, "slice",
+			        method, "method",
+			        "all"
+			    )
+		displayFolder: Panel
+		lineageTag: 67547532-16f7-4c0f-b6f5-429be8c9ed61
+
+	/// How the method in context found its planets, as the panel words it after found: by transit, by radial velocity, another way
+	measure 'Method Phrase' =
+			SWITCH (
+			    SELECTEDVALUE ( FactPlanet[MethodGroup] ),
+			    "Transit", "by transit",
+			    "Radial velocity", "by radial velocity",
+			    "Other ways", "another way"
+			)
+		displayFolder: Panel
+		lineageTag: b776e5c6-436e-4827-85fc-54e0f3f50dbd
+
+	/// The panel's heading: the planet's name, the slice and the method (the slice's name shortened to ly by distance), the slice with its placed planets, the method, or all the placed planets the arrangement draws
+	measure 'Panel Heading' =
+			VAR state = [Panel State]
+			VAR byDistance = [Arrangement Shown] = "Distance"
+			VAR drawnBands = FILTER ( ALL ( FactPlanet[DistanceBand] ), NOT byDistance || NOT ISBLANK ( FactPlanet[DistanceBand] ) )
+			VAR placed = CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsPlaced], KEEPFILTERS ( drawnBands ) ) + 0
+			VAR slice = SELECTEDVALUE ( Slice[SliceName] )
+			RETURN
+			    SWITCH (
+			        state,
+			        "planet", SELECTEDVALUE ( FactPlanet[PlanetName] ),
+			        "slice and method", SUBSTITUTE ( slice, " light years", " ly" ) & ", " & LOWER ( SELECTEDVALUE ( FactPlanet[MethodGroup] ) ),
+			        "slice", slice & ", " & FORMAT ( placed, "#,0" ) & " placed",
+			        "method", "Found " & [Method Phrase],
+			        "All " & FORMAT ( placed, "#,0" ) & " placed"
+			    )
+		displayFolder: Panel
+		lineageTag: f02a6c06-eba3-4392-819a-074463aac43d
+
+	/// The panel's first row: a planet's method and year, else the placed planets the arrangement draws too hot
+	measure 'Panel Row 1' =
+			VAR state = [Panel State]
+			VAR byDistance = [Arrangement Shown] = "Distance"
+			VAR drawnBands = FILTER ( ALL ( FactPlanet[DistanceBand] ), NOT byDistance || NOT ISBLANK ( FactPlanet[DistanceBand] ) )
+			VAR tooHot = CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "Too hot", KEEPFILTERS ( drawnBands ) ) + 0
+			RETURN
+			    IF (
+			        state = "planet",
+			        "Found " & [Method Phrase] & ", " & SELECTEDVALUE ( FactPlanet[DiscoveryYear] ),
+			        "Too hot " & FORMAT ( tooHot, "#,0" )
+			    )
+		displayFolder: Panel
+		lineageTag: 07460e39-5d84-4239-b98b-fb073eecf809
+
+	/// The panel's second row: a planet's star type and temperature, else the placed planets the arrangement draws in the zone, with the method's share (a method) or why none is rocky-sized (a slice)
+	measure 'Panel Row 2' =
+			VAR state = [Panel State]
+			VAR byDistance = [Arrangement Shown] = "Distance"
+			VAR drawnBands = FILTER ( ALL ( FactPlanet[DistanceBand] ), NOT byDistance || NOT ISBLANK ( FactPlanet[DistanceBand] ) )
+			VAR inZone = CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone", KEEPFILTERS ( drawnBands ) ) + 0
+			VAR allZone =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone", REMOVEFILTERS ( FactPlanet[MethodGroup] ), KEEPFILTERS ( drawnBands ) ) + 0
+			VAR most =
+			    MAXX (
+			        ALL ( FactPlanet[MethodGroup] ),
+			        CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone", KEEPFILTERS ( drawnBands ) )
+			    )
+			VAR rocky =
+			    CALCULATE (
+			        COUNTROWS ( FactPlanet ),
+			        FactPlanet[ZoneSide] = "In the zone",
+			        FactPlanet[RadiusEarth] >= 0.5,
+			        FactPlanet[RadiusEarth] <= 1.6,
+			        KEEPFILTERS ( drawnBands )
+			    ) + 0
+			VAR tooBig =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone", FactPlanet[RadiusEarth] > 1.6, KEEPFILTERS ( drawnBands ) ) + 0
+			VAR tooSmall =
+			    CALCULATE (
+			        COUNTROWS ( FactPlanet ),
+			        FactPlanet[ZoneSide] = "In the zone",
+			        NOT ISBLANK ( FactPlanet[RadiusEarth] ),
+			        FactPlanet[RadiusEarth] < 0.5,
+			        KEEPFILTERS ( drawnBands )
+			    ) + 0
+			VAR noSize =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone", ISBLANK ( FactPlanet[RadiusEarth] ), KEEPFILTERS ( drawnBands ) ) + 0
+			VAR reasons = ( tooBig > 0 ) + ( tooSmall > 0 ) + ( noSize > 0 )
+			VAR onlyReason =
+			    SWITCH ( TRUE (), tooBig > 0, "too big", tooSmall > 0, "too small", "no radius" )
+			VAR starType =
+			    SWITCH (
+			        SELECTEDVALUE ( FactPlanet[StarTypeBand] ),
+			        "Red dwarfs", "red dwarf",
+			        "Orange dwarfs", "orange dwarf",
+			        "Sun-like stars", "Sun-like star",
+			        "Hotter stars", "hotter star"
+			    )
+			RETURN
+			    SWITCH (
+			        state,
+			        "planet", "Star " & starType & ", " & FORMAT ( MAXX ( FactPlanet, RELATED ( DimStar[StarTempK] ) ), "#,0" ) & " K",
+			        "all", "In the zone " & FORMAT ( inZone, "#,0" ),
+			        "method",
+			            "In the zone " & FORMAT ( inZone, "#,0" ) & " of " & FORMAT ( allZone, "#,0" )
+			                & IF ( inZone = most, ", the most" ),
+			        "In the zone " & FORMAT ( inZone, "#,0" )
+			            & IF (
+			                inZone > 0 && rocky = 0,
+			                IF (
+			                    reasons = 1,
+			                    ", " & IF ( inZone > 1, "all " ) & onlyReason,
+			                    ":" & IF ( tooBig > 0, " " & FORMAT ( tooBig, "#,0" ) & " too big" )
+			                        & IF ( tooSmall > 0, IF ( tooBig > 0, "," ) & " " & FORMAT ( tooSmall, "#,0" ) & " too small" )
+			                        & IF ( noSize > 0, IF ( tooBig + tooSmall > 0, "," ) & " " & FORMAT ( noSize, "#,0" ) & " no radius" )
+			                )
+			            )
+			    )
+		displayFolder: Panel
+		lineageTag: 87a4fbbe-c477-49fe-89ff-fb73e0dbb65c
+
+	/// The panel's third row: a planet's distance (and whether it is the nearest planet), else the placed planets the arrangement draws too cold
+	measure 'Panel Row 3' =
+			VAR state = [Panel State]
+			VAR byDistance = [Arrangement Shown] = "Distance"
+			VAR drawnBands = FILTER ( ALL ( FactPlanet[DistanceBand] ), NOT byDistance || NOT ISBLANK ( FactPlanet[DistanceBand] ) )
+			VAR tooCold = CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "Too cold", KEEPFILTERS ( drawnBands ) ) + 0
+			VAR distance = MAXX ( FactPlanet, RELATED ( DimStar[DistanceLy] ) )
+			VAR nearest = MINX ( CALCULATETABLE ( FactPlanet, REMOVEFILTERS () ), RELATED ( DimStar[DistanceLy] ) )
+			RETURN
+			    IF (
+			        state = "planet",
+			        IF (
+			            ISBLANK ( distance ),
+			            "Distance not recorded",
+			            "Distance " & IF ( distance < 10, FORMAT ( distance, "0.0" ), FORMAT ( distance, "#,0" ) ) & " light years"
+			                & IF ( distance = nearest, ", the nearest" )
+			        ),
+			        "Too cold " & FORMAT ( tooCold, "#,0" )
+			    )
+		displayFolder: Panel
+		lineageTag: bd93e03c-45d4-40bf-9981-937ce4a3a406
+
+	/// The panel's fourth row: a planet's place against its star's zone; for a slice with none in the zone rocky-sized, its nearest miss, the smallest planet in the zone, with its size range, or its size alone (marked estimated when estimated from mass) when no error is recorded; else a space
+	measure 'Panel Row 4' =
+			VAR state = [Panel State]
+			VAR inZone = CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone" ) + 0
+			VAR rocky =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone", FactPlanet[RadiusEarth] >= 0.5, FactPlanet[RadiusEarth] <= 1.6 ) + 0
+			VAR miss =
+			    TOPN (
+			        1,
+			        CALCULATETABLE ( FactPlanet, FactPlanet[ZoneSide] = "In the zone", NOT ISBLANK ( FactPlanet[RadiusEarth] ) ),
+			        FactPlanet[RadiusEarth], ASC
+			    )
+			VAR radius = MINX ( miss, FactPlanet[RadiusEarth] )
+			VAR low =
+			    MINX ( FILTER ( miss, NOT ISBLANK ( FactPlanet[RadiusEarthLower] ) ), FactPlanet[RadiusEarth] - ABS ( FactPlanet[RadiusEarthLower] ) )
+			VAR high =
+			    MINX ( FILTER ( miss, NOT ISBLANK ( FactPlanet[RadiusEarthUpper] ) ), FactPlanet[RadiusEarth] + FactPlanet[RadiusEarthUpper] )
+			VAR ranged = NOT ISBLANK ( low ) && NOT ISBLANK ( high )
+			VAR estimated = MAXX ( miss, FactPlanet[RadiusSource] ) = "Estimated"
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        state = "planet",
+			            "Place "
+			                & SWITCH (
+			                    SELECTEDVALUE ( FactPlanet[ZoneSide] ),
+			                    "Too hot", "too hot",
+			                    "In the zone", "inside its star's habitable zone",
+			                    "Too cold", "too cold"
+			                ),
+			        state IN { "slice", "slice and method" } && inZone > 0 && rocky = 0 && NOT ISBLANK ( radius ),
+			            "Nearest miss " & MINX ( miss, FactPlanet[PlanetName] ) & ", " & FORMAT ( radius, "0.00" ) & " × Earth"
+			                & IF (
+			                    ranged,
+			                    " (" & FORMAT ( low, "0.00" ) & " to " & FORMAT ( high, "0.00" ) & ")",
+			                    IF ( estimated, ", estimated" )
+			                ),
+			        " "
+			    )
+		displayFolder: Panel
+		lineageTag: 07987c78-94bd-4619-ab8a-5c55ec91d927
+
+	/// The panel's fifth row: for a slice with none in the zone rocky-sized, where its nearest miss's size range (or its size, when no error is recorded) sits against the 1.6 limit and how far away it is; else a space
+	measure 'Panel Row 5' =
+			VAR state = [Panel State]
+			VAR inZone = CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone" ) + 0
+			VAR rocky =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone", FactPlanet[RadiusEarth] >= 0.5, FactPlanet[RadiusEarth] <= 1.6 ) + 0
+			VAR miss =
+			    TOPN (
+			        1,
+			        CALCULATETABLE ( FactPlanet, FactPlanet[ZoneSide] = "In the zone", NOT ISBLANK ( FactPlanet[RadiusEarth] ) ),
+			        FactPlanet[RadiusEarth], ASC
+			    )
+			VAR radius = MINX ( miss, FactPlanet[RadiusEarth] )
+			VAR rangeLow =
+			    MINX ( FILTER ( miss, NOT ISBLANK ( FactPlanet[RadiusEarthLower] ) ), FactPlanet[RadiusEarth] - ABS ( FactPlanet[RadiusEarthLower] ) )
+			VAR rangeHigh =
+			    MINX ( FILTER ( miss, NOT ISBLANK ( FactPlanet[RadiusEarthUpper] ) ), FactPlanet[RadiusEarth] + FactPlanet[RadiusEarthUpper] )
+			VAR ranged = NOT ISBLANK ( rangeLow ) && NOT ISBLANK ( rangeHigh )
+			VAR low = IF ( ranged, rangeLow, radius )
+			VAR high = IF ( ranged, rangeHigh, radius )
+			VAR distance = MINX ( miss, RELATED ( DimStar[DistanceLy] ) )
+			VAR limit =
+			    IF (
+			        radius > 1.6,
+			        IF ( low < 1.6, "across", "above" ) & " the 1.6 limit",
+			        IF ( high > 0.5, "across", "below" ) & " the 0.5 limit"
+			    )
+			RETURN
+			    IF (
+			        state IN { "slice", "slice and method" } && inZone > 0 && rocky = 0 && NOT ISBLANK ( radius ),
+			        limit & IF ( ISBLANK ( distance ), "", "; " & FORMAT ( distance, "#,0" ) & " light years away" ),
+			        " "
+			    )
+		displayFolder: Panel
+		lineageTag: a2fac0ba-28c0-4502-b1ca-4fc37699d596
+
+	/// The words of the route to The Shortlist under the panel heading: shown when the selected planet is one of the 21, a space otherwise
+	measure 'Seat Route Label' = IF ( [Panel State] = "planet" && SELECTEDVALUE ( FactPlanet[IsBaselineCandidate], FALSE () ), "See its rank →", " " )
+		displayFolder: Panel
+		lineageTag: 25e7ddd2-8c1a-4858-b50a-49fa688a5ff5
+
+	/// The drill-through destination of See its rank: The Shortlist when the selected planet is one of the 21, blank otherwise, which leaves the button doing nothing
+	measure 'Seat Route' = IF ( [Panel State] = "planet" && SELECTEDVALUE ( FactPlanet[IsBaselineCandidate], FALSE () ), "The Shortlist" )
+		displayFolder: Panel
+		lineageTag: 2eb076d5-fa65-48c1-a4fc-9fd3a55ecc6c
+
+	/// Alt text for the Arrange by slicer: the two arrangements and the one shown, with its number of slices
+	measure 'Alt Arrange By' =
+			VAR arrangement = [Arrangement Shown]
+			RETURN
+			    "Arrange the planets by star type or by distance; now by " & LOWER ( arrangement ) & ", in "
+			        & COUNTROWS ( FILTER ( ALL ( Slice ), Slice[Arrangement] = arrangement ) ) & " slices"
+		displayFolder: Alt text
+		lineageTag: 20cf0f8a-fe00-4432-a5d7-81a2fbe5a2cf
+
+	/// Alt text for the placed planets' layer: how many are drawn in the arrangement, and how many are too hot, in the zone and too cold
+	measure 'Alt Orbits' =
+			VAR byDistance = [Arrangement Shown] = "Distance"
+			VAR drawn =
+			    FILTER (
+			        FactPlanet,
+			        FactPlanet[IsPlaced]
+			            && NOT ISBLANK ( IF ( byDistance, FactPlanet[DistanceBand], FactPlanet[StarTypeBand] ) )
+			    )
+			RETURN
+			    FORMAT ( COUNTROWS ( drawn ) + 0, "#,0" ) & " placed planets drawn round their stars by " & LOWER ( [Arrangement Shown] ) & ": "
+			        & FORMAT ( COUNTROWS ( FILTER ( drawn, FactPlanet[ZoneSide] = "Too hot" ) ) + 0, "#,0" ) & " too hot, "
+			        & FORMAT ( COUNTROWS ( FILTER ( drawn, FactPlanet[ZoneSide] = "In the zone" ) ) + 0, "#,0" ) & " in the zone, "
+			        & FORMAT ( COUNTROWS ( FILTER ( drawn, FactPlanet[ZoneSide] = "Too cold" ) ) + 0, "#,0" ) & " too cold"
+		displayFolder: Alt text
+		lineageTag: a66a6ede-7f70-4ebc-9884-fd692fb4bab1
+
+	/// Alt text for the white discs: the rocky-sized planets inside their star's habitable zone, by slice of the arrangement
+	measure 'Alt Rocky In Zone' =
+			VAR arrangement = [Arrangement Shown]
+			VAR rocky = CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsBaselineCandidate] ) + 0
+			RETURN
+			    FORMAT ( rocky, "#,0" ) & " rocky-sized planets inside their star's habitable zone, drawn as white discs; by "
+			        & LOWER ( arrangement ) & ": "
+			        & CONCATENATEX (
+			            FILTER (
+			                FILTER ( ALL ( Slice ), Slice[Arrangement] = arrangement ),
+			                CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsBaselineCandidate] ) > 0
+			            ),
+			            Slice[SliceName] & " " & CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsBaselineCandidate] ),
+			            ", ",
+			            Slice[SliceOrder], ASC
+			        )
+		displayFolder: Alt text
+		lineageTag: 30c57861-738a-4f56-8ea9-a78a2558c54c
+
+	/// Alt text for Venus, Earth and Mars: their zone positions, and where they sit in the arrangement
+	measure 'Alt Sun Planets' =
+			VAR positions =
+			    CONCATENATEX ( ALL ( SunPlanet ), SunPlanet[PlanetName] & " " & FORMAT ( SunPlanet[ZonePosition], "0.00" ), ", ", SunPlanet[SunOrder], ASC )
+			RETURN
+			    "The Sun's planets for reference, at zone positions " & positions
+			        & IF (
+			            [Arrangement Shown] = "Distance",
+			            ", on the 12 o'clock ray at 0 light years",
+			            ", on the Sun's ray at " & FORMAT ( MAX ( SunPlanet[StarTempK] ), "#,0" ) & " K"
+			        )
+		displayFolder: Alt text
+		lineageTag: 78c847d4-1185-4c94-aff6-7783c37fa07b
+
+	/// Alt text for the hero: every planet found around other stars, since the earliest discovery
+	measure 'Alt Hero' = FORMAT ( [Found Count], "#,0" ) & " " & [Found Since]
+		displayFolder: Alt text
+		lineageTag: 9728feac-7d2f-45ef-a7d5-d17c13404547
+
+	/// Alt text for How they were found: the planets each method found, in the current filters
+	measure 'Alt Methods' =
+			"How they were found: "
+			    & CONCATENATEX (
+			        VALUES ( FactPlanet[MethodGroup] ),
+			        FactPlanet[MethodGroup] & " " & FORMAT ( CALCULATE ( COUNTROWS ( FactPlanet ) ), "#,0" ),
+			        ", ",
+			        CALCULATE ( MIN ( FactPlanet[MethodGroupOrder] ) ), ASC
+			    )
+		displayFolder: Alt text
+		lineageTag: 5cee55ef-1aae-4cf9-a579-2bfffb53c643
+
+	/// Alt text for Share in the habitable zone: each slice, with its temperature band by star type, and its planets in the zone of its placed planets, in the current filters, and the note on the planets not drawn
+	measure 'Alt Zones' =
+			VAR arrangement = [Arrangement Shown]
+			RETURN
+			    "Zone share by " & LOWER ( arrangement ) & ": "
+			        & CONCATENATEX (
+			            FILTER ( ALL ( Slice ), Slice[Arrangement] = arrangement ),
+			            Slice[SliceName] & IF ( Slice[RangeText] <> "", " (" & SUBSTITUTE ( Slice[RangeText], " to ", "–" ) & ")" ) & " "
+			                & FORMAT ( CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone" ) + 0, "#,0" ) & " of "
+			                & FORMAT ( CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsPlaced] ) + 0, "#,0" ),
+			            "; ",
+			            Slice[SliceOrder], ASC
+			        ) & ". " & [Not Placed Note]
+		displayFolder: Alt text
+		lineageTag: e30379c1-5e5b-4885-becd-55bf1d9ec255
+
+	/// Alt text for the panel: its heading, then each of its rows
+	measure 'Alt Panel' =
+			VAR shown =
+			    FILTER (
+			        { ( 1, [Panel Row 1] ), ( 2, [Panel Row 2] ), ( 3, [Panel Row 3] ), ( 4, [Panel Row 4] ), ( 5, [Panel Row 5] ) },
+			        TRIM ( [Value2] ) <> ""
+			    )
+			RETURN
+			    [Panel Heading] & ": " & CONCATENATEX ( shown, [Value2], "; ", [Value1], ASC )
+		displayFolder: Alt text
+		lineageTag: c4fa89dc-60fc-49d8-8285-f1b511b5b1be
+
+	/// Alt text for See its rank: where it goes for one of the 21, and why it does nothing for any other planet
+	measure 'Alt Seat Route' =
+			VAR rocky = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsBaselineCandidate] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( [Seat Route] ),
+			        "See its rank: opens " & SELECTEDVALUE ( FactPlanet[PlanetName] ) & " on The Shortlist, one of the "
+			            & FORMAT ( rocky, "#,0" ) & " rocky-sized planets in the zone",
+			        "See its rank: does nothing until one of the " & FORMAT ( rocky, "#,0" )
+			            & " rocky-sized planets in the zone is selected"
+			    )
+		displayFolder: Alt text
+		lineageTag: aa7a1990-7836-40ae-ba51-be923d199081
+
+	/// Alt text for the in-zone non-rocky circles: the planets inside their star's habitable zone that are not rocky-sized, and why, leaving out a reason no planet has
+	measure 'Alt In Zone' =
+			VAR inZone = FILTER ( FactPlanet, FactPlanet[ZoneSide] = "In the zone" && NOT FactPlanet[IsBaselineCandidate] )
+			VAR reasons =
+			    {
+			        ( 1, COUNTROWS ( FILTER ( inZone, FactPlanet[RadiusEarth] > 1.6 ) ) + 0, " too big" ),
+			        ( 2, COUNTROWS ( FILTER ( inZone, NOT ISBLANK ( FactPlanet[RadiusEarth] ) && FactPlanet[RadiusEarth] < 0.5 ) ) + 0, " too small" ),
+			        ( 3, COUNTROWS ( FILTER ( inZone, ISBLANK ( FactPlanet[RadiusEarth] ) ) ) + 0, " with no radius recorded" )
+			    }
+			RETURN
+			    FORMAT ( COUNTROWS ( inZone ) + 0, "#,0" ) & " planets inside their star's habitable zone but not rocky-sized, drawn as dark circles with light borders: "
+			        & CONCATENATEX ( FILTER ( reasons, [Value2] > 0 ), FORMAT ( [Value2], "#,0" ) & [Value3], ", ", [Value1], ASC )
+		displayFolder: Alt text
+		lineageTag: fe3edf58-8ac6-4031-a320-2d354283acea
+
+	/// Alt text for the button over the hero: it opens The method, where the planets found narrow to the rocky-sized ones in the zone
+	measure 'Alt Hero Route' =
+			"Opens The method, where " & FORMAT ( [Found Count], "#,0" ) & " planets narrow to the "
+			    & FORMAT ( CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsBaselineCandidate] ), "#,0" )
+			    & " rocky-sized ones in the zone"
+		displayFolder: Alt text
+		lineageTag: 4cc3d687-4fa1-4e4d-a27a-4203e42deb45
+
+	/// Placed planets of a slice, where its stacked green and grey segments end, in the current filters; blank for a slice of the other arrangement
+	measure 'Slice Placed' =
+			IF (
+			    SELECTEDVALUE ( Slice[Arrangement] ) = [Arrangement Shown],
+			    CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsPlaced] ) + 0
+			)
+		formatString: #,0
+		displayFolder: Right column
+		lineageTag: 3ff7707a-2342-4537-b301-17583c27294d
+
+	/// Where the method bar's axis ends: 1.65 times the method with the most planets, with no filter, so the longest bar leaves room for its label and the bars keep one scale when a slice is clicked
+	measure 'Method Axis End' =
+			1.65
+			    * MAXX (
+			        ALL ( FactPlanet[MethodGroup] ),
+			        VAR method = FactPlanet[MethodGroup]
+			        RETURN
+			            CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[MethodGroup] = method )
+			    )
+		formatString: #,0
+		displayFolder: Right column
+		lineageTag: 94a5f17e-b062-4761-810f-3e6a76dffda1
+
+	/// Where the slice bar's axis ends: 1.9 times the arrangement's largest slice of placed planets, with no filter, so the white segment after the longest bar holds its label and the bars keep one scale when a method or planet is clicked
+	measure 'Slice Axis End' =
+			VAR arrangement = [Arrangement Shown]
+			RETURN
+			    1.9
+			        * MAXX (
+			            FILTER ( ALL ( Slice ), Slice[Arrangement] = arrangement ),
+			            CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS ( FactPlanet ), FactPlanet[IsPlaced] )
+			        )
+		formatString: #,0
+		displayFolder: Right column
+		lineageTag: 97fa702f-3786-48f7-8fa1-05f7df9a510a
+
+	/// The grey word before the panel's first row: Found for a planet, else Too hot
+	measure 'Panel Label 1' = IF ( [Panel State] = "planet", "Found", "Too hot" )
+		displayFolder: Panel
+		lineageTag: 3bae9dc8-891a-4ac9-b12b-36088e1681d5
+
+	/// The grey words before the panel's second row: Star for a planet, else In the zone
+	measure 'Panel Label 2' = IF ( [Panel State] = "planet", "Star", "In the zone" )
+		displayFolder: Panel
+		lineageTag: 414b204e-2af4-43fc-8598-81fa74e1c360
+
+	/// The grey word before the panel's third row: Distance for a planet, else Too cold
+	measure 'Panel Label 3' = IF ( [Panel State] = "planet", "Distance", "Too cold" )
+		displayFolder: Panel
+		lineageTag: b9b852cb-e120-4763-998b-23fa17a1477c
+
+	/// The grey words before the panel's fourth row: Place for a planet, Nearest miss when the row names one, else a space
+	measure 'Panel Label 4' =
+			VAR fourth = [Panel Row 4]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        [Panel State] = "planet", "Place",
+			        LEFT ( fourth, 12 ) = "Nearest miss", "Nearest miss",
+			        " "
+			    )
+		displayFolder: Panel
+		lineageTag: f6d20c4b-3be8-4d42-a65a-d0a0fa66ee20
+
+	/// The panel's first row after its grey label, in ink
+	measure 'Panel Value 1' =
+			VAR full = [Panel Row 1]
+			RETURN
+			    MID ( full, LEN ( [Panel Label 1] ) + 2, LEN ( full ) )
+		displayFolder: Panel
+		lineageTag: 3a0b2f2a-0555-4742-aa13-82c9677648f0
+
+	/// The panel's second row after its grey label, in ink
+	measure 'Panel Value 2' =
+			VAR full = [Panel Row 2]
+			RETURN
+			    MID ( full, LEN ( [Panel Label 2] ) + 2, LEN ( full ) )
+		displayFolder: Panel
+		lineageTag: db97026f-68c9-4ca3-824a-a3b817e1f88a
+
+	/// The panel's third row after its grey label, in ink
+	measure 'Panel Value 3' =
+			VAR full = [Panel Row 3]
+			RETURN
+			    MID ( full, LEN ( [Panel Label 3] ) + 2, LEN ( full ) )
+		displayFolder: Panel
+		lineageTag: 78350aaa-40f1-4b7b-8e87-b47222f46c0e
+
+	/// The panel's fourth row after its grey label, in ink; a space when the row is blank
+	measure 'Panel Value 4' =
+			VAR full = [Panel Row 4]
+			VAR label = [Panel Label 4]
+			RETURN
+			    IF ( TRIM ( label ) = "", full, MID ( full, LEN ( label ) + 2, LEN ( full ) ) )
+		displayFolder: Panel
+		lineageTag: de450dc2-7a06-4a5f-8873-add332e4c135
+
+	/// Placed planets of a slice outside their star's habitable zone, the grey segment stacked after its green in-zone one, in the current filters; blank for a slice of the other arrangement
+	measure 'Slice Rest' = IF ( SELECTEDVALUE ( Slice[Arrangement] ) = [Arrangement Shown], [Slice Placed] - [Slice In Zone] )
+		formatString: #,0
+		displayFolder: Right column
+		lineageTag: 85590d60-5de8-4a58-b485-95c9b75a5e79
+
+	/// The white segment that runs a slice's stacked bar on to the axis end, so its label sits just past the grey segment; blank for a slice of the other arrangement
+	measure 'Slice Pad' = IF ( SELECTEDVALUE ( Slice[Arrangement] ) = [Arrangement Shown], [Slice Axis End] - [Slice Placed] )
+		formatString: #,0
+		displayFolder: Right column
+		lineageTag: c49401ab-2a3f-4481-9859-9db61c11cb38
+
+	/// The Showing line: the slice and the discovery method a click has picked on the page, read from the filters themselves, joined by a middle dot; blank when nothing is picked
+	measure 'Census Showing' =
+			VAR slice = IF ( COUNTROWS ( FILTERS ( Slice[SliceName] ) ) = 1 && ISFILTERED ( Slice[SliceName] ), MINX ( FILTERS ( Slice[SliceName] ), Slice[SliceName] ) )
+			VAR method = IF ( COUNTROWS ( FILTERS ( FactPlanet[MethodGroup] ) ) = 1 && ISFILTERED ( FactPlanet[MethodGroup] ), MINX ( FILTERS ( FactPlanet[MethodGroup] ), FactPlanet[MethodGroup] ) )
+			VAR picked = CONCATENATEX ( FILTER ( { ( 1, slice ), ( 2, method ) }, NOT ISBLANK ( [Value2] ) ), [Value2], " · ", [Value1], ASC )
+			RETURN
+			    IF ( picked <> "", "Showing: " & picked )
+		displayFolder: Showing
+		lineageTag: e1717ec7-dae9-4a17-a510-e70c33198e88
+
+	/// Alt text for the Showing line: what a click has picked and how many placed planets that leaves in view, or that all the planets found show
+	measure 'Alt Census Showing' =
+			IF (
+			    ISBLANK ( [Census Showing] ),
+			    "Showing line: blank, nothing picked, all " & FORMAT ( CALCULATE ( [Found Count], REMOVEFILTERS () ), "#,0" ) & " planets in view",
+			    "Showing line: " & SUBSTITUTE ( [Census Showing], "Showing: ", "" ) & ", "
+			        & FORMAT ( CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsPlaced] ) + 0, "#,0" ) & " placed planets in view"
+			)
+		displayFolder: Alt text
+		lineageTag: 696d82a5-102c-4ab5-ad39-d2c31a07c5b4
+
+	/// Share of placed planets in a slice that sit inside their star's habitable zone, in the current filters; blank for a slice of the other arrangement
+	measure 'Slice In Zone Rate' =
+			IF (
+			    SELECTEDVALUE ( Slice[Arrangement] ) = [Arrangement Shown],
+			    DIVIDE ( [Slice In Zone], [Slice Placed], 0 )
+			)
+		formatString: 0.0%
+		displayFolder: Right column
+		lineageTag: 7c4b8e21-51a0-4e82-9a14-1f2e3d4c5b01
+
+	/// Where the slice rate bar's axis ends: 1.9 times the arrangement's highest in-zone rate under the current filters (falling back to the unfiltered highest rate when none is in the zone), leaving room for the count-of-placed label after the longest bar
+	measure 'Slice Rate Axis End' =
+			VAR arrangement = [Arrangement Shown]
+			VAR filteredMax =
+			    MAXX (
+			        FILTER ( ALL ( Slice ), Slice[Arrangement] = arrangement ),
+			        DIVIDE (
+			            CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[ZoneSide] = "In the zone" ),
+			            CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[IsPlaced] ),
+			            0
+			        )
+			    )
+			VAR unfilteredMax =
+			    MAXX (
+			        FILTER ( ALL ( Slice ), Slice[Arrangement] = arrangement ),
+			        DIVIDE (
+			            CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS ( FactPlanet ), REMOVEFILTERS ( DimYear ), REMOVEFILTERS ( DimDiscovery ), FactPlanet[ZoneSide] = "In the zone" ),
+			            CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS ( FactPlanet ), REMOVEFILTERS ( DimYear ), REMOVEFILTERS ( DimDiscovery ), FactPlanet[IsPlaced] ),
+			            0
+			        )
+			    )
+			RETURN
+			    1.9 * IF ( filteredMax > 0, filteredMax, unfilteredMax )
+		formatString: 0.0%
+		displayFolder: Right column
+		lineageTag: 7c4b8e21-51a0-4e82-9a14-1f2e3d4c5b02
+
+	/// Transit-bias note across all placed planets: transit's share of too-hot planets and radial velocity's share of in-zone ones; ignores every filter
+	measure 'Transit Bias Note' =
+			VAR tooHot = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[ZoneSide] = "Too hot" )
+			VAR tooHotTransit = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[ZoneSide] = "Too hot", FactPlanet[MethodGroup] = "Transit" )
+			VAR inZone = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[ZoneSide] = "In the zone" )
+			VAR inZoneRv = CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[ZoneSide] = "In the zone", FactPlanet[MethodGroup] = "Radial velocity" )
+			RETURN
+			    "Too-hot: " & FORMAT ( DIVIDE ( tooHotTransit, tooHot ), "0%" ) & " by transit; in-zone: "
+			        & FORMAT ( DIVIDE ( inZoneRv, inZone ), "0%" ) & " by radial velocity."
+		displayFolder: Right column
+		lineageTag: 7c4b8e21-51a0-4e82-9a14-1f2e3d4c5b03
+
+	/// Alt text for the transit-bias note: the note itself
+	measure 'Alt Transit Bias Note' = [Transit Bias Note]
+		displayFolder: Alt text
+		lineageTag: 7c4b8e21-51a0-4e82-9a14-1f2e3d4c5b04
+
+	/// Alt text for the discoveries-per-year column chart: total planets in the current filters, span of years, busiest year and Kepler 2009 and TESS 2018 launch lines
+	measure 'Alt Census Discoveries' =
+			VAR found = COUNTROWS ( FactPlanet ) + 0
+			VAR firstYear = CALCULATE ( MIN ( DimYear[Year] ), REMOVEFILTERS () )
+			VAR lastYear = CALCULATE ( MAX ( DimYear[Year] ), REMOVEFILTERS () )
+			VAR years = ADDCOLUMNS ( VALUES ( DimYear[Year] ), "@n", CALCULATE ( COUNTROWS ( FactPlanet ) ) + 0 )
+			VAR peak = TOPN ( 1, years, [@n], DESC, DimYear[Year], ASC )
+			VAR peakYear = MINX ( peak, DimYear[Year] )
+			VAR peakFound = MAXX ( peak, [@n] )
+			RETURN
+			    "Discoveries per year from " & FORMAT ( firstYear, "0" ) & " to " & FORMAT ( lastYear, "0" ) & ": "
+			        & FORMAT ( found, "#,0" ) & " planets, peaking in " & FORMAT ( peakYear, "0" ) & " with "
+			        & FORMAT ( peakFound, "#,0" ) & "; lines mark 2009 (Kepler) and 2018 (TESS)."
+		displayFolder: Alt text
+		lineageTag: 7c4b8e21-51a0-4e82-9a14-1f2e3d4c5b05
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: d887e531-0d25-49d9-84c5-e613beb3c881
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition _Census = calculated
+		mode: import
+		source = { BLANK () }
+

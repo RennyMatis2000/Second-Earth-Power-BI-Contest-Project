@@ -1,0 +1,1704 @@
+/// Home of every measure the report adds; its one column is hidden
+table _Measures
+	lineageTag: 3bdc1e89-ddc6-4aad-be00-a118f43413d3
+
+	/// The Shortlist's headline under the selected step: its Lead, its Key name and its Tail as one line, for example Observe Kepler-1649 c first under Certainty check; the band shows the parts as runs so the key name takes the accent
+	measure 'Shortlist Headline' = [Shortlist Headline Lead] & [Shortlist Headline Key] & [Shortlist Headline Tail]
+		displayFolder: Shortlist
+		lineageTag: 121a4c88-1d48-4a53-a0f0-943ee0122a43
+
+	/// The shape of the tier in context, matching the hero's marks: Observe now a ringed dot, Re-measure first a plain dot, Measure size first a dashed circle, Hold a struck circle
+	measure 'Tier Symbol' =
+			SWITCH (
+			    SELECTEDVALUE ( FactPlanet[ActionTier] ),
+			    "Observe now", "◉",
+			    "Re-measure first", "●",
+			    "Measure size first", "◌",
+			    "Hold", "⊘"
+			)
+		displayFolder: Shortlist
+		lineageTag: 6dbf5cbc-e7bd-4d9a-a43a-4d14e6edd171
+
+	/// Candidates with a tier in the current context, so the count of each tier when a tier is in context
+	measure 'Tier Count' = COUNTROWS ( FILTER ( FactPlanet, NOT ISBLANK ( FactPlanet[ActionTier] ) ) )
+		formatString: 0
+		displayFolder: Shortlist
+		lineageTag: 25891141-ba7f-4b44-b0af-c09912ec0340
+
+	/// The chance in zone as its word band, a comma and the percentage rounded once from the exact chance, for example likely, 83% for TOI-700 d, and >99% where the chance rounds to 100%, as for TRAPPIST-1 f; returns ZoneChanceBand (error given as 0 or error not recorded) when the chance is blank
+	measure 'Zone Chance Text' =
+			VAR band = SELECTEDVALUE ( FactPlanet[ZoneChanceBand] )
+			VAR chance = SELECTEDVALUE ( FactPlanet[ChanceInZone] )
+			RETURN
+			    IF (
+			        HASONEVALUE ( FactPlanet[PlanetKey] ) && NOT ISBLANK ( band ),
+			        IF (
+			            ISBLANK ( chance ),
+			            band,
+			            band & ", " & IF ( ROUND ( chance, 2 ) >= 1, ">99%", FORMAT ( chance, "0%" ) )
+			        )
+			    )
+		displayFolder: Shortlist
+		lineageTag: 5d59323d-e9c1-4116-b243-3e36397e4262
+
+	/// The ranked table's verdict cell: the tier's symbol and its word
+	measure 'Verdict Text' =
+			VAR tier = SELECTEDVALUE ( FactPlanet[ActionTier] )
+			RETURN
+			    IF ( NOT ISBLANK ( tier ), [Tier Symbol] & " " & tier )
+		displayFolder: Shortlist
+		lineageTag: b839be74-2cf7-48db-a586-3a16191f625a
+
+	/// The planet's Earth Similarity, to three decimals, when one planet is in context
+	measure 'Earth Similarity Shown' = IF ( HASONEVALUE ( FactPlanet[PlanetKey] ), SELECTEDVALUE ( FactPlanet[EarthSimilarity] ) )
+		formatString: 0.000
+		displayFolder: Shortlist
+		lineageTag: 62f0739c-e1d2-4284-9a02-24abd253ca29
+
+	/// Distance to the planet's star in whole light years, when one planet is in context
+	measure 'Light Years Shown' =
+			IF (
+			    HASONEVALUE ( FactPlanet[PlanetKey] ),
+			    ROUND ( MAXX ( FactPlanet, RELATED ( DimStar[DistanceLy] ) ), 0 )
+			)
+		formatString: #,0
+		displayFolder: Shortlist
+		lineageTag: 04641bc2-f3c7-40ab-9725-cf12cf7fa77b
+
+	/// Alt text for the Shortlist's band under the selected step: the headline, the key planet's Earth Similarity to three decimals, then the story line
+	measure 'Alt Shortlist Headline' =
+			VAR leaderName = [Shortlist Headline Key]
+			VAR similarity =
+			    CALCULATE (
+			        MAX ( FactPlanet[EarthSimilarity] ),
+			        REMOVEFILTERS ( FactPlanet ),
+			        FactPlanet[PlanetName] = leaderName,
+			        NOT ISBLANK ( FactPlanet[ShortlistRank] )
+			    )
+			RETURN
+			    [Shortlist Headline] & " (Earth similarity " & FORMAT ( similarity, "0.000" ) & "). " & [Shortlist Story]
+		displayFolder: Alt text
+		lineageTag: f94e2959-9f69-4da6-aaa8-800fbd5cd1f1
+
+	/// Alt text for the page navigator in each page's band
+	measure 'Alt Page Navigator' = "Page navigator: a link to each of the report's three pages, The Census, The Shortlist and The method, with the current page filled in ink"
+		displayFolder: Alt text
+		lineageTag: bc398dd6-d670-49b4-b2f3-d41319d21d70
+
+	/// Alt text for the ranked table under the selected step: how many candidates it ranks, the first three with their # text, how many starlight ranges cross a zone edge, how many rows the step dims, and how to read the bars; ignores every filter but the switch
+	measure 'Alt Ranked Table' =
+			VAR step = [Rank Step]
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR placed =
+			    ADDCOLUMNS ( ranked, "@place", CALCULATE ( [Shortlist Order] ), "@text", CALCULATE ( [Rank Text] ) )
+			VAR firstThree = TOPN ( 3, placed, [@place], ASC )
+			VAR crossing =
+			    COUNTROWS (
+			        FILTER (
+			            ranked,
+			            FactPlanet[StarlightRangeKnown] = 1 && ( FactPlanet[ZonePosHot] < 0 || FactPlanet[ZonePosCold] > 1 )
+			        )
+			    ) + 0
+			VAR dimmed = COUNTROWS ( FILTER ( placed, [@text] = "" ) ) + 0
+			RETURN
+			    "Table of the " & COUNTROWS ( ranked ) & " candidates under " & step & ", first "
+			        & CONCATENATEX ( firstThree, [@text] & " " & FactPlanet[PlanetName], ", ", [@place], ASC )
+			        & ". " & crossing & " ranges cross a zone edge, in amber"
+			        & IF ( dimmed > 0, "; " & dimmed & " estimated sizes are dimmed, last" )
+			        & ". Bars: each range on its zone, hot edge left."
+		displayFolder: Alt text
+		lineageTag: ca65fa77-4d1b-4922-81cd-186063a2f131
+
+	/// Candidates in the current filter context, from whichever column a click filtered (PlanetName from the hero, RankedName from the table, or PlanetKey); 0 when two selections share no planet
+	measure 'File Planet Count' = COUNTROWS ( FILTER ( FactPlanet, NOT ISBLANK ( FactPlanet[ShortlistRank] ) ) ) + 0
+		formatString: 0
+		displayFolder: Planet file
+		lineageTag: e81ba90b-b21c-423b-838f-d2cf91acd629
+
+	/// The one planet the file shows: the hovered or clicked seat's key when SeatPoint holds one planet; else, when no ranked planet is in context and FactPlanet holds one planet, that planet's key, so a hover over any planet on The Census shows its own card and never seat 1; else the key of the best (lowest) ShortlistRank in the current context, MIN skipping blanks; the first target's key when File Planet Count is 0
+	measure 'File Planet Key' =
+			VAR seatKey = SELECTEDVALUE ( SeatPoint[PlanetKey] )
+			VAR onePlanet = IF ( [File Planet Count] = 0, SELECTEDVALUE ( FactPlanet[PlanetKey] ) )
+			VAR firstRank =
+			    IF (
+			        [File Planet Count] = 0,
+			        CALCULATE ( MIN ( FactPlanet[ShortlistRank] ), REMOVEFILTERS ( FactPlanet ) ),
+			        MIN ( FactPlanet[ShortlistRank] )
+			    )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT ISBLANK ( seatKey ), seatKey,
+			        NOT ISBLANK ( onePlanet ), onePlanet,
+			        CALCULATE ( MAX ( FactPlanet[PlanetKey] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[ShortlistRank] = firstRank )
+			    )
+		formatString: 0
+		displayFolder: Planet file
+		lineageTag: 42a5e4ed-914c-4794-b2b0-fd68739e26c7
+
+	/// The file's title: the name of the planet File Planet Key picks
+	measure 'File Title' =
+			VAR planetKey = [File Planet Key]
+			RETURN
+			    CALCULATE ( MAX ( FactPlanet[PlanetName] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+		displayFolder: Planet file
+		lineageTag: c3224562-f072-4fa0-818a-bbae6857f6bc
+
+	/// Alt text for the Planet card's heading: the shown planet, its rank among the candidates, its tier and the reason for it, then its star line; on a short card the planet, the first test it fails and its star line
+	measure 'Alt File Title' =
+			VAR planetKey = [File Planet Key]
+			VAR planet =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR candidateCount = CALCULATE ( [File Planet Count], REMOVEFILTERS ( FactPlanet ) )
+			VAR reason = [File Reason]
+			VAR firstFail = [File First Fail]
+			RETURN
+			    IF (
+			        [File Short Card],
+			        [File Title] & ": " & LOWER ( LEFT ( firstFail ) ) & MID ( firstFail, 2, LEN ( firstFail ) ) & ". "
+			            & [File Star Line] & ".",
+			        [File Title] & " ranks " & MAXX ( planet, FactPlanet[ShortlistRank] ) & " of " & candidateCount & ": "
+			            & MAXX ( planet, FactPlanet[ActionTier] ) & ", " & LOWER ( LEFT ( reason ) ) & MID ( reason, 2, LEN ( reason ) ) & ". "
+			            & [File Star Line] & "."
+			    )
+		displayFolder: Alt text
+		lineageTag: 9117ce5c-bd47-4c05-85f9-2e497972910e
+
+	/// The file's star line: the star the shown planet orbits, its spectral class, its temperature and its distance in whole light years, then a diamond note when the star's zone edges are extrapolated; a missing class, temperature or distance is left out (distance not recorded), as for some planets outside the 21 on their short card
+	measure 'File Star Line' =
+			VAR planetKey = [File Planet Key]
+			VAR planetRows =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR starName = MAXX ( planetRows, RELATED ( DimStar[StarName] ) )
+			VAR spectralClass = MAXX ( planetRows, RELATED ( DimStar[SpectralClass] ) )
+			VAR temperature = MAXX ( planetRows, RELATED ( DimStar[StarTempK] ) )
+			VAR lightYears = MAXX ( planetRows, RELATED ( DimStar[DistanceLy] ) )
+			VAR flag = MAXX ( planetRows, FactPlanet[ZoneFlag] )
+			RETURN
+			    "Orbits " & starName
+			        & IF ( ISBLANK ( spectralClass ), ", a star", ", a class " & spectralClass & " star" )
+			        & IF ( NOT ISBLANK ( temperature ), " of " & FORMAT ( temperature, "#,0" ) & " K" )
+			        & IF (
+			            ISBLANK ( lightYears ),
+			            ", distance not recorded",
+			            ", " & FORMAT ( ROUND ( lightYears, 0 ), "#,0" ) & " light years away"
+			        )
+			        & IF ( NOT ISBLANK ( flag ), "; " & flag & " zone edges extrapolated" )
+		displayFolder: Planet file
+		lineageTag: 468b8304-d866-4ea4-9b90-0378ef327968
+
+	/// The shown planet's chance of a rocky size as its word band (very likely 0.9 or more, likely 0.67 to 0.9, about even 0.33 to 0.67, unlikely below 0.33), a comma and the percentage rounded once, >99% where it rounds to 100%; range unknown when the chance is blank
+	measure 'File Chance Rocky Text' =
+			VAR planetKey = [File Planet Key]
+			VAR chance =
+			    CALCULATE ( MAX ( FactPlanet[ChanceRocky] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR band =
+			    SWITCH (
+			        TRUE (),
+			        chance >= 0.9, "very likely",
+			        chance >= 0.67, "likely",
+			        chance >= 0.33, "about even",
+			        "unlikely"
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( chance ),
+			        "range unknown",
+			        band & ", " & IF ( ROUND ( chance, 2 ) >= 1, ">99%", FORMAT ( chance, "0%" ) )
+			    )
+		displayFolder: Planet file
+		lineageTag: 9c436254-3412-4f15-8b2a-4e0534daec60
+
+	/// The shown planet's chance of lying in its zone: the ranked table's Zone Chance Text evaluated for that planet, so the band and percentage are the same in both; blank on a short card
+	measure 'File Chance Zone Text' =
+			VAR planetKey = [File Card Key]
+			RETURN
+			    CALCULATE ( [Zone Chance Text], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+		displayFolder: Planet file
+		lineageTag: 6bbbb1fb-2546-4330-9d90-c96a1711268f
+
+	/// Whether the telescope can test the shown planet: yes when it transits (a measured radius), unknown when no transit has been seen and its size is estimated from mass
+	measure 'File Testable' =
+			VAR planetKey = [File Planet Key]
+			VAR transits =
+			    CALCULATE ( MAX ( FactPlanet[Transits] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			RETURN
+			    IF (
+			        transits = "yes",
+			        "The telescope can test it: yes, it transits",
+			        "Unknown: no transit seen, size estimated from mass"
+			    )
+		displayFolder: Planet file
+		lineageTag: 29cd8840-da15-4079-9cac-9552630434ae
+
+	/// The shown planet's verdict, its tier's symbol and word, then the evidence needed to settle it, from SettlingMeasurement, after "Evidence needed:"; short enough for one line of the testability box; blank on a short card
+	measure 'File Settling' =
+			VAR planetKey = [File Card Key]
+			VAR settling =
+			    CALCULATE ( MAX ( FactPlanet[SettlingMeasurement] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			RETURN
+			    IF (
+			        NOT [File Short Card],
+			        [File Verdict] & ". Evidence needed: " & LOWER ( LEFT ( settling ) ) & MID ( settling, 2, LEN ( settling ) )
+			    )
+		displayFolder: Planet file
+		lineageTag: ded2e0a9-e36f-4afc-8dd2-6443f7890991
+
+	/// Alt text for the Planet card's zone row: the shown planet's starlight range as zone positions and where it sits against the zone edges (or its zone position when its starlight error is missing or given as 0), 0 the hot edge and 1 the cold edge, and its chance of lying in its zone; blank on a short card, where the row is empty
+	measure 'Alt File Zone' =
+			VAR planetKey = [File Planet Key]
+			VAR planet =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR rangeKnown = MAXX ( planet, FactPlanet[StarlightRangeKnown] ) = 1
+			VAR lowErr = MAXX ( planet, FactPlanet[InsolationLower] )
+			VAR highErr = MAXX ( planet, FactPlanet[InsolationUpper] )
+			VAR starlightZero =
+			    NOT ISBLANK ( lowErr ) && NOT ISBLANK ( highErr ) && ( lowErr = 0 || highErr = 0 )
+			VAR hot = MAXX ( planet, FactPlanet[ZonePosHot] )
+			VAR cold = MAXX ( planet, FactPlanet[ZonePosCold] )
+			VAR position = MAXX ( planet, FactPlanet[HZPosition] )
+			VAR placeText =
+			    SWITCH (
+			        TRUE (),
+			        hot >= 0 && cold <= 1, "inside the zone",
+			        hot < 0 && cold > 1, "crossing both zone edges",
+			        hot < 0, "crossing the hot edge",
+			        "crossing the cold edge"
+			    )
+			RETURN
+			    IF (
+			        NOT [File Short Card],
+			        [File Title] & "'s starlight: "
+			            & IF (
+			                rangeKnown,
+			                FORMAT ( hot, "0.00" ) & " to " & FORMAT ( cold, "0.00" ) & " of its zone, " & placeText,
+			                "zone position " & FORMAT ( position, "0.00" )
+			                    & IF ( starlightZero, ", error given as 0", ", error not recorded" )
+			            )
+			            & ", where 0 is the hot edge and 1 the cold edge. In its zone: " & [File Chance Zone Text] & "."
+			    )
+		displayFolder: Alt text
+		lineageTag: cdc5cf9b-fa21-4b74-8ac4-efb597ad8874
+
+	/// Alt text for the Planet card's verdict and evidence box: the shown planet's verdict and the evidence needed to settle it; blank on a short card, where the box is empty
+	measure 'Alt File Testable' =
+			VAR planetKey = [File Card Key]
+			VAR planetRows =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR settling = MAXX ( planetRows, FactPlanet[SettlingMeasurement] )
+			RETURN
+			    IF (
+			        NOT [File Short Card],
+			        "Verdict: " & MAXX ( planetRows, FactPlanet[ActionTier] )
+			            & ". Evidence needed: " & LOWER ( LEFT ( settling ) ) & MID ( settling, 2, LEN ( settling ) ) & "."
+			    )
+		displayFolder: Alt text
+		lineageTag: 2e36e520-b263-4a47-9d00-7fc962334511
+
+	/// The shown planet's verdict as the ranked table shows it, its tier's symbol and word: the ranked table's Verdict Text evaluated for that planet; blank on a short card
+	measure 'File Verdict' =
+			VAR planetKey = [File Card Key]
+			RETURN
+			    CALCULATE ( [Verdict Text], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+		displayFolder: Planet file
+		lineageTag: 60f6cd3a-7c8c-4bd0-9aaf-ced20f839ba0
+
+	/// For the reason in context, how many of the baseline candidates have it, from the starter columns: RadiusSource Estimated; an Insolation error given as 0; MassType Msini; MassType M-R relationship; MassSource Upper limit; the star's HZModelRange Extrapolated. Ignores every filter but the reason, so no click on the page can change it; blank when no single reason is in context
+	measure 'Missing Count' =
+			VAR reason = SELECTEDVALUE ( MissingReason[Reason] )
+			VAR candidates =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), FactPlanet[IsBaselineCandidate] = TRUE () )
+			RETURN
+			    SWITCH (
+			        reason,
+			        "Radius estimated from mass", COUNTROWS ( FILTER ( candidates, FactPlanet[RadiusSource] = "Estimated" ) ) + 0,
+			        "Starlight error given as 0",
+			            COUNTROWS (
+			                FILTER (
+			                    candidates,
+			                    NOT ISBLANK ( FactPlanet[InsolationLower] )
+			                        && NOT ISBLANK ( FactPlanet[InsolationUpper] )
+			                        && ( FactPlanet[InsolationLower] = 0 || FactPlanet[InsolationUpper] = 0 )
+			                )
+			            ) + 0,
+			        "Mass only a minimum, M sin i", COUNTROWS ( FILTER ( candidates, FactPlanet[MassType] = "Msini" ) ) + 0,
+			        "Mass estimated from radius", COUNTROWS ( FILTER ( candidates, FactPlanet[MassType] = "M-R relationship" ) ) + 0,
+			        "Mass only an upper limit", COUNTROWS ( FILTER ( candidates, FactPlanet[MassSource] = "Upper limit" ) ) + 0,
+			        "Zone edges extrapolated", COUNTROWS ( FILTER ( candidates, RELATED ( DimStar[HZModelRange] ) = "Extrapolated" ) ) + 0
+			    )
+		formatString: 0
+		displayFolder: Certainty and missing data
+		lineageTag: b4e3044c-8abd-4d8f-bfb0-6fbc4a90bff8
+
+	/// Planets in the current filter context; 6,470 with no filter
+	measure 'Planets Found' = COUNTROWS ( FactPlanet )
+		formatString: #,0
+		displayFolder: Census
+		lineageTag: 9d4a9f30-cdb9-4037-b462-b4fe19f0a3f3
+
+	/// Share of the planets in the current filter context that transit found; 0 when transit found none of them, and the transit filter only narrows the context, never widens it
+	measure 'Transit Share' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( FactPlanet ), KEEPFILTERS ( DimDiscovery[MethodGroup] = "Transit" ) ) + 0,
+			    COUNTROWS ( FactPlanet )
+			)
+		formatString: 0%
+		displayFolder: Census
+		lineageTag: 95efec8a-01a5-4163-b343-6f72bb3559da
+
+	/// Planets left at the FunnelStage in context, each stage nested in the one before: all, rocky-sized (SizeClass), also in their zone (HZStatus), also a star in the stage table's temperature range
+	measure 'Funnel Planets' =
+			VAR StarTempMinK =
+			    CALCULATE ( MIN ( FunnelStage[StarTempMinK] ), REMOVEFILTERS ( FunnelStage ) )
+			VAR StarTempMaxK =
+			    CALCULATE ( MAX ( FunnelStage[StarTempMaxK] ), REMOVEFILTERS ( FunnelStage ) )
+			VAR AllPlanets = COUNTROWS ( FactPlanet ) + 0
+			VAR RockySized =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[SizeClass] = "Rocky" ) + 0
+			VAR InZone =
+			    CALCULATE (
+			        COUNTROWS ( FactPlanet ),
+			        FactPlanet[SizeClass] = "Rocky",
+			        FactPlanet[HZStatus] = "In zone"
+			    ) + 0
+			VAR StarInRange =
+			    CALCULATE (
+			        COUNTROWS ( FactPlanet ),
+			        FactPlanet[SizeClass] = "Rocky",
+			        FactPlanet[HZStatus] = "In zone",
+			        DimStar[StarTempK] >= StarTempMinK,
+			        DimStar[StarTempK] <= StarTempMaxK
+			    ) + 0
+			RETURN
+			    SWITCH (
+			        SELECTEDVALUE ( FunnelStage[StageOrder] ),
+			        1, AllPlanets,
+			        2, RockySized,
+			        3, InZone,
+			        4, StarInRange
+			    )
+		formatString: #,0
+		displayFolder: Census
+		lineageTag: 4ec7da9c-b4ff-4281-9552-c5a46bf8acc5
+
+	/// The Census headline with every number computed and every filter removed: its three parts, which the band shows side by side so the key number can take the band accent
+	measure 'Census Headline' = [Census Headline Lead] & " " & [Census Headline Count] & " " & [Census Headline Tail]
+		displayFolder: Census
+		lineageTag: 67fb1f4e-a31a-463b-ba3e-e4c5e6d7c7db
+
+	/// Planets the funnel drops by reason, then dropped plus kept against all planets; says do not make if they ever fail to add up
+	measure 'Funnel Dropped Text' =
+			VAR Total =
+			    CALCULATE ( [Funnel Planets], REMOVEFILTERS ( FunnelStage ), FunnelStage[StageOrder] = 1 )
+			VAR InZone =
+			    CALCULATE ( [Funnel Planets], REMOVEFILTERS ( FunnelStage ), FunnelStage[StageOrder] = 3 )
+			VAR Kept =
+			    CALCULATE ( [Funnel Planets], REMOVEFILTERS ( FunnelStage ), FunnelStage[StageOrder] = 4 )
+			VAR NotRocky =
+			    CALCULATE (
+			        COUNTROWS ( FactPlanet ),
+			        NOT ( FactPlanet[SizeClass] IN { "Rocky", "Unknown" } )
+			    ) + 0
+			VAR SizeUnknown =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[SizeClass] = "Unknown" ) + 0
+			VAR TooHot =
+			    CALCULATE (
+			        COUNTROWS ( FactPlanet ),
+			        FactPlanet[SizeClass] = "Rocky",
+			        FactPlanet[HZStatus] = "Too hot"
+			    ) + 0
+			VAR TooCold =
+			    CALCULATE (
+			        COUNTROWS ( FactPlanet ),
+			        FactPlanet[SizeClass] = "Rocky",
+			        FactPlanet[HZStatus] = "Too cold"
+			    ) + 0
+			VAR ZoneUnknown =
+			    CALCULATE (
+			        COUNTROWS ( FactPlanet ),
+			        FactPlanet[SizeClass] = "Rocky",
+			        FactPlanet[HZStatus] = "Unknown"
+			    ) + 0
+			VAR StarOutOfRange = InZone - Kept
+			VAR Dropped = NotRocky + SizeUnknown + TooHot + TooCold + ZoneUnknown + StarOutOfRange
+			RETURN
+			    "Dropped: " & FORMAT ( NotRocky, "#,0" ) & " not rocky-sized, "
+			        & FORMAT ( SizeUnknown, "#,0" ) & " size unknown, "
+			        & FORMAT ( TooHot, "#,0" ) & " too hot, "
+			        & FORMAT ( TooCold, "#,0" ) & " too cold, "
+			        & FORMAT ( ZoneUnknown, "#,0" ) & " zone unknown, "
+			        & FORMAT ( StarOutOfRange, "#,0" ) & " star out of range. "
+			        & FORMAT ( Dropped, "#,0" ) & " dropped plus "
+			        & FORMAT ( Kept, "#,0" ) & " kept "
+			        & IF ( Dropped + Kept = Total, "make ", "do not make " )
+			        & FORMAT ( Total, "#,0" ) & "."
+		displayFolder: Census
+		lineageTag: 85c9c62d-8244-4c22-9244-d90e2f6fb791
+
+	/// Planets the period against radius scatter cannot place, in disjoint reasons and in all, or none
+	measure 'Not Plotted Period Radius' =
+			VAR NoPeriod =
+			    CALCULATE (
+			        COUNTROWS ( FactPlanet ),
+			        ISBLANK ( FactPlanet[OrbitalPeriodDays] ),
+			        NOT ISBLANK ( FactPlanet[RadiusEarth] )
+			    ) + 0
+			VAR NoRadius =
+			    CALCULATE (
+			        COUNTROWS ( FactPlanet ),
+			        NOT ISBLANK ( FactPlanet[OrbitalPeriodDays] ),
+			        ISBLANK ( FactPlanet[RadiusEarth] )
+			    ) + 0
+			VAR Neither =
+			    CALCULATE (
+			        COUNTROWS ( FactPlanet ),
+			        ISBLANK ( FactPlanet[OrbitalPeriodDays] ),
+			        ISBLANK ( FactPlanet[RadiusEarth] )
+			    ) + 0
+			VAR Missing = NoPeriod + NoRadius + Neither
+			RETURN
+			    IF (
+			        Missing = 0,
+			        "none",
+			        FORMAT ( NoPeriod, "#,0" ) & " with no period, "
+			            & FORMAT ( NoRadius, "#,0" ) & " with no radius, "
+			            & FORMAT ( Neither, "#,0" ) & " with neither, "
+			            & FORMAT ( Missing, "#,0" ) & " in all"
+			    )
+		displayFolder: Census
+		lineageTag: 2ad31a08-b945-42ca-9cdf-e8c19b1fdb4a
+
+	/// Planets the discoveries chart cannot place, with no discovery year or no method, or none
+	measure 'Not Plotted Discoveries' =
+			VAR NoYear =
+			    COUNTROWS ( FILTER ( FactPlanet, ISBLANK ( RELATED ( DimYear[Year] ) ) ) ) + 0
+			VAR NoMethod =
+			    COUNTROWS (
+			        FILTER (
+			            FactPlanet,
+			            NOT ISBLANK ( RELATED ( DimYear[Year] ) )
+			                && ISBLANK ( RELATED ( DimDiscovery[MethodGroup] ) )
+			        )
+			    ) + 0
+			RETURN
+			    IF (
+			        NoYear + NoMethod = 0,
+			        "none",
+			        FORMAT ( NoYear, "#,0" ) & " with no year, "
+			            & FORMAT ( NoMethod, "#,0" ) & " with no method"
+			    )
+		displayFolder: Census
+		lineageTag: f8666168-2550-4e20-96e9-5aa640c03ad2
+
+	/// Alt text of the Census title band: the headline and the story line, then the report's title
+	measure 'Alt Census Headline' = [Census Headline] & " " & [Census Story] & " Title band of Find Us a Second Earth."
+		displayFolder: Alt text
+		lineageTag: fad5c7e5-cd68-42b9-96da-f3689830b10b
+
+	/// Alt text of the discoveries chart: transit's count and share of the planets found in the current filter context and the years they span, the other method groups' counts and, when transit found any, its busiest year; then the kind of chart
+	measure 'Alt Discoveries' =
+			VAR Found = [Planets Found]
+			VAR Transit =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), KEEPFILTERS ( DimDiscovery[MethodGroup] = "Transit" ) ) + 0
+			VAR Radial =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), KEEPFILTERS ( DimDiscovery[MethodGroup] = "Radial velocity" ) ) + 0
+			VAR Other =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), KEEPFILTERS ( DimDiscovery[MethodGroup] = "Other methods" ) ) + 0
+			VAR TransitYears =
+			    CALCULATETABLE (
+			        ADDCOLUMNS ( VALUES ( DimYear[Year] ), "@Found", CALCULATE ( COUNTROWS ( FactPlanet ) ) ),
+			        KEEPFILTERS ( DimDiscovery[MethodGroup] = "Transit" )
+			    )
+			VAR Busiest = TOPN ( 1, TransitYears, [@Found], DESC )
+			VAR BusiestYear = MINX ( Busiest, DimYear[Year] )
+			VAR BusiestFound = MAXX ( Busiest, [@Found] )
+			VAR BusiestText =
+			    IF (
+			        Transit > 0,
+			        " Transit's busiest year was " & FORMAT ( BusiestYear, "0" ) & ", with "
+			            & FORMAT ( BusiestFound, "#,0" ) & "."
+			    )
+			RETURN
+			    "Transit found " & FORMAT ( Transit, "#,0" ) & " of the " & FORMAT ( Found, "#,0" )
+			        & " planets discovered from " & FORMAT ( MIN ( FactPlanet[DiscoveryYear] ), "0" ) & " to "
+			        & FORMAT ( MAX ( FactPlanet[DiscoveryYear] ), "0" ) & " ("
+			        & FORMAT ( DIVIDE ( Transit, Found ), "0%" ) & "), radial velocity "
+			        & FORMAT ( Radial, "#,0" ) & " and other methods "
+			        & FORMAT ( Other, "#,0" ) & "." & BusiestText
+			        & " Stacked columns of each year's discoveries by method."
+		displayFolder: Alt text
+		lineageTag: 3049c55c-158c-4630-bed7-4e26cad942bf
+
+	/// Alt text of the period against size scatter: the planets plotted, how many of them transit found and how many are baseline candidates drawn in accent, then the kind of chart and how many it does not plot; it ignores the method group and year the discoveries chart groups by, so a click there, which filters the scatter's plotted layer, leaves it reading the whole catalogue
+	measure 'Alt Period Radius' =
+			CALCULATE (
+			    VAR Plotted =
+			        CALCULATE (
+			            COUNTROWS ( FactPlanet ),
+			            NOT ISBLANK ( FactPlanet[OrbitalPeriodDays] ),
+			            NOT ISBLANK ( FactPlanet[RadiusEarth] )
+			        ) + 0
+			    VAR TransitPlotted =
+			        CALCULATE (
+			            COUNTROWS ( FactPlanet ),
+			            NOT ISBLANK ( FactPlanet[OrbitalPeriodDays] ),
+			            NOT ISBLANK ( FactPlanet[RadiusEarth] ),
+			            KEEPFILTERS ( DimDiscovery[MethodGroup] = "Transit" )
+			        ) + 0
+			    VAR Candidates =
+			        CALCULATE (
+			            COUNTROWS ( FactPlanet ),
+			            NOT ISBLANK ( FactPlanet[OrbitalPeriodDays] ),
+			            NOT ISBLANK ( FactPlanet[RadiusEarth] ),
+			            FactPlanet[IsBaselineCandidate]
+			        ) + 0
+			    VAR Missing = COUNTROWS ( FactPlanet ) - Plotted
+			    RETURN
+			        "Of the " & FORMAT ( Plotted, "#,0" ) & " plotted planets, " & FORMAT ( TransitPlotted, "#,0" )
+			            & " found by transit, the " & FORMAT ( Candidates, "#,0" )
+			            & " candidates are drawn on top in accent. Scatter of orbital period against radius on log scales, Earth marked; "
+			            & FORMAT ( Missing, "#,0" ) & " not plotted.",
+			    REMOVEFILTERS ( DimDiscovery[MethodGroup], DimDiscovery[MethodGroupOrder] ),
+			    REMOVEFILTERS ( DimYear[Year] )
+			)
+		displayFolder: Alt text
+		lineageTag: e432ad18-04a2-4a3e-9476-0a7f914cc7fc
+
+	/// Alt text of the Census's four-number card: the planets found, the rocky-sized, those in their zone with the in-zone count at any size, and those with a star in range, then the kind of visual
+	measure 'Alt Funnel' =
+			VAR StarTempMinK =
+			    CALCULATE ( MIN ( FunnelStage[StarTempMinK] ), REMOVEFILTERS ( FunnelStage ) )
+			VAR StarTempMaxK =
+			    CALCULATE ( MAX ( FunnelStage[StarTempMaxK] ), REMOVEFILTERS ( FunnelStage ) )
+			VAR InZoneAnySize = [Planets In Zone]
+			VAR AllPlanets =
+			    CALCULATE ( [Funnel Planets], REMOVEFILTERS ( FunnelStage ), FunnelStage[StageOrder] = 1 )
+			VAR RockySized =
+			    CALCULATE ( [Funnel Planets], REMOVEFILTERS ( FunnelStage ), FunnelStage[StageOrder] = 2 )
+			VAR InZone =
+			    CALCULATE ( [Funnel Planets], REMOVEFILTERS ( FunnelStage ), FunnelStage[StageOrder] = 3 )
+			VAR StarInRange =
+			    CALCULATE ( [Funnel Planets], REMOVEFILTERS ( FunnelStage ), FunnelStage[StageOrder] = 4 )
+			RETURN
+			    FORMAT ( AllPlanets, "#,0" ) & " planets found: "
+			        & FORMAT ( RockySized, "#,0" ) & " are rocky-sized, "
+			        & FORMAT ( InZone, "#,0" ) & " of those lie in their zone (" & FORMAT ( InZoneAnySize, "#,0" )
+			        & " in zone at any size) and "
+			        & FORMAT ( StarInRange, "#,0" ) & " of those have a star of " & FORMAT ( StarTempMinK, "#,0" ) & " to "
+			        & FORMAT ( StarTempMaxK, "#,0" ) & " K. Card of four counts from all planets to the shortlist."
+		displayFolder: Alt text
+		lineageTag: e0ced76f-9e6d-43dc-a497-1e892c90ff32
+
+	/// Planets in their own star's habitable zone at any size (HZStatus In zone) in the current filter context; 188 with no filter
+	measure 'Planets In Zone' = CALCULATE ( COUNTROWS ( FactPlanet ), FactPlanet[HZStatus] = "In zone" ) + 0
+		formatString: #,0
+		displayFolder: Census
+		lineageTag: d6179c80-c9d7-46fa-8f6b-f0a9fa77bb8e
+
+	/// Planets both rocky-sized and in their zone, with a star in the stage table's temperature range: the funnel's last stage, the 21 baseline candidates with no filter
+	measure 'Planets Both' = CALCULATE ( [Funnel Planets], REMOVEFILTERS ( FunnelStage ), FunnelStage[StageOrder] = 4 )
+		formatString: #,0
+		displayFolder: Census
+		lineageTag: 265f6b87-9fd8-4dfb-92f4-952cc1c6c9bc
+
+	/// First part of the Census headline: the planets found, every filter removed
+	measure 'Census Headline Lead' = FORMAT ( CALCULATE ( [Planets Found], REMOVEFILTERS () ), "#,0" ) & " planets found."
+		displayFolder: Census
+		lineageTag: ab07f2ad-b1d2-4fe0-ace0-a958d865dedf
+
+	/// The Census headline's key number, the planets both rocky-sized and in their zone, every filter removed; the band shows it alone in the band accent
+	measure 'Census Headline Count' = FORMAT ( CALCULATE ( [Planets Both], REMOVEFILTERS () ), "#,0" )
+		displayFolder: Census
+		lineageTag: 93ee53a1-07dc-4532-905a-9fb1bf4975ec
+
+	/// Last part of the Census headline, after its key number
+	measure 'Census Headline Tail' = "could be Earth-like."
+		displayFolder: Census
+		lineageTag: 17feb654-e6fe-41e2-bde7-7fd018f9ca00
+
+	/// The Census story line: how many planets found there are for each one both rocky-sized and in its zone, rounded, every filter removed
+	measure 'Census Story' =
+			VAR Found =
+			    CALCULATE ( [Planets Found], REMOVEFILTERS () )
+			VAR Both =
+			    CALCULATE ( [Planets Both], REMOVEFILTERS () )
+			RETURN
+			    "About 1 in " & FORMAT ( ROUND ( DIVIDE ( Found, Both ), 0 ), "#,0" )
+			        & " is rocky-sized and sits in its own star's habitable zone."
+		displayFolder: Census
+		lineageTag: 6c2f991f-6153-45f0-a30c-bf10fba64204
+
+	/// The Census's earlier story sentence with every number computed and every filter removed: the planets found, transit's share and the rocky-sized planets in their zone; no page shows it, and the README and write-up quote it
+	measure 'Census Transit Story' =
+			VAR Found =
+			    CALCULATE ( [Planets Found], REMOVEFILTERS () )
+			VAR TransitShare =
+			    CALCULATE ( [Transit Share], REMOVEFILTERS () )
+			VAR Kept =
+			    CALCULATE ( [Funnel Planets], REMOVEFILTERS (), FunnelStage[StageOrder] = 4 )
+			RETURN
+			    "Of " & FORMAT ( Found, "#,0" ) & " planets found so far, "
+			        & FORMAT ( TransitShare, "0%" )
+			        & " were found by transit, which favours big planets close to their star, so only "
+			        & FORMAT ( Kept, "#,0" )
+			        & " are rocky-sized and in their star's habitable zone."
+		displayFolder: Census
+		lineageTag: bf997d09-a40a-4d3c-abac-71947059993b
+
+	/// The Census's one method line: what rocky-sized and in the zone mean
+	measure 'Census Method Line' = "Rocky-sized: 0.5 to 1.6 Earth radii · in the zone: its star's habitable zone (Kopparapu 2014)"
+		displayFolder: Census
+		lineageTag: 40f56a5a-0d91-493d-b855-2e466fd5f704
+
+	/// Alt text of the Census data line: the data line and the method line
+	measure 'Alt Census Data Line' = [Data Line] & " " & [Census Method Line] & "."
+		displayFolder: Alt text
+		lineageTag: 881a491c-8d46-4519-83aa-32852c12756d
+
+	/// The single planet in context's rank under the single definition in context, from the definition's rules in Definitions: tier ranks by ShortlistRank, similarity by Earth Similarity from highest, and ties share the lower rank (1, 2, 2, 4); blank when the definition leaves the planet out or no single planet and definition are in context; ignores every other filter
+	measure 'Definition Rank' =
+			VAR planetKey = SELECTEDVALUE ( FactPlanet[PlanetKey] )
+			VAR rankRule = SELECTEDVALUE ( Definitions[RankBy] )
+			VAR dropsDisputed = SELECTEDVALUE ( Definitions[DropsDisputed] )
+			VAR needsFlags = SELECTEDVALUE ( Definitions[NeedsFlags] )
+			VAR dropsExtrapolated = SELECTEDVALUE ( Definitions[DropsExtrapolated] )
+			VAR eligible =
+			    FILTER (
+			        CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) ),
+			        ( ( NOT dropsDisputed ) || ( NOT FactPlanet[IsControversial] ) )
+			            && (
+			                ( NOT needsFlags )
+			                    || (
+			                        FactPlanet[HZCertainty] = "Entirely in zone"
+			                            && FactPlanet[RockyCertainty] = "Entirely rocky size"
+			                            && FactPlanet[RadiusSource] = "Measured"
+			                    )
+			            )
+			            && ( ( NOT dropsExtrapolated ) || ISBLANK ( FactPlanet[ZoneFlag] ) )
+			    )
+			VAR planet = FILTER ( eligible, FactPlanet[PlanetKey] = planetKey )
+			VAR shortlistRank = MAXX ( planet, FactPlanet[ShortlistRank] )
+			VAR similarity = MAXX ( planet, FactPlanet[EarthSimilarity] )
+			VAR ahead =
+			    FILTER (
+			        eligible,
+			        IF ( rankRule = "tier", FactPlanet[ShortlistRank] < shortlistRank, FactPlanet[EarthSimilarity] > similarity )
+			    )
+			RETURN
+			    IF ( HASONEVALUE ( Definitions[DefinitionOrder] ) && NOT ISEMPTY ( planet ), COUNTROWS ( ahead ) + 1 )
+		formatString: 0
+		displayFolder: Method
+		lineageTag: 1694f075-3b6f-4478-aeb4-03b773eb0fe7
+
+	/// The matrix's cell: the planet's rank under the column's ranking as text, led by a filled marker at rank 1 and followed by = when other candidates share that rank (found by counting the candidates with the same rank), or out when the ranking leaves the planet out; with no single ranking in context (the hidden row total the matrix sorts by) the planet's ShortlistRank as two-digit text, so the rows run in shortlist order; blank outside the 21 candidates
+	measure 'Rank Under Definition' =
+			VAR shortlistRank = SELECTEDVALUE ( FactPlanet[ShortlistRank] )
+			VAR definitionRank = [Definition Rank]
+			VAR ranked =
+			    CALCULATETABLE ( VALUES ( FactPlanet[PlanetKey] ), REMOVEFILTERS ( FactPlanet ), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR sharing =
+			    COUNTROWS (
+			        FILTER (
+			            ranked,
+			            VAR planetKey = FactPlanet[PlanetKey]
+			            RETURN
+			                CALCULATE ( [Definition Rank], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey ) = definitionRank
+			        )
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( shortlistRank ),
+			        IF (
+			            HASONEVALUE ( Definitions[DefinitionOrder] ),
+			            IF (
+			                ISBLANK ( definitionRank ),
+			                "out",
+			                IF ( definitionRank = 1, "● " ) & definitionRank & IF ( sharing > 1, "=" )
+			            ),
+			            FORMAT ( shortlistRank, "00" )
+			        )
+			    )
+		displayFolder: Method
+		lineageTag: bab43b96-141e-4752-a3ae-e6d05e0f52f3
+
+	/// 1 when the single planet in context ranks 1 to 3 under at least one definition, whichever definition is in context; blank otherwise. The matrix keeps only the planets where it is 1
+	measure 'Top Pick' =
+			VAR best = MINX ( ALL ( Definitions ), [Definition Rank] )
+			RETURN
+			    IF ( NOT ISBLANK ( best ) && best <= 3, 1 )
+		formatString: 0
+		displayFolder: Method
+		lineageTag: 7d2cd922-caaf-4d13-95e2-31be51cbca56
+
+	/// The shortlist's definition, the four tiers in first-match order each led by its symbol with its rule, and how the shortlist ranks, as one paragraph; the candidate count ignores every filter
+	measure 'Definition Text' =
+			VAR candidates =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			RETURN
+			    "Earth-like means a best-estimate radius of 0.5 to 1.6 Earth radii, best-estimate starlight inside the star's own habitable zone (Kopparapu 2014) and a star of 2,300 to 7,500 K, which gives "
+			        & candidates & " candidates. Each candidate takes the first of these tiers whose rule it meets. "
+			        & CALCULATE ( [Tier Symbol], REMOVEFILTERS (), FactPlanet[ActionTier] = "Hold" )
+			        & " Hold: astronomers dispute that the planet exists. "
+			        & CALCULATE ( [Tier Symbol], REMOVEFILTERS (), FactPlanet[ActionTier] = "Measure size first" )
+			        & " Measure size first: its radius is estimated from its mass, so it is not known to transit. "
+			        & CALCULATE ( [Tier Symbol], REMOVEFILTERS (), FactPlanet[ActionTier] = "Re-measure first" )
+			        & " Re-measure first: its starlight range crosses a zone edge, its radius range crosses 0.5 or 1.6, or its starlight error is missing or given as 0. "
+			        & CALCULATE ( [Tier Symbol], REMOVEFILTERS (), FactPlanet[ActionTier] = "Observe now" )
+			        & " Observe now: everything else, a measured size whose whole range is rocky and in zone. The shortlist ranks by tier, then by Earth Similarity from highest, then by name."
+		displayFolder: Method
+		lineageTag: b625671f-c9d2-4251-8d15-1a349311ed1a
+
+	/// The four assumptions behind the chances and the tiers, in plain words, for the Method notes tooltip
+	measure 'Assumptions Text' = "The chance in the zone treats each catalogue error as the typical spread around the best estimate. Errors are independent, zone edges are exact, and a measured radius means the planet transits."
+		displayFolder: Method
+		lineageTag: 44ca2368-e327-47f8-8699-e6c78f34b621
+
+	/// Alt text for the top-picks matrix: how many top picks under how many rankings, then every top pick in shortlist order with its cell under each ranking, left to right, without the marker; ignores every filter
+	measure 'Alt Top Picks' =
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR picks = FILTER ( ranked, NOT ISBLANK ( CALCULATE ( [Top Pick] ) ) )
+			RETURN
+			    "Ranks of " & COUNTROWS ( picks ) & " top picks under " & COUNTROWS ( ALL ( Definitions ) )
+			        & " rankings, left to right: "
+			        & CONCATENATEX (
+			            picks,
+			            FactPlanet[PlanetName] & " "
+			                & CONCATENATEX (
+			                    ALL ( Definitions ),
+			                    SUBSTITUTE ( CALCULATE ( [Rank Under Definition] ), "● ", "" ),
+			                    ", ",
+			                    Definitions[DefinitionOrder], ASC
+			                ),
+			            "; ",
+			            FactPlanet[ShortlistRank], ASC
+			        ) & "."
+		displayFolder: Alt text
+		lineageTag: a21efaff-f83c-4e0a-b6d3-1be34e1795cc
+
+	/// Alt text for the assumptions: the text itself, then how many of the candidates its last assumption, that a measured radius means a transit, makes testable; ignores every filter
+	measure 'Alt Assumptions Text' =
+			VAR candidateCount =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR transiting =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[Transits] = "yes" ) + 0
+			RETURN
+			    [Assumptions Text] & " By that last assumption, " & transiting & " of the " & candidateCount & " candidates can be tested."
+		displayFolder: Alt text
+		lineageTag: a8cfde01-96b1-4e23-8be1-d85a5c37f633
+
+	/// The planet's zone position (HZPosition: 0 at its star's hot edge, 1 at the cold edge) when one of the 21 candidates is in context; blank otherwise
+	measure 'Zone Pos' =
+			IF (
+			    HASONEVALUE ( FactPlanet[PlanetKey] ) && NOT ISBLANK ( SELECTEDVALUE ( FactPlanet[ShortlistRank] ) ),
+			    SELECTEDVALUE ( FactPlanet[HZPosition] )
+			)
+		formatString: 0.000
+		displayFolder: Certainty and missing data
+		lineageTag: 7dc8179b-d321-458f-934d-9eb6b6323440
+
+	/// Zone position of the high starlight bound (ZonePosHot, the end of the range nearer the hot edge) when one candidate whose starlight range is known is in context; blank when its starlight error is missing or given as 0 or outside the 21, so no invalid range is drawn
+	measure 'Zone Pos Hot' =
+			IF (
+			    HASONEVALUE ( FactPlanet[PlanetKey] ) && SELECTEDVALUE ( FactPlanet[StarlightRangeKnown] ) = 1,
+			    SELECTEDVALUE ( FactPlanet[ZonePosHot] )
+			)
+		formatString: 0.000
+		displayFolder: Certainty and missing data
+		lineageTag: 03925edc-e4e0-4ac1-b4ea-406354ecd11d
+
+	/// Zone position of the low starlight bound (ZonePosCold, the end of the range nearer the cold edge) when one candidate whose starlight range is known is in context; blank when its starlight error is missing or given as 0 or outside the 21, so no invalid range is drawn
+	measure 'Zone Pos Cold' =
+			IF (
+			    HASONEVALUE ( FactPlanet[PlanetKey] ) && SELECTEDVALUE ( FactPlanet[StarlightRangeKnown] ) = 1,
+			    SELECTEDVALUE ( FactPlanet[ZonePosCold] )
+			)
+		formatString: 0.000
+		displayFolder: Certainty and missing data
+		lineageTag: f6c932f9-dffb-40ac-bc78-93bb03a55a93
+
+	/// The zone chart's range label: error given as 0 when one candidate is in context with a literal 0 starlight error, or error not recorded when its starlight error is blank (StarlightRangeKnown 0); blank otherwise
+	measure 'Range Label Zone' =
+			VAR lowErr = SELECTEDVALUE ( FactPlanet[InsolationLower] )
+			VAR highErr = SELECTEDVALUE ( FactPlanet[InsolationUpper] )
+			VAR starlightZero =
+			    NOT ISBLANK ( lowErr ) && NOT ISBLANK ( highErr ) && ( lowErr = 0 || highErr = 0 )
+			RETURN
+			    IF (
+			        HASONEVALUE ( FactPlanet[PlanetKey] ) && SELECTEDVALUE ( FactPlanet[StarlightRangeKnown] ) == 0,
+			        IF ( starlightZero, "error given as 0", "error not recorded" )
+			    )
+		displayFolder: Certainty and missing data
+		lineageTag: 9bd7c6bb-a6dd-44c8-beff-dfc0d199c79f
+
+	/// The planet's best-estimate radius in Earth radii (RadiusEarth, measured or estimated from mass) when one of the 21 candidates is in context; blank otherwise
+	measure 'Radius Shown' =
+			IF (
+			    HASONEVALUE ( FactPlanet[PlanetKey] ) && NOT ISBLANK ( SELECTEDVALUE ( FactPlanet[ShortlistRank] ) ),
+			    SELECTEDVALUE ( FactPlanet[RadiusEarth] )
+			)
+		formatString: 0.000
+		displayFolder: Certainty and missing data
+		lineageTag: b0b46359-5e04-43e8-8341-2da052e67057
+
+	/// Low end of the radius one-sigma range (RadiusLo) when one candidate whose radius range is known is in context; blank otherwise, including every radius estimated from mass, so an unknown range is never drawn
+	measure 'Radius Lo Shown' =
+			IF (
+			    HASONEVALUE ( FactPlanet[PlanetKey] ) && SELECTEDVALUE ( FactPlanet[RadiusRangeKnown] ) = 1,
+			    SELECTEDVALUE ( FactPlanet[RadiusLo] )
+			)
+		formatString: 0.000
+		displayFolder: Certainty and missing data
+		lineageTag: e866c666-2d1a-4ff8-a581-ca434c4702aa
+
+	/// High end of the radius one-sigma range (RadiusHi) when one candidate whose radius range is known is in context; blank otherwise, including every radius estimated from mass, so an unknown range is never drawn
+	measure 'Radius Hi Shown' =
+			IF (
+			    HASONEVALUE ( FactPlanet[PlanetKey] ) && SELECTEDVALUE ( FactPlanet[RadiusRangeKnown] ) = 1,
+			    SELECTEDVALUE ( FactPlanet[RadiusHi] )
+			)
+		formatString: 0.000
+		displayFolder: Certainty and missing data
+		lineageTag: 7c879c81-e8cd-45eb-af81-d67692032e10
+
+	/// Alt text of the former zone-position chart, which no visual shows: how many of the candidates' starlight ranges cross a zone edge and how many have a starlight error given as 0 or not recorded, each with the planets' names in shortlist order; the zone-position-alt export keeps it for the write-up's numbers; ignores every filter
+	measure 'Alt Zone Position' =
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR crossing =
+			    FILTER ( ranked, FactPlanet[StarlightRangeKnown] = 1 && ( FactPlanet[ZonePosHot] < 0 || FactPlanet[ZonePosCold] > 1 ) )
+			VAR unknown = FILTER ( ranked, FactPlanet[StarlightRangeKnown] = 0 )
+			VAR zeroErr =
+			    FILTER (
+			        unknown,
+			        NOT ISBLANK ( FactPlanet[InsolationLower] )
+			            && NOT ISBLANK ( FactPlanet[InsolationUpper] )
+			            && ( FactPlanet[InsolationLower] = 0 || FactPlanet[InsolationUpper] = 0 )
+			    )
+			VAR blankErr =
+			    FILTER (
+			        unknown,
+			        ISBLANK ( FactPlanet[InsolationLower] ) || ISBLANK ( FactPlanet[InsolationUpper] )
+			    )
+			VAR tail =
+			    IF (
+			        ISEMPTY ( zeroErr ) && ISEMPTY ( blankErr ),
+			        " and 0 have no starlight range",
+			        IF (
+			            NOT ISEMPTY ( zeroErr ),
+			            " and " & COUNTROWS ( zeroErr ) + 0 & " " & IF ( COUNTROWS ( zeroErr ) = 1, "has", "have" )
+			                & " starlight error given as 0 ("
+			                & CONCATENATEX ( zeroErr, FactPlanet[PlanetName], ", ", FactPlanet[ShortlistRank], ASC ) & ")"
+			        )
+			            & IF (
+			                NOT ISEMPTY ( blankErr ),
+			                " and " & COUNTROWS ( blankErr ) + 0 & " " & IF ( COUNTROWS ( blankErr ) = 1, "has", "have" )
+			                    & " starlight error not recorded ("
+			                    & CONCATENATEX ( blankErr, FactPlanet[PlanetName], ", ", FactPlanet[ShortlistRank], ASC ) & ")"
+			            )
+			    )
+			RETURN
+			    COUNTROWS ( crossing ) + 0 & " of the " & COUNTROWS ( ranked ) & " candidates' starlight ranges "
+			        & IF ( COUNTROWS ( crossing ) = 1, "crosses", "cross" ) & " a zone edge"
+			        & IF ( NOT ISEMPTY ( crossing ), " (" & CONCATENATEX ( crossing, FactPlanet[PlanetName], ", ", FactPlanet[ShortlistRank], ASC ) & ")" )
+			        & tail
+			        & ". Chart of zone positions in shortlist order, each with its one-sigma range, against the hot edge at 0 and the cold edge at 1."
+		displayFolder: Alt text
+		lineageTag: af4a514b-e67b-490b-9c31-31a5c751b523
+
+	/// Alt text of the former radius chart, which no visual shows: how many of the candidates' radius ranges cross a rocky limit and how many are unknown, each with the planets' names in shortlist order; the radius-range-alt export keeps it for the write-up's numbers; ignores every filter
+	measure 'Alt Radius' =
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR crossing =
+			    FILTER (
+			        ranked,
+			        FactPlanet[RadiusRangeKnown] = 1
+			            && (
+			                ( FactPlanet[RadiusLo] < 0.5 && FactPlanet[RadiusHi] > 0.5 )
+			                    || ( FactPlanet[RadiusLo] < 1.6 && FactPlanet[RadiusHi] > 1.6 )
+			            )
+			    )
+			VAR unknown = FILTER ( ranked, FactPlanet[RadiusRangeKnown] = 0 )
+			RETURN
+			    COUNTROWS ( crossing ) + 0 & " of the " & COUNTROWS ( ranked ) & " candidates' radius ranges "
+			        & IF ( COUNTROWS ( crossing ) = 1, "crosses", "cross" ) & " a rocky limit"
+			        & IF ( NOT ISEMPTY ( crossing ), " (" & CONCATENATEX ( crossing, FactPlanet[PlanetName], ", ", FactPlanet[ShortlistRank], ASC ) & ")" )
+			        & " and " & COUNTROWS ( unknown ) + 0 & " " & IF ( COUNTROWS ( unknown ) = 1, "is", "are" ) & " unknown"
+			        & IF ( NOT ISEMPTY ( unknown ), " (" & CONCATENATEX ( unknown, FactPlanet[PlanetName], ", ", FactPlanet[ShortlistRank], ASC ) & ")" )
+			        & ". Chart of radii in Earth radii in shortlist order, each with its one-sigma range, against the rocky limits at 0.5 and 1.6."
+		displayFolder: Alt text
+		lineageTag: 5b8acf12-7c5a-4263-8fe5-b6d83ba5bf0c
+
+	/// The data line every page carries: the source and the extract's date, taken from the snapshot date every planet shares, written day, short month and year; ignores every filter
+	measure 'Data Line' =
+			VAR snapshot =
+			    CALCULATE ( MAX ( FactPlanet[SnapshotDate] ), REMOVEFILTERS () )
+			RETURN
+			    "Data: NASA Exoplanet Archive, extract of " & FORMAT ( snapshot, "d mmm yyyy", "en-US" ) & "."
+		displayFolder: Theme
+		lineageTag: 4f2006b3-3470-4a14-a942-51242e9fd493
+
+	/// The step the rank-by switch selects: One score alone, Measured sizes only or Certainty check; Certainty check when no single step is selected
+	measure 'Rank Step' = SELECTEDVALUE ( RankBy[Step], "Certainty check" )
+		displayFolder: Shortlist
+		lineageTag: 23c2997f-9a4e-47cf-9d3c-f7cc4a8e3861
+
+	/// The single planet in context's rank under the step the rank-by switch selects: by Earth Similarity from highest over the 21 for One score alone and over the measured sizes for Measured sizes only, by ShortlistRank for Certainty check; ties share a rank and the next rank is skipped (1, 2, 2, 4); blank for an estimated size under Measured sizes only and outside the 21
+	measure 'Step Rank' =
+			VAR planetKey = SELECTEDVALUE ( FactPlanet[PlanetKey] )
+			VAR step = [Rank Step]
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR planet = FILTER ( ranked, FactPlanet[PlanetKey] = planetKey )
+			VAR similarity = MAXX ( planet, FactPlanet[EarthSimilarity] )
+			VAR measured = FILTER ( ranked, FactPlanet[RadiusSource] = "Measured" )
+			RETURN
+			    IF (
+			        NOT ISEMPTY ( planet ),
+			        SWITCH (
+			            step,
+			            "One score alone", RANKX ( ranked, FactPlanet[EarthSimilarity], similarity, DESC, SKIP ),
+			            "Measured sizes only",
+			                IF (
+			                    MAXX ( planet, FactPlanet[RadiusSource] ) = "Measured",
+			                    RANKX ( measured, FactPlanet[EarthSimilarity], similarity, DESC, SKIP )
+			                ),
+			            MAXX ( planet, FactPlanet[ShortlistRank] )
+			        )
+			    )
+		formatString: 0
+		displayFolder: Shortlist
+		lineageTag: 22dc6baf-7623-489c-8315-88860498bdbe
+
+	/// The ranked table's # cell: the Step Rank, followed by = when two or more planets share it under One score alone or Measured sizes only (2=); blank when the Step Rank is blank
+	measure 'Rank Text' =
+			VAR stepRank = [Step Rank]
+			VAR step = [Rank Step]
+			VAR similarity = SELECTEDVALUE ( FactPlanet[EarthSimilarity] )
+			VAR pool =
+			    FILTER (
+			        CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) ),
+			        step <> "Measured sizes only" || FactPlanet[RadiusSource] = "Measured"
+			    )
+			VAR shared =
+			    step <> "Certainty check" && COUNTROWS ( FILTER ( pool, FactPlanet[EarthSimilarity] = similarity ) ) > 1
+			RETURN
+			    IF ( NOT ISBLANK ( stepRank ), FORMAT ( stepRank, "0" ) & IF ( shared, "=" ) )
+		displayFolder: Shortlist
+		lineageTag: e961fef7-98d8-407d-a98f-e666ab43c23a
+
+	/// The ranked table's # column and the number it sorts on: the Step Rank plus ShortlistRank / 100, so planets that share a rank keep shortlist order; a row whose Step Rank is blank gets 100 plus its One score alone rank, so those rows sort last by Earth Similarity; its format string shows the row's Rank Text as a quoted literal in place of the number, so the cell reads 2= for a shared rank and stays blank for a dimmed row
+	measure 'Shortlist Order' =
+			VAR shortlistRank = SELECTEDVALUE ( FactPlanet[ShortlistRank] )
+			VAR stepRank = [Step Rank]
+			VAR overall = CALCULATE ( [Step Rank], TREATAS ( { "One score alone" }, RankBy[Step] ) )
+			RETURN
+			    IF ( NOT ISBLANK ( shortlistRank ), IF ( ISBLANK ( stepRank ), 100 + overall, stepRank ) + shortlistRank / 100 )
+		displayFolder: Shortlist
+		lineageTag: 437c45e5-61ec-4c0f-82ed-025ca0f5eb1e
+
+		formatStringDefinition = """" & [Rank Text] & """"
+
+	/// The ranked table's Size x Earth cell: the measured radius range in Earth radii to two decimals (0.96 to 1.21), the best estimate alone when a measured radius has no range, and estimated for a radius estimated from mass; blank outside the 21
+	measure 'Size Range Text' =
+			VAR source = SELECTEDVALUE ( FactPlanet[RadiusSource] )
+			VAR lo = [Radius Lo Shown]
+			VAR hi = [Radius Hi Shown]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( [Radius Shown] ),
+			        SWITCH (
+			            TRUE (),
+			            source <> "Measured", "estimated",
+			            ISBLANK ( lo ), FORMAT ( [Radius Shown], "0.00" ),
+			            FORMAT ( lo, "0.00" ) & " to " & FORMAT ( hi, "0.00" )
+			        )
+			    )
+		displayFolder: Shortlist
+		lineageTag: c0325623-89a9-443a-9c7f-80795a3ff6cb
+
+	/// The headline's key name: the planet ranked 1 under the selected step (the best ShortlistRank when several share rank 1); ignores every filter but the switch
+	measure 'Shortlist Headline Key' =
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR leaderRank =
+			    MINX ( FILTER ( ranked, CALCULATE ( [Step Rank] ) = 1 ), FactPlanet[ShortlistRank] )
+			RETURN
+			    MAXX ( FILTER ( ranked, FactPlanet[ShortlistRank] = leaderRank ), FactPlanet[PlanetName] )
+		displayFolder: Shortlist
+		lineageTag: 74f36b58-8dad-4e62-960a-d2ff064960f9
+
+	/// The headline's words before its key name, by step: One score alone puts, Measured sizes only and a colon, or Observe for Certainty check
+	measure 'Shortlist Headline Lead' =
+			VAR step = [Rank Step]
+			RETURN
+			    SWITCH ( step, "One score alone", step & " puts ", "Measured sizes only", step & ": ", "Observe " )
+		displayFolder: Shortlist
+		lineageTag: 2d397747-8c83-443c-a593-001f6f82a03c
+
+	/// The headline's words after its key name, by step: still leads under Measured sizes only when its leader is also One score alone's (leads when not), first otherwise
+	measure 'Shortlist Headline Tail' =
+			VAR step = [Rank Step]
+			VAR firstAlone =
+			    CALCULATE ( [Shortlist Headline Key], TREATAS ( { "One score alone" }, RankBy[Step] ) )
+			RETURN
+			    IF (
+			        step = "Measured sizes only",
+			        IF ( [Shortlist Headline Key] = firstAlone, " still leads", " leads" ),
+			        " first"
+			    )
+		displayFolder: Shortlist
+		lineageTag: 864bebc9-7d3a-4380-805e-0fcc463dec89
+
+	/// The Shortlist's story line under the headline, by step: under One score alone which zone edge its leader's starlight range crosses and how many of the top five have estimated sizes; under Measured sizes only how many estimated sizes are dimmed and which edge the leader's range crosses; under Certainty check how many of the rankings tested put the first target first and whether its measured size and starlight range sit inside the Earth-like limits; ignores every filter but the switch
+	measure 'Shortlist Story' =
+			VAR step = [Rank Step]
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR leaderName = [Shortlist Headline Key]
+			VAR leader = FILTER ( ranked, FactPlanet[PlanetName] = leaderName )
+			VAR leaderKey = MAXX ( leader, FactPlanet[PlanetKey] )
+			VAR known = MAXX ( leader, FactPlanet[StarlightRangeKnown] ) = 1
+			VAR hot = MAXX ( leader, FactPlanet[ZonePosHot] )
+			VAR cold = MAXX ( leader, FactPlanet[ZonePosCold] )
+			VAR edge =
+			    SWITCH (
+			        TRUE (),
+			        NOT known, BLANK (),
+			        hot < 0 && cold > 1, "both edges",
+			        hot < 0, "hot edge",
+			        cold > 1, "cold edge"
+			    )
+			VAR crossing = IF ( edge = "both edges", "crosses both of the zone's edges", "crosses the zone's " & edge )
+			VAR windowSize = 5
+			VAR estimatedTop =
+			    COUNTROWS ( FILTER ( ranked, CALCULATE ( [Step Rank] ) <= windowSize && FactPlanet[RadiusSource] <> "Measured" ) ) + 0
+			VAR estimated = COUNTROWS ( FILTER ( ranked, FactPlanet[RadiusSource] <> "Measured" ) ) + 0
+			VAR firstAlone =
+			    CALCULATE ( [Shortlist Headline Key], TREATAS ( { "One score alone" }, RankBy[Step] ) )
+			VAR rankingCount = COUNTROWS ( ALL ( Definitions ) )
+			VAR firstUnder =
+			    CALCULATE (
+			        COUNTROWS ( FILTER ( ALL ( Definitions ), [Definition Rank] = 1 ) ),
+			        REMOVEFILTERS ( FactPlanet ),
+			        FactPlanet[PlanetKey] = leaderKey
+			    ) + 0
+			VAR inside =
+			    MAXX ( leader, FactPlanet[RadiusSource] ) = "Measured"
+			        && MAXX ( leader, FactPlanet[RadiusRangeKnown] ) = 1
+			        && MAXX ( leader, FactPlanet[RadiusLo] ) >= 0.5
+			        && MAXX ( leader, FactPlanet[RadiusHi] ) <= 1.6
+			        && known
+			        && hot >= 0
+			        && cold <= 1
+			VAR windowWord = LOWER ( SWITCH ( windowSize, 3, "Three", 4, "Four", 5, "Five", FORMAT ( windowSize, "0" ) ) )
+			VAR estimatedWord =
+			    SWITCH ( estimatedTop, 1, "One", 2, "Two", 3, "Three", 4, "Four", 5, "Five", FORMAT ( estimatedTop, "0" ) )
+			RETURN
+			    SWITCH (
+			        step,
+			        "One score alone",
+			            IF ( ISBLANK ( edge ), "Its starlight range sits inside its zone.", "Its starlight range " & crossing & "." )
+			                & " "
+			                & SWITCH (
+			                    TRUE (),
+			                    estimatedTop = 0, "All of the top " & windowWord & " have measured sizes.",
+			                    estimatedTop = 1, "One of the top " & windowWord & " has a size never measured.",
+			                    estimatedWord & " of the top " & windowWord & " have sizes never measured."
+			                ),
+			        "Measured sizes only",
+			            "The " & estimated & " estimated sizes are dimmed. " & leaderName & "'s range "
+			                & IF (
+			                    ISBLANK ( edge ),
+			                    "sits inside its zone.",
+			                    IF ( leaderName = firstAlone, "still " ) & IF ( edge = "both edges", "crosses both edges.", "crosses the " & edge & "." )
+			                ),
+			        "First under " & firstUnder & " of the " & rankingCount & " rankings tested. "
+			            & IF (
+			                inside,
+			                "Its measured size and starlight range both sit inside the Earth-like limits.",
+			                "Its size or starlight range reaches past the Earth-like limits."
+			            )
+			    )
+		displayFolder: Shortlist
+		lineageTag: 7d81c978-a7d4-41c3-b93a-68c4228643a0
+
+	/// The Shortlist's missing line after its bold label: each MissingReason's Missing Count with a short noun (sizes, masses, minimum masses, upper-limit masses, extrapolated zones, starlight errors given as 0; singular for 1) in the line's order, then the Data Line; ignores every filter
+	measure 'Missing Line' =
+			VAR line =
+			    CONCATENATEX (
+			        ALL ( MissingReason ),
+			        VAR reason = MissingReason[Reason]
+			        VAR n = [Missing Count]
+			        RETURN
+			            n & " "
+			                & SWITCH (
+			                    reason,
+			                    "Radius estimated from mass", IF ( n = 1, "size", "sizes" ),
+			                    "Mass estimated from radius", IF ( n = 1, "mass", "masses" ),
+			                    "Mass only a minimum, M sin i", IF ( n = 1, "minimum mass", "minimum masses" ),
+			                    "Mass only an upper limit", IF ( n = 1, "upper-limit mass", "upper-limit masses" ),
+			                    "Zone edges extrapolated", IF ( n = 1, "extrapolated zone", "extrapolated zones" ),
+			                    "Starlight error given as 0", IF ( n = 1, "starlight error given as 0", "starlight errors given as 0" )
+			                ),
+			        " · ",
+			        SWITCH (
+			            MissingReason[Reason],
+			            "Radius estimated from mass", 1,
+			            "Mass estimated from radius", 2,
+			            "Mass only a minimum, M sin i", 3,
+			            "Mass only an upper limit", 4,
+			            "Zone edges extrapolated", 5,
+			            6
+			        ), ASC
+			    )
+			RETURN
+			    line & ". " & [Data Line]
+		displayFolder: Certainty and missing data
+		lineageTag: e1612cd9-5c8e-4e1b-a54e-665bb38cfe09
+
+	/// The ask after its bold label, fixed whatever the switch selects: observe the ShortlistRank 1 planet first; then, of the Observe now planets (their count in words), which are nearest, with that distance in whole light years: the first planet itself, one other planet by name, several of one star as that star's planets, or several of different stars by name joined with and in ShortlistRank order; the planet that sits furthest from both zone edges, the largest of ZonePosHot and 1 minus ZonePosCold's smaller one over the 21 with a known starlight range; ignores every filter
+	measure 'The Ask' =
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR firstRank = MINX ( ranked, FactPlanet[ShortlistRank] )
+			VAR firstName = MAXX ( FILTER ( ranked, FactPlanet[ShortlistRank] = firstRank ), FactPlanet[PlanetName] )
+			VAR observe = FILTER ( ranked, FactPlanet[ActionTier] = "Observe now" )
+			VAR observeCount = COUNTROWS ( observe )
+			VAR countWord =
+			    SWITCH ( observeCount, 1, "one", 2, "two", 3, "three", 4, "four", 5, "five", FORMAT ( observeCount, "0" ) )
+			VAR nearest = MINX ( observe, RELATED ( DimStar[DistanceLy] ) )
+			VAR tied = FILTER ( observe, RELATED ( DimStar[DistanceLy] ) = nearest )
+			VAR tiedCount = COUNTROWS ( tied )
+			VAR starCount = COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( tied, "star", RELATED ( DimStar[StarName] ) ) ) )
+			VAR nearestText =
+			    SWITCH (
+			        TRUE (),
+			        tiedCount = 1 && MINX ( tied, FactPlanet[ShortlistRank] ) = firstRank, "it is also the nearest",
+			        tiedCount = 1, MAXX ( tied, FactPlanet[PlanetName] ) & " is nearest",
+			        starCount = 1, "the " & MAXX ( tied, RELATED ( DimStar[StarName] ) ) & " planets are nearest",
+			        CONCATENATEX ( tied, FactPlanet[PlanetName], " and ", FactPlanet[ShortlistRank], ASC ) & " are nearest"
+			    )
+			VAR rangeKnown = FILTER ( ranked, FactPlanet[StarlightRangeKnown] = 1 )
+			VAR room = MAXX ( rangeKnown, MIN ( FactPlanet[ZonePosHot], 1 - FactPlanet[ZonePosCold] ) )
+			VAR roomRank =
+			    MINX ( FILTER ( rangeKnown, MIN ( FactPlanet[ZonePosHot], 1 - FactPlanet[ZonePosCold] ) = room ), FactPlanet[ShortlistRank] )
+			VAR roomName = MAXX ( FILTER ( ranked, FactPlanet[ShortlistRank] = roomRank ), FactPlanet[PlanetName] )
+			RETURN
+			    "observe " & firstName & " first. Of the " & countWord & ", " & nearestText
+			        & ", at " & FORMAT ( ROUND ( nearest, 0 ), "#,0" ) & " light years. "
+			        & IF ( roomRank = firstRank, "It also sits", roomName & " sits" ) & " furthest from both zone edges."
+		displayFolder: Shortlist
+		lineageTag: a0a59fc5-640e-46cc-acf7-c243d0b51f4a
+
+	/// Alt text for the rank-by switch: how many buttons it has, their steps in order, and which step is selected
+	measure 'Alt Rank By Switch' =
+			"Rank-by switch with " & COUNTROWS ( ALL ( RankBy ) ) & " buttons, "
+			    & CONCATENATEX ( ALL ( RankBy ), RankBy[Step], ", ", RankBy[StepOrder], ASC )
+			    & "; " & [Rank Step] & " is selected and orders the table"
+		displayFolder: Alt text
+		lineageTag: 9776257d-d5e4-4263-abab-5b23b0866c88
+
+	/// Alt text for the Shortlist's missing line: its label and the line itself
+	measure 'Alt Missing Line' = "Estimated or missing: " & [Missing Line]
+		displayFolder: Alt text
+		lineageTag: 67c9893e-17a4-438a-929f-b75b83c17f40
+
+	/// Alt text for the ask bar: its label and the ask itself
+	measure 'Alt The Ask' = "The ask: " & [The Ask]
+		displayFolder: Alt text
+		lineageTag: 4e749fd7-e7dc-45e6-80eb-290c317127b6
+
+	/// The reason for the shown planet's tier, from TierReason, for example Starlight range crosses the hot edge; blank on a short card
+	measure 'File Reason' =
+			VAR planetKey = [File Card Key]
+			RETURN
+			    CALCULATE ( MAX ( FactPlanet[TierReason] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+		displayFolder: Planet file
+		lineageTag: 6081e7d3-8d38-40dd-8ee9-eb463386657f
+
+	/// The shown planet's size as the ranked table's Size x Earth cell gives it: its measured radius range to two decimals, the best estimate alone when a measured radius has no range, estimated for a radius estimated from mass; blank on a short card
+	measure 'File Size Text' =
+			VAR planetKey = [File Card Key]
+			RETURN
+			    CALCULATE ( [Size Range Text], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+		displayFolder: Planet file
+		lineageTag: fdcd546c-1e42-4d51-99c8-bb958c96cc3b
+
+	/// The Planet card's size bar, an SVG image 300 by 20 in the range bar's look: the rocky limits 0.5 to 1.6 Earth radii as the zone fill with a tick at each, Earth as a ring at 1, and the shown planet's radius range as an ink bar, or a grey dot at its best estimate when its size has no range; a range that crosses a limit draws its whole span as a thin ink line, only its part inside the limits as the bar, and an ink notch over each limit it crosses; the zone fill ghost grey and the ticks and Earth ink, all from theme/roles.json; one x domain for every planet, from the lowest radius bound (or 0.5) to the highest (or 1.6) of the 21; blank on a short card
+	measure 'File Size Bar' =
+			VAR planetKey = [File Card Key]
+			VAR planet =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR rockyMin = 0.5
+			VAR rockyMax = 1.6
+			VAR domainLo =
+			    MIN ( rockyMin, MINX ( ranked, IF ( FactPlanet[RadiusRangeKnown] = 1, FactPlanet[RadiusLo], FactPlanet[RadiusEarth] ) ) )
+			VAR domainHi =
+			    MAX ( rockyMax, MAXX ( ranked, IF ( FactPlanet[RadiusRangeKnown] = 1, FactPlanet[RadiusHi], FactPlanet[RadiusEarth] ) ) )
+			VAR width = 300
+			VAR height = 20
+			VAR pad = 6
+			VAR scale = ( width - 2 * pad ) / ( domainHi - domainLo )
+			VAR rockyLoX = pad + ( rockyMin - domainLo ) * scale
+			VAR rockyHiX = pad + ( rockyMax - domainLo ) * scale
+			VAR earthX = pad + ( 1 - domainLo ) * scale
+			VAR rangeKnown = MAXX ( planet, FactPlanet[RadiusRangeKnown] ) = 1
+			VAR lo = MAXX ( planet, FactPlanet[RadiusLo] )
+			VAR hi = MAXX ( planet, FactPlanet[RadiusHi] )
+			VAR radius = MAXX ( planet, FactPlanet[RadiusEarth] )
+			VAR crosses = rangeKnown && ( lo < rockyMin || hi > rockyMax )
+			VAR inLo = MAX ( lo, rockyMin )
+			VAR inHi = MIN ( hi, rockyMax )
+			VAR notches =
+			    IF ( rangeKnown && lo < rockyMin, "<path d='M" & FORMAT ( rockyLoX - 4, "0.0" ) & " 0 L" & FORMAT ( rockyLoX + 4, "0.0" ) & " 0 L" & FORMAT ( rockyLoX, "0.0" ) & " 6 Z' fill='%23111111'/>" )
+			        & IF ( rangeKnown && hi > rockyMax, "<path d='M" & FORMAT ( rockyHiX - 4, "0.0" ) & " 0 L" & FORMAT ( rockyHiX + 4, "0.0" ) & " 0 L" & FORMAT ( rockyHiX, "0.0" ) & " 6 Z' fill='%23111111'/>" )
+			VAR colour = IF ( rangeKnown, "%23111111", "%235C5C5C" )
+			VAR mark =
+			    IF (
+			        rangeKnown,
+			        IF ( crosses, "<rect x='" & FORMAT ( pad + ( lo - domainLo ) * scale, "0.0" ) & "' y='9' width='" & FORMAT ( ( hi - lo ) * scale, "0.0" ) & "' height='2' fill='" & colour & "'/>" )
+			            & IF ( inHi > inLo, "<rect x='" & FORMAT ( pad + ( inLo - domainLo ) * scale, "0.0" ) & "' y='6' width='" & FORMAT ( ( inHi - inLo ) * scale, "0.0" ) & "' height='8' rx='2' fill='" & colour & "'/>" ),
+			        "<circle cx='" & FORMAT ( pad + ( radius - domainLo ) * scale, "0.0" ) & "' cy='10' r='4' fill='" & colour & "'/>"
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( radius ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='" & width & "' height='" & height
+			            & "' viewBox='0 0 " & width & " " & height & "'>"
+			            & "<rect x='" & FORMAT ( rockyLoX, "0.0" ) & "' y='3' width='" & FORMAT ( rockyHiX - rockyLoX, "0.0" ) & "' height='14' fill='%23D6D6D6'/>"
+			            & "<rect x='" & FORMAT ( rockyLoX - 1, "0.0" ) & "' y='0' width='2' height='20' fill='%23111111'/>"
+			            & "<rect x='" & FORMAT ( rockyHiX - 1, "0.0" ) & "' y='0' width='2' height='20' fill='%23111111'/>"
+			            & mark
+			            & notches
+			            & "<circle cx='" & FORMAT ( earthX, "0.0" ) & "' cy='10' r='6' fill='none' stroke='%23111111' stroke-width='2'/>"
+			            & "</svg>"
+			    )
+		displayFolder: Planet file
+		lineageTag: 4f7b0ec5-e7be-4fcd-a0c1-823b0193ba47
+		dataCategory: ImageUrl
+
+	/// The Planet card's zone bar, an SVG image 300 by 20: the zone from 0 to 1 as a ghost-grey fill with an ink tick at each edge, one x domain for the 21, and the shown planet's starlight range as an ink bar, or a grey hollow ring at its zone position when its starlight error is missing or given as 0; a range that crosses a zone edge draws its whole span as a thin ink line, only its part inside the zone as the bar, and an ink notch over each edge it crosses; blank on a short card
+	measure 'File Zone Bar' =
+			VAR planetKey = [File Card Key]
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ), FactPlanet[StarlightRangeKnown] = 1 )
+			VAR domainLo = MIN ( 0, MINX ( ranked, FactPlanet[ZonePosHot] ) )
+			VAR domainHi = MAX ( 1, MAXX ( ranked, FactPlanet[ZonePosCold] ) )
+			VAR width = 300
+			VAR height = 20
+			VAR pad = 6
+			VAR scale = ( width - 2 * pad ) / ( domainHi - domainLo )
+			VAR hotEdge = pad - domainLo * scale
+			VAR coldEdge = pad + ( 1 - domainLo ) * scale
+			VAR hot = CALCULATE ( [Zone Pos Hot], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR cold = CALCULATE ( [Zone Pos Cold], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR position = CALCULATE ( [Zone Pos], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR colour = IF ( ISBLANK ( hot ), "%235C5C5C", "%23111111" )
+			VAR crosses = hot < 0 || cold > 1
+			VAR hotX = pad + ( hot - domainLo ) * scale
+			VAR coldX = pad + ( cold - domainLo ) * scale
+			VAR inHotX = pad + ( MAX ( hot, 0 ) - domainLo ) * scale
+			VAR inColdX = pad + ( MIN ( cold, 1 ) - domainLo ) * scale
+			VAR notches =
+			    IF ( NOT ISBLANK ( hot ) && hot < 0, "<path d='M" & FORMAT ( hotEdge - 4, "0.0" ) & " 0 L" & FORMAT ( hotEdge + 4, "0.0" ) & " 0 L" & FORMAT ( hotEdge, "0.0" ) & " 6 Z' fill='%23111111'/>" )
+			        & IF ( NOT ISBLANK ( cold ) && cold > 1, "<path d='M" & FORMAT ( coldEdge - 4, "0.0" ) & " 0 L" & FORMAT ( coldEdge + 4, "0.0" ) & " 0 L" & FORMAT ( coldEdge, "0.0" ) & " 6 Z' fill='%23111111'/>" )
+			VAR mark =
+			    IF (
+			        ISBLANK ( hot ),
+			        "<circle cx='" & FORMAT ( pad + ( position - domainLo ) * scale, "0.0" ) & "' cy='10' r='4' fill='none' stroke='" & colour & "' stroke-width='2'/>",
+			        IF ( crosses, "<rect x='" & FORMAT ( hotX, "0.0" ) & "' y='9' width='" & FORMAT ( coldX - hotX, "0.0" ) & "' height='2' fill='" & colour & "'/>" )
+			            & IF ( inColdX > inHotX, "<rect x='" & FORMAT ( inHotX, "0.0" ) & "' y='6' width='" & FORMAT ( inColdX - inHotX, "0.0" ) & "' height='8' rx='2' fill='" & colour & "'/>" )
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( position ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='" & width & "' height='" & height
+			            & "' viewBox='0 0 " & width & " " & height & "'>"
+			            & "<rect x='" & FORMAT ( hotEdge, "0.0" ) & "' y='3' width='" & FORMAT ( coldEdge - hotEdge, "0.0" ) & "' height='14' fill='%23D6D6D6'/>"
+			            & "<rect x='" & FORMAT ( hotEdge - 1, "0.0" ) & "' y='0' width='2' height='20' fill='%23111111'/>"
+			            & "<rect x='" & FORMAT ( coldEdge - 1, "0.0" ) & "' y='0' width='2' height='20' fill='%23111111'/>"
+			            & mark & notches & "</svg>"
+			    )
+		displayFolder: Planet file
+		lineageTag: 9d9b0bd9-3061-4741-9e0f-577695ea1937
+		dataCategory: ImageUrl
+
+	/// Alt text for the Planet card's size row: the shown planet's radius range in Earth radii and where it sits against the rocky limits 0.5 and 1.6 (or its best estimate when it has no range), Earth at 1, and its chance of a rocky size; blank on a short card, where the row is empty
+	measure 'Alt File Size' =
+			VAR planetKey = [File Planet Key]
+			VAR planet =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR rangeKnown = MAXX ( planet, FactPlanet[RadiusRangeKnown] ) = 1
+			VAR lo = MAXX ( planet, FactPlanet[RadiusLo] )
+			VAR hi = MAXX ( planet, FactPlanet[RadiusHi] )
+			VAR radius = MAXX ( planet, FactPlanet[RadiusEarth] )
+			VAR source = MAXX ( planet, FactPlanet[RadiusSource] )
+			VAR placeText =
+			    SWITCH (
+			        TRUE (),
+			        lo >= 0.5 && hi <= 1.6, "inside the rocky limits 0.5 to 1.6",
+			        lo < 0.5 && hi > 1.6, "crossing both rocky limits 0.5 and 1.6",
+			        lo < 0.5, "crossing the lower rocky limit 0.5",
+			        "crossing the upper rocky limit 1.6"
+			    )
+			RETURN
+			    IF (
+			        NOT [File Short Card],
+			        [File Title] & "'s size: "
+			            & IF (
+			                rangeKnown,
+			                FORMAT ( lo, "0.00" ) & " to " & FORMAT ( hi, "0.00" ) & " Earth radii, " & placeText,
+			                FORMAT ( radius, "0.00" ) & " Earth radii, " & IF ( source = "Measured", "range unknown", "estimated from mass, range unknown" )
+			            )
+			            & "; Earth is 1. Rocky-sized: " & [File Chance Rocky Text] & "."
+			    )
+		displayFolder: Alt text
+		lineageTag: 239dc129-880c-4285-a969-571527dfa2a9
+
+	/// The band headline's subject: the name of the shortlist's first planet (ShortlistRank 1), drawn in the accent; ignores every filter
+	measure 'Evidence Pick' =
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR firstRank = MINX ( ranked, FactPlanet[ShortlistRank] )
+			RETURN
+			    MAXX ( FILTER ( ranked, FactPlanet[ShortlistRank] = firstRank ), FactPlanet[PlanetName] )
+		displayFolder: Method
+		lineageTag: 93d658bd-7261-4c7a-9357-69bd8c16f237
+
+	/// The band headline after the planet's name, with no leading space, which the band's gap between its two cards gives: how many of the rankings put the shortlist's first planet at rank 1 (a shared rank 1 included), out of how many rankings; ignores every filter
+	measure 'Evidence Headline Rest' =
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR firstRank = MINX ( ranked, FactPlanet[ShortlistRank] )
+			VAR pickKey = MAXX ( FILTER ( ranked, FactPlanet[ShortlistRank] = firstRank ), FactPlanet[PlanetKey] )
+			VAR leads =
+			    COUNTROWS (
+			        FILTER (
+			            ALL ( Definitions ),
+			            CALCULATE ( [Definition Rank], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = pickKey ) = 1
+			        )
+			    ) + 0
+			RETURN
+			    "comes first under " & leads & " of the " & COUNTROWS ( ALL ( Definitions ) ) & " rankings tested"
+		displayFolder: Method
+		lineageTag: 174d7563-b398-4f42-86e7-d89f53029fee
+
+	/// The band headline as one sentence, Evidence Pick and Evidence Headline Rest joined by a space, for the export and the alt text; ignores every filter
+	measure 'Evidence Headline' = [Evidence Pick] & " " & [Evidence Headline Rest]
+		displayFolder: Method
+		lineageTag: 3f960ed5-cb28-41f0-9731-d8b3e8f01538
+
+	/// The band's story line: how many of the candidates' starlight ranges cross a zone edge, how many radii are only estimated from mass, and how many of those reach the top two tiers (ActionTierOrder 1 or 2); ignores every filter
+	measure 'Evidence Story' =
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR crossing =
+			    COUNTROWS (
+			        FILTER ( ranked, FactPlanet[StarlightRangeKnown] = 1 && ( FactPlanet[ZonePosHot] < 0 || FactPlanet[ZonePosCold] > 1 ) )
+			    ) + 0
+			VAR estimated = FILTER ( ranked, FactPlanet[RadiusSource] = "Estimated" )
+			VAR estimatedCount = COUNTROWS ( estimated ) + 0
+			VAR topTwo = COUNTROWS ( FILTER ( estimated, FactPlanet[ActionTierOrder] <= 2 ) ) + 0
+			RETURN
+			    crossing & IF ( crossing = 1, " range crosses", " ranges cross" ) & " a zone edge. "
+			        & estimatedCount & IF ( estimatedCount = 1, " size was", " sizes were" ) & " only estimated, and "
+			        & IF ( topTwo = 0, "none reaches", topTwo & IF ( topTwo = 1, " reaches", " reach" ) ) & " the top two tiers."
+		displayFolder: Method
+		lineageTag: 60e6a0b6-fdcb-4175-b18e-659fd171201c
+
+	/// Alt text for The Evidence's band: the headline and the story line
+	measure 'Alt Evidence Band' = [Evidence Headline] & ". " & [Evidence Story]
+		displayFolder: Alt text
+		lineageTag: 48b0756b-692b-4288-ae97-d37b81a03816
+
+	/// The zone chart's label: for the shortlist's first planet its chance in the zone in whole percent (>99% when it rounds to 100) and the share of the zone's width between its range and the nearer edge to one decimal; starlight error given as 0 or starlight error not recorded when its starlight range is not known; blank otherwise
+	measure 'Zone Label' =
+			VAR firstRank = CALCULATE ( MIN ( FactPlanet[ShortlistRank] ), REMOVEFILTERS () )
+			VAR shortlistRank = SELECTEDVALUE ( FactPlanet[ShortlistRank] )
+			VAR chance = SELECTEDVALUE ( FactPlanet[ChanceInZone] )
+			VAR wholePercent = ROUND ( chance * 100, 0 )
+			VAR hotSpare = [Zone Pos Hot]
+			VAR coldSpare = 1 - [Zone Pos Cold]
+			RETURN
+			    IF (
+			        HASONEVALUE ( FactPlanet[PlanetKey] ) && NOT ISBLANK ( shortlistRank ),
+			        SWITCH (
+			            TRUE (),
+			            shortlistRank = firstRank && NOT ISBLANK ( chance ),
+			                IF ( wholePercent >= 100, ">99%", wholePercent & "%" ) & " likely inside · "
+			                    & FORMAT ( MIN ( hotSpare, coldSpare ) * 100, "0.0" ) & "% of the zone's width to spare",
+			            NOT ISBLANK ( [Range Label Zone] ), "starlight " & [Range Label Zone]
+			        )
+			    )
+		displayFolder: Certainty and missing data
+		lineageTag: afcd6786-5f25-4ce1-9812-20131cb916d3
+
+	/// Alt text for The Evidence's zone chart: how many of the candidates' starlight ranges cross a zone edge, with their names in shortlist order, the candidates whose starlight error is given as 0 or not recorded, and the first planet's label; ignores every filter
+	measure 'Alt Zone Chart' =
+			VAR ranked =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS (), NOT ISBLANK ( FactPlanet[ShortlistRank] ) )
+			VAR crossing =
+			    FILTER ( ranked, FactPlanet[StarlightRangeKnown] = 1 && ( FactPlanet[ZonePosHot] < 0 || FactPlanet[ZonePosCold] > 1 ) )
+			VAR unknown = FILTER ( ranked, FactPlanet[StarlightRangeKnown] = 0 )
+			VAR zeroErr =
+			    FILTER (
+			        unknown,
+			        NOT ISBLANK ( FactPlanet[InsolationLower] )
+			            && NOT ISBLANK ( FactPlanet[InsolationUpper] )
+			            && ( FactPlanet[InsolationLower] = 0 || FactPlanet[InsolationUpper] = 0 )
+			    )
+			VAR blankErr =
+			    FILTER (
+			        unknown,
+			        ISBLANK ( FactPlanet[InsolationLower] ) || ISBLANK ( FactPlanet[InsolationUpper] )
+			    )
+			VAR firstRank = MINX ( ranked, FactPlanet[ShortlistRank] )
+			VAR pick = FILTER ( ranked, FactPlanet[ShortlistRank] = firstRank )
+			VAR pickLabel =
+			    CALCULATE ( [Zone Label], REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = MAXX ( pick, FactPlanet[PlanetKey] ) )
+			RETURN
+			    COUNTROWS ( crossing ) + 0 & " of " & COUNTROWS ( ranked ) & " starlight ranges cross a zone edge ("
+			        & CONCATENATEX ( crossing, FactPlanet[PlanetName], ", ", FactPlanet[ShortlistRank], ASC ) & "). "
+			        & IF ( NOT ISEMPTY ( zeroErr ), CONCATENATEX ( zeroErr, FactPlanet[PlanetName], ", ", FactPlanet[ShortlistRank], ASC ) & ": starlight error given as 0. " )
+			        & IF ( NOT ISEMPTY ( blankErr ), CONCATENATEX ( blankErr, FactPlanet[PlanetName], ", ", FactPlanet[ShortlistRank], ASC ) & ": starlight error not recorded. " )
+			        & MAXX ( pick, FactPlanet[PlanetName] ) & ": " & LEFT ( pickLabel, SEARCH ( " · ", pickLabel, 1, LEN ( pickLabel ) + 1 ) - 1 ) & "."
+		displayFolder: Alt text
+		lineageTag: 3c4c009c-087b-4dc9-af9c-bac688b85cb7
+
+	/// Alt text for The Evidence's bar chart: each count with its label, in the bars' order, out of how many candidates; ignores every filter
+	measure 'Alt Missing Bars' =
+			VAR candidates =
+			    CALCULATE ( COUNTROWS ( FactPlanet ), REMOVEFILTERS (), FactPlanet[IsBaselineCandidate] = TRUE () )
+			RETURN
+			    "Of the " & candidates & " candidates: "
+			        & CONCATENATEX ( ALL ( MissingReason ), [Missing Count] & " " & MissingReason[Label], ", ", MissingReason[LabelOrder], ASC ) & "."
+		displayFolder: Alt text
+		lineageTag: 7a1ac3b5-6450-4db8-879a-7b691ab31806
+
+	/// Alt text for The Evidence's data line under the check line: the source and the extract's date, as the line shows them; ignores every filter
+	measure 'Alt Evidence Data Line' = [Data Line]
+		displayFolder: Alt text
+		lineageTag: d21df703-bd2b-46cd-bdfa-286d0a778485
+
+	/// TRUE when the planet the file shows is outside the 21 (no ShortlistRank), as on a hover over The Census's hit layer: the Planet card then shows only its short card, the name, the first test it fails and its star line, and blanks the 21's rows
+	measure 'File Short Card' =
+			VAR planetKey = [File Planet Key]
+			RETURN
+			    NOT ISBLANK ( planetKey )
+			        && ISBLANK ( CALCULATE ( MAX ( FactPlanet[ShortlistRank] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey ) )
+		displayFolder: Planet file
+		lineageTag: cb34911f-2b69-49af-8b58-82599abdd893
+
+	/// The key the Planet card's rows for the 21 read (verdict, reason, size and zone rows): File Planet Key for one of the 21, blank on a short card so those rows stay empty
+	measure 'File Card Key' = IF ( NOT [File Short Card], [File Planet Key] )
+		formatString: 0
+		displayFolder: Planet file
+		lineageTag: a326fce8-9b77-4700-883a-3bf84e06e621
+
+	/// The short card's line for a planet outside the 21: the first test it fails from FirstFail, size first then starlight, in Three tests' words (fails on size: too big, too small or no radius recorded; rocky-sized but too hot, too cold or with no zone position); blank for the 21
+	measure 'File First Fail' =
+			VAR planetKey = [File Planet Key]
+			VAR firstFail =
+			    CALCULATE ( MAX ( FactPlanet[FirstFail] ), REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			RETURN
+			    IF (
+			        [File Short Card],
+			        SWITCH (
+			            firstFail,
+			            "Too big", "Fails on size: too big",
+			            "Too small", "Fails on size: too small",
+			            "No size", "Fails on size: no radius recorded",
+			            "Rocky too hot", "Rocky-sized but too hot",
+			            "Rocky too cold", "Rocky-sized but too cold",
+			            "Rocky no zone", "Rocky-sized but with no zone position",
+			            "Passes both", "Passes both tests"
+			        )
+			    )
+		displayFolder: Planet file
+		lineageTag: 6ba2fba0-3c04-485c-9508-371566ce262d
+
+	/// The dot between the Planet card's verdict and reason for the 21; blank on a short card, which has neither
+	measure 'File Separator' = IF ( NOT [File Short Card], " · " )
+		displayFolder: Planet file
+		lineageTag: 25765e4e-fc92-456c-869c-10c071e65eef
+
+	/// The words over the Planet card's size column, drawn as text so the short card leaves them out: Size × Earth for one of the 21, blank on a short card
+	measure 'File Size Heading' = IF ( NOT [File Short Card], "Size × Earth" )
+		displayFolder: Planet file
+		lineageTag: de38451e-a596-4aba-b72c-09be651f5a14
+
+	/// The words over the Planet card's size bar, drawn as text so the short card leaves them out: the rocky limits and Earth's ring for one of the 21, blank on a short card
+	measure 'File Size Bar Heading' = IF ( NOT [File Short Card], "Rocky limits 0.5 to 1.6, ring at Earth" )
+		displayFolder: Planet file
+		lineageTag: 71628562-42e3-48e8-868e-005f0e12f6b3
+
+	/// The words over the Planet card's zone chance column, drawn as text so the short card leaves them out: In zone for one of the 21, blank on a short card
+	measure 'File Zone Heading' = IF ( NOT [File Short Card], "In zone" )
+		displayFolder: Planet file
+		lineageTag: 09f8ffb0-7e57-43ca-ab59-0cb99d1f111b
+
+	/// The words over the Planet card's zone bar, drawn as text so the short card leaves them out: its hot and cold edges for one of the 21, blank on a short card
+	measure 'File Zone Bar Heading' = IF ( NOT [File Short Card], "Hot edge to cold edge" )
+		displayFolder: Planet file
+		lineageTag: 02104893-806d-4d81-b4ef-c0fdfbe98630
+
+	/// The colour of the rule under the Planet card's column words: ink for one of the 21, white on a short card so the short card shows nothing below its star line
+	measure 'File Rule Colour' = IF ( [File Short Card], "#FFFFFF", "#111111" )
+		displayFolder: Planet file
+		lineageTag: 07c5f48c-f236-42e3-97e6-48dd92086483
+
+	/// The word over the short card's discovery fact, drawn as text so the full card leaves it out: Found on a short card, blank for the 21
+	measure 'File Short Found Heading' = IF ( [File Short Card], "Found" )
+		displayFolder: Planet file
+		lineageTag: f3a32232-ab79-4387-8a18-b417d87aa62b
+
+	/// The short card's discovery fact for a planet outside the 21: By, its discovery method in lower case, in, its discovery year; a missing method or year reads not recorded; blank for the 21
+	measure 'File Short Found' =
+			VAR planetKey = [File Planet Key]
+			VAR planetRows =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR foundBy = MAXX ( planetRows, RELATED ( DimDiscovery[DiscoveryMethod] ) )
+			VAR foundIn = MAXX ( planetRows, FactPlanet[DiscoveryYear] )
+			RETURN
+			    IF (
+			        [File Short Card],
+			        SWITCH (
+			            TRUE (),
+			            ISBLANK ( foundBy ) && ISBLANK ( foundIn ), "Method and year not recorded",
+			            ISBLANK ( foundBy ), "In " & foundIn & ", method not recorded",
+			            ISBLANK ( foundIn ), "By " & LOWER ( foundBy ) & ", year not recorded",
+			            "By " & LOWER ( foundBy ) & " in " & foundIn
+			        )
+			    )
+		displayFolder: Planet file
+		lineageTag: 21047689-2d22-46fe-a873-949678ed08ec
+
+	/// The word over the short card's size fact, drawn as text so the full card leaves it out: Size on a short card, blank for the 21
+	measure 'File Short Size Heading' = IF ( [File Short Card], "Size" )
+		displayFolder: Planet file
+		lineageTag: eeefed44-32e6-4681-8b0c-e50bc4708c3b
+
+	/// The short card's size fact for a planet outside the 21: its radius in Earth radii to two decimals, after At least when RadiusSource is Lower limit and with estimated from mass when it is Estimated; No radius recorded when the radius is blank; blank for the 21
+	measure 'File Short Size' =
+			VAR planetKey = [File Planet Key]
+			VAR planetRows =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR radius = MAXX ( planetRows, FactPlanet[RadiusEarth] )
+			VAR radiusSource = MAXX ( planetRows, FactPlanet[RadiusSource] )
+			VAR shown = FORMAT ( radius, "0.00" ) & " Earth radii"
+			RETURN
+			    IF (
+			        [File Short Card],
+			        SWITCH (
+			            TRUE (),
+			            ISBLANK ( radius ), "No radius recorded",
+			            radiusSource = "Lower limit", "At least " & shown,
+			            radiusSource = "Estimated", shown & ", estimated from mass",
+			            shown
+			        )
+			    )
+		displayFolder: Planet file
+		lineageTag: d9622004-7295-4545-8299-a04a1b67fd17
+
+	/// The word over the short card's starlight fact, drawn as text so the full card leaves it out: Starlight on a short card, blank for the 21
+	measure 'File Short Starlight Heading' = IF ( [File Short Card], "Starlight" )
+		displayFolder: Planet file
+		lineageTag: 5e896b14-b5f8-4a89-8550-dcef412ab32d
+
+	/// The short card's starlight fact for a planet outside the 21: the starlight it gets as a multiple of Earth's, whole from 10 up, one decimal from 1, two decimals below 1 and Under 0.01 where that rounds to 0.00; No starlight recorded when Insolation is blank; blank for the 21
+	measure 'File Short Starlight' =
+			VAR planetKey = [File Planet Key]
+			VAR planetRows =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR starlight = MAXX ( planetRows, FactPlanet[Insolation] )
+			VAR times = " times Earth's"
+			RETURN
+			    IF (
+			        [File Short Card],
+			        SWITCH (
+			            TRUE (),
+			            ISBLANK ( starlight ), "No starlight recorded",
+			            starlight >= 10, FORMAT ( starlight, "#,0" ) & times,
+			            starlight >= 1, FORMAT ( starlight, "0.0" ) & times,
+			            ROUND ( starlight, 2 ) >= 0.01, FORMAT ( starlight, "0.00" ) & times,
+			            "Under 0.01" & times
+			        )
+			    )
+		displayFolder: Planet file
+		lineageTag: 9051f116-0b6b-4f88-835a-225a211fbbcc
+
+	/// The words over the short card's zone fact, drawn as text so the full card leaves them out: Habitable zone on a short card, blank for the 21
+	measure 'File Short Zone Heading' = IF ( [File Short Card], "Habitable zone" )
+		displayFolder: Planet file
+		lineageTag: c4f8d0d7-012a-4b91-ab93-cadca1088461
+
+	/// The short card's zone fact for a planet outside the 21: where it sits against its own star's habitable zone, from HZStatus (too hot, in, too cold); Not placed when HZPosition is blank, as The Census leaves it off its ring; blank for the 21
+	measure 'File Short Zone' =
+			VAR planetKey = [File Planet Key]
+			VAR planetRows =
+			    CALCULATETABLE ( FactPlanet, REMOVEFILTERS ( FactPlanet ), FactPlanet[PlanetKey] = planetKey )
+			VAR zonePosition = MAXX ( planetRows, FactPlanet[HZPosition] )
+			VAR zoneStatus = MAXX ( planetRows, FactPlanet[HZStatus] )
+			RETURN
+			    IF (
+			        [File Short Card],
+			        SWITCH (
+			            TRUE (),
+			            ISBLANK ( zonePosition ), "Not placed: no zone position recorded",
+			            zoneStatus = "Too hot", "Too hot for its star's zone",
+			            zoneStatus = "In zone", "In its star's zone",
+			            zoneStatus = "Too cold", "Too cold for its star's zone",
+			            "Zone status not recorded"
+			        )
+			    )
+		displayFolder: Planet file
+		lineageTag: 213ff8ae-ee8e-4795-b216-a0cbfedf9091
+
+	/// Alt text for the short card's discovery fact: its word and the fact; blank for the 21
+	measure 'Alt File Short Found' =
+			VAR fact = [File Short Found]
+			RETURN
+			    IF ( [File Short Card], [File Short Found Heading] & ": " & LOWER ( LEFT ( fact ) ) & MID ( fact, 2, LEN ( fact ) ) )
+		displayFolder: Alt text
+		lineageTag: a3a76bb0-3120-445c-9a08-e2ecfde1e752
+
+	/// Alt text for the short card's size fact: its word and the fact; blank for the 21
+	measure 'Alt File Short Size' =
+			VAR fact = [File Short Size]
+			RETURN
+			    IF ( [File Short Card], [File Short Size Heading] & ": " & LOWER ( LEFT ( fact ) ) & MID ( fact, 2, LEN ( fact ) ) )
+		displayFolder: Alt text
+		lineageTag: 66ec828f-2611-4bde-9823-c9ccec70d914
+
+	/// Alt text for the short card's starlight fact: its word and the fact; blank for the 21
+	measure 'Alt File Short Starlight' =
+			VAR fact = [File Short Starlight]
+			RETURN
+			    IF ( [File Short Card], [File Short Starlight Heading] & ": " & LOWER ( LEFT ( fact ) ) & MID ( fact, 2, LEN ( fact ) ) )
+		displayFolder: Alt text
+		lineageTag: 408ce52f-047c-428e-ac83-07d1a5c0a562
+
+	/// Alt text for the short card's zone fact: its words and the fact; blank for the 21
+	measure 'Alt File Short Zone' =
+			VAR fact = [File Short Zone]
+			RETURN
+			    IF ( [File Short Card], [File Short Zone Heading] & ": " & LOWER ( LEFT ( fact ) ) & MID ( fact, 2, LEN ( fact ) ) )
+		displayFolder: Alt text
+		lineageTag: d20a6dc1-fa95-4027-883a-1bfda95d24a3
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: 7647d3d3-f235-425b-bff8-3dae19b81d2a
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = { BLANK () }
+

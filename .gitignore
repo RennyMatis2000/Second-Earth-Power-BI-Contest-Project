@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+data/starter/
+*.pbix
+*.pbix.bak
+report/**/.pbi/localSettings.json
+report/**/.pbi/cache.abf

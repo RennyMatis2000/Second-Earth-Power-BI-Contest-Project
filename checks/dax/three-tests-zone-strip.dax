@@ -1,0 +1,20 @@
+EVALUATE
+SELECTCOLUMNS (
+    FILTER ( ALL ( FactPlanet ), NOT ISBLANK ( FactPlanet[ShortlistRank] ) && [Top Pick] = 1 ),
+    "ShortlistRank", FactPlanet[ShortlistRank],
+    "PlanetName", FactPlanet[PlanetName],
+    "order", [Zone Strip Order],
+    "zone_pos", [Zone Strip Point],
+    "hot_end", [Zone Pos Hot],
+    "cold_end", [Zone Pos Cold],
+    "inside", [Zone Strip Inside],
+    "crossing", [Zone Strip Crossing],
+    "unknown_anchor", [Zone Strip Unknown Anchor],
+    "unknown_label", [Zone Strip Unknown Label],
+    "hot_edge", [Zone Strip Hot Edge],
+    "cold_edge", [Zone Strip Cold Edge],
+    "earth", [Zone Strip Earth],
+    "mars", [Zone Strip Mars],
+    "note", [Zone Strip Note]
+)
+ORDER BY [ShortlistRank] ASC

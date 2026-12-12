@@ -1,0 +1,164 @@
+/// Venus, Earth and Mars from RefSolarSystem with their place on each page: The Census in both arrangements (the Sun's ray, and 0 light years), The Shortlist's inner row at radius 184 (Earth and Mars; Venus is off the hot edge); no relationship
+table SunPlanet
+	lineageTag: c00b277a-11cb-4587-8ceb-92a97a58473b
+
+	/// Venus, Earth or Mars, sorted by SunOrder
+	column PlanetName
+		dataType: string
+		lineageTag: 3f9d04cd-14f9-45b7-8629-3a00276b3dc4
+		summarizeBy: none
+		sourceColumn: [PlanetName]
+		sortByColumn: SunOrder
+
+	/// 1 Venus, 2 Earth, 3 Mars, outward from the Sun
+	column SunOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 91415437-36bd-40c8-94a5-d9a18b211182
+		summarizeBy: none
+		sourceColumn: [SunOrder]
+
+	/// The radius in Earth radii
+	column RadiusEarth
+		dataType: double
+		lineageTag: 5a86a44f-457f-4bb8-8929-aafd988052bd
+		summarizeBy: none
+		sourceColumn: [RadiusEarth]
+
+	/// The zone position, as RefSolarSystem[HZPosition]
+	column ZonePosition
+		dataType: double
+		lineageTag: 17558c3f-8d4b-4725-abc0-1468dcc88d5f
+		summarizeBy: none
+		sourceColumn: [ZonePosition]
+
+	/// The Sun's temperature
+	column StarTempK
+		dataType: double
+		isHidden
+		lineageTag: fa2588bf-e004-4fcb-bf21-66551b82f1fe
+		summarizeBy: none
+		sourceColumn: [StarTempK]
+
+	/// Distance from The Census's centre, by FactPlanet[CensusRadius]'s rule
+	column CensusRadius
+		dataType: double
+		isHidden
+		lineageTag: f3abb3fa-2511-42da-9bdd-ca429eecd841
+		summarizeBy: none
+		sourceColumn: [CensusRadius]
+
+	/// The Sun's ray by star type: the Sun-like slice, at the Sun's temperature
+	column CensusAngleStar
+		dataType: double
+		isHidden
+		lineageTag: 56d23c1c-7fb9-488b-b4fa-c688881864f0
+		summarizeBy: none
+		sourceColumn: [CensusAngleStar]
+
+	/// The ray at 0 light years by distance: the near slice's start after its 2.5 degrees of padding
+	column CensusAngleDist
+		dataType: double
+		isHidden
+		lineageTag: 77984fad-7fa2-4726-ac72-69ac3b110f71
+		summarizeBy: none
+		sourceColumn: [CensusAngleDist]
+
+	/// The Census x by star type
+	column CensusXStar
+		dataType: double
+		lineageTag: 15ef8508-5a31-4bb3-a5ae-398dcd414b8f
+		summarizeBy: none
+		sourceColumn: [CensusXStar]
+
+	/// The Census y by star type
+	column CensusYStar
+		dataType: double
+		lineageTag: 3b1bc3c9-04f8-4224-8756-4f4c46905c0b
+		summarizeBy: none
+		sourceColumn: [CensusYStar]
+
+	/// The Census x by distance
+	column CensusXDist
+		dataType: double
+		lineageTag: efc1abe7-6d34-4bfd-826b-c6fcb4ad7650
+		summarizeBy: none
+		sourceColumn: [CensusXDist]
+
+	/// The Census y by distance
+	column CensusYDist
+		dataType: double
+		lineageTag: cc8fd36d-6079-452d-a591-3a02187bc54c
+		summarizeBy: none
+		sourceColumn: [CensusYDist]
+
+	/// 180 x (1 - zone position) on The Shortlist's inner row; blank outside the zone (Venus)
+	column SeatAngle
+		dataType: double
+		isHidden
+		lineageTag: 6cf2ec62-fc34-4808-8a8b-9ea2520c88ce
+		summarizeBy: none
+		sourceColumn: [SeatAngle]
+
+	/// The Shortlist x on the inner row at radius 184; blank for Venus
+	column SeatX
+		dataType: double
+		lineageTag: 71470d71-2742-4a9b-8849-e9dc1b3f6f90
+		summarizeBy: none
+		sourceColumn: [SeatX]
+
+	/// The Shortlist y on the inner row; blank for Venus
+	column SeatY
+		dataType: double
+		lineageTag: 1caa8d8a-369b-4fb7-bd70-776f9638f86b
+		summarizeBy: none
+		sourceColumn: [SeatY]
+
+	partition SunPlanet = calculated
+		mode: import
+		source =
+				VAR sun =
+				    SELECTCOLUMNS (
+				        FILTER (
+				            ALLNOBLANKROW (
+				                RefSolarSystem[PlanetName],
+				                RefSolarSystem[RadiusEarth],
+				                RefSolarSystem[HZPosition],
+				                RefSolarSystem[StarTempK]
+				            ),
+				            RefSolarSystem[PlanetName] IN { "Venus", "Earth", "Mars" }
+				        ),
+				        "PlanetName", RefSolarSystem[PlanetName],
+				        "SunOrder", SWITCH ( RefSolarSystem[PlanetName], "Venus", 1, "Earth", 2, "Mars", 3 ),
+				        "RadiusEarth", RefSolarSystem[RadiusEarth],
+				        "ZonePosition", RefSolarSystem[HZPosition],
+				        "StarTempK", RefSolarSystem[StarTempK]
+				    )
+				VAR placed =
+				    ADDCOLUMNS (
+				        sun,
+				        "CensusRadius",
+				            VAR h = [ZonePosition]
+				            RETURN
+				                SWITCH (
+				                    TRUE (),
+				                    h < 0, 208 + 24 * MAX ( h, -8 ),
+				                    h <= 1, 208 + 96 * h,
+				                    304 + 24 * ( MIN ( h, 5 ) - 1 )
+				                ),
+				        "CensusAngleStar", 2 * 90 + 2.5 + ( [StarTempK] - 5300 ) / ( 6000 - 5300 ) * ( 90 - 2 * 2.5 ),
+				        "CensusAngleDist", 2.5,
+				        "SeatAngle", IF ( [ZonePosition] >= 0 && [ZonePosition] <= 1, 180 * ( 1 - [ZonePosition] ) )
+				    )
+				RETURN
+				    ADDCOLUMNS (
+				        placed,
+				        "CensusXStar", [CensusRadius] * SIN ( RADIANS ( [CensusAngleStar] ) ),
+				        "CensusYStar", [CensusRadius] * COS ( RADIANS ( [CensusAngleStar] ) ),
+				        "CensusXDist", [CensusRadius] * SIN ( RADIANS ( [CensusAngleDist] ) ),
+				        "CensusYDist", [CensusRadius] * COS ( RADIANS ( [CensusAngleDist] ) ),
+				        "SeatX", IF ( NOT ISBLANK ( [SeatAngle] ), 184 * COS ( RADIANS ( [SeatAngle] ) ) ),
+				        "SeatY", IF ( NOT ISBLANK ( [SeatAngle] ), 184 * SIN ( RADIANS ( [SeatAngle] ) ) )
+				    )
+

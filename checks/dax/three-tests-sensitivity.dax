@@ -1,0 +1,12 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    FactPlanet[ShortlistRank],
+    FactPlanet[PlanetName],
+    Definitions[DefinitionOrder],
+    Definitions[Header],
+    FILTER ( ALL ( FactPlanet[ShortlistRank] ), NOT ISBLANK ( FactPlanet[ShortlistRank] ) ),
+    FILTER ( ALL ( FactPlanet[PlanetName] ), NOT ISBLANK ( [Top Pick] ) ),
+    "rank", [Rank Under Definition],
+    "colour", _ThreeTests[Rank Matrix Colour]
+)
+ORDER BY FactPlanet[ShortlistRank], Definitions[DefinitionOrder]

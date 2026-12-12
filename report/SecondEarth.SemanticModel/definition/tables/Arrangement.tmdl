@@ -1,0 +1,26 @@
+/// The Census's two arrangements, Star type and Distance, for its button slicer; no relationship, so a selection filters nothing and the Census measures read it with SELECTEDVALUE
+table Arrangement
+	lineageTag: e4a5a202-ec2d-48a9-9e27-e414491067ca
+
+	/// 1 Star type, 2 Distance
+	column ArrangementOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: db98886a-4906-4c22-a8a4-75bab54349c8
+		summarizeBy: none
+		sourceColumn: [ArrangementOrder]
+
+	/// The arrangement's name, sorted by ArrangementOrder
+	column Arrangement
+		dataType: string
+		lineageTag: 48de28e5-72aa-4b2c-9436-781ab2ecd3ae
+		summarizeBy: none
+		sourceColumn: [Arrangement]
+		sortByColumn: ArrangementOrder
+
+	partition Arrangement = calculated
+		mode: import
+		source =
+				DATATABLE ( "Arrangement", STRING, "ArrangementOrder", INTEGER, { { "Star type", 1 }, { "Distance", 2 } } )
+

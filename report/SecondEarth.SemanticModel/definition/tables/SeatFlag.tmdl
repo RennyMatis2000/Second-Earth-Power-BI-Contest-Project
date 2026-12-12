@@ -1,0 +1,106 @@
+/// What is estimated or missing for the 21, one row per planet and estimate or gap (15 rows: Size estimated, Mass an upper limit, Zone extrapolated, Starlight error given as 0, Starlight error not recorded), for The Shortlist's flag bar; filters SeatPoint both ways through PlanetName, so a click on a bar keeps only those seats
+table SeatFlag
+	lineageTag: 1372cc3f-a113-4745-ad23-193d3d0a5587
+
+	/// The planet's name, as SeatPoint[PlanetName]
+	column PlanetName
+		dataType: string
+		lineageTag: 1d0db6a7-3e1a-4b92-b0cc-92fc6e935f2a
+		summarizeBy: none
+		sourceColumn: [PlanetName]
+
+	/// The estimate or gap: Size estimated, Mass an upper limit, Zone extrapolated, Starlight error given as 0 or Starlight error not recorded; sorted by FlagOrder
+	column Flag
+		dataType: string
+		lineageTag: b7e5b0af-ec59-4bf7-a45a-cf57b26ee63b
+		summarizeBy: none
+		sourceColumn: [Flag]
+		sortByColumn: FlagOrder
+
+	/// The flag's place on the bar, 1 to 5
+	column FlagOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9c3ce314-8cf3-4ba4-b099-e6f313daa5af
+		summarizeBy: none
+		sourceColumn: [FlagOrder]
+
+	/// TRUE when an estimated size comes from a minimum mass (M sin i), so the planet may be larger
+	column FromMinimumMass
+		dataType: boolean
+		lineageTag: 17f2a4e0-5504-468d-8dcc-bc12b7bfcb81
+		summarizeBy: none
+		sourceColumn: [FromMinimumMass]
+
+	partition SeatFlag = calculated
+		mode: import
+		source =
+				VAR candidates =
+				    FILTER (
+				        ALLNOBLANKROW (
+				            FactPlanet[PlanetName],
+				            FactPlanet[IsBaselineCandidate],
+				            FactPlanet[RadiusSource],
+				            FactPlanet[MassType],
+				            FactPlanet[MassSource],
+				            FactPlanet[InsolationLower],
+				            FactPlanet[InsolationUpper],
+				            FactPlanet[StarKey]
+				        ),
+				        FactPlanet[IsBaselineCandidate]
+				    )
+				VAR extrapolated =
+				    CALCULATETABLE (
+				        VALUES ( FactPlanet[PlanetName] ),
+				        FactPlanet[IsBaselineCandidate],
+				        DimStar[HZModelRange] = "Extrapolated"
+				    )
+				RETURN
+				    UNION (
+				        SELECTCOLUMNS (
+				            FILTER ( candidates, FactPlanet[RadiusSource] = "Estimated" ),
+				            "PlanetName", FactPlanet[PlanetName],
+				            "Flag", "Size estimated",
+				            "FlagOrder", 1,
+				            "FromMinimumMass", FactPlanet[MassType] = "Msini"
+				        ),
+				        SELECTCOLUMNS (
+				            FILTER ( candidates, FactPlanet[MassSource] = "Upper limit" ),
+				            "PlanetName", FactPlanet[PlanetName],
+				            "Flag", "Mass an upper limit",
+				            "FlagOrder", 2,
+				            "FromMinimumMass", FALSE ()
+				        ),
+				        SELECTCOLUMNS (
+				            extrapolated,
+				            "PlanetName", FactPlanet[PlanetName],
+				            "Flag", "Zone extrapolated",
+				            "FlagOrder", 3,
+				            "FromMinimumMass", FALSE ()
+				        ),
+				        SELECTCOLUMNS (
+				            FILTER (
+				                candidates,
+				                NOT ISBLANK ( FactPlanet[InsolationLower] )
+				                    && NOT ISBLANK ( FactPlanet[InsolationUpper] )
+				                    && ( FactPlanet[InsolationLower] = 0 || FactPlanet[InsolationUpper] = 0 )
+				            ),
+				            "PlanetName", FactPlanet[PlanetName],
+				            "Flag", "Starlight error given as 0",
+				            "FlagOrder", 4,
+				            "FromMinimumMass", FALSE ()
+				        ),
+				        SELECTCOLUMNS (
+				            FILTER (
+				                candidates,
+				                ISBLANK ( FactPlanet[InsolationLower] )
+				                    || ISBLANK ( FactPlanet[InsolationUpper] )
+				            ),
+				            "PlanetName", FactPlanet[PlanetName],
+				            "Flag", "Starlight error not recorded",
+				            "FlagOrder", 5,
+				            "FromMinimumMass", FALSE ()
+				        )
+				    )
+

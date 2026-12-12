@@ -1,0 +1,18 @@
+EVALUATE
+VAR notPlaced = FILTER ( FactPlanet, NOT FactPlanet[IsPlaced] )
+VAR zeroStarlight =
+    COUNTROWS (
+        FILTER ( notPlaced, FactPlanet[Insolation] == 0 && NOT ISBLANK ( RELATED ( DimStar[HZInnerFlux] ) ) )
+    ) + 0
+RETURN
+    ROW (
+        "planets", COUNTROWS ( FactPlanet ),
+        "first_year", MIN ( FactPlanet[DiscoveryYear] ),
+        "last_year", MAX ( FactPlanet[DiscoveryYear] ),
+        "placed", COUNTROWS ( FILTER ( FactPlanet, FactPlanet[IsPlaced] ) ) + 0,
+        "not_placed", COUNTROWS ( notPlaced ) + 0,
+        "zero_starlight", zeroStarlight,
+        "no_starlight_or_temperature", COUNTROWS ( notPlaced ) - zeroStarlight,
+        "placed_no_distance", COUNTROWS ( FILTER ( FactPlanet, FactPlanet[IsPlaced] && ISBLANK ( FactPlanet[DistanceBand] ) ) ) + 0,
+        "placed_with_distance", COUNTROWS ( FILTER ( FactPlanet, FactPlanet[IsPlaced] && NOT ISBLANK ( FactPlanet[DistanceBand] ) ) ) + 0
+    )

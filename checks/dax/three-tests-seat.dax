@@ -1,0 +1,16 @@
+EVALUATE
+UNION (
+    ROW (
+        "selection", "none",
+        "label", [Three Tests Seat Label]
+    ),
+    ROW (
+        "selection", "rank 1",
+        "label", CALCULATE ( [Three Tests Seat Label], FactPlanet[ShortlistRank] = 1 )
+    ),
+    ROW (
+        "selection", "a planet outside the 21",
+        "label", CALCULATE ( [Three Tests Seat Label], FactPlanet[PlanetName] = "Kepler-22 b" )
+    )
+)
+ORDER BY [selection]

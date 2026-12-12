@@ -1,0 +1,10 @@
+EVALUATE
+UNION (
+    ROW ( "measure", "Alt Census Data Line", "alt_text", [Alt Census Data Line] ),
+    ROW ( "measure", "Alt Census Headline", "alt_text", [Alt Census Headline] ),
+    ROW ( "measure", "Alt Discoveries", "alt_text", [Alt Discoveries] ),
+    ROW ( "measure", "Alt Funnel", "alt_text", [Alt Funnel] ),
+    ROW ( "measure", "Alt Page Navigator", "alt_text", [Alt Page Navigator] ),
+    ROW ( "measure", "Alt Period Radius", "alt_text", [Alt Period Radius] )
+)
+ORDER BY [measure]

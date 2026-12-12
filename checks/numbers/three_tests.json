@@ -1,0 +1,179 @@
+{
+  "entries": [
+    {
+      "id": "three-tests-header",
+      "visual": "e2a0t3h7t5s0000p0003/98725c9e54343311f5f2",
+      "dax": "three-tests-header.dax",
+      "recount": "three_tests_header",
+      "shown": [
+        "title",
+        "deck"
+      ]
+    },
+    {
+      "id": "three-tests-header-alt",
+      "visual": null,
+      "dax": "three-tests-header-alt.dax",
+      "recount": "three_tests_header_alt"
+    },
+    {
+      "id": "first-fail",
+      "visual": null,
+      "dax": "first-fail.dax",
+      "recount": "first_fail"
+    },
+    {
+      "id": "three-tests",
+      "visual": null,
+      "dax": "three-tests.dax",
+      "recount": "three_tests"
+    },
+    {
+      "id": "circle-outline",
+      "visual": null,
+      "dax": "circle-outline.dax",
+      "recount": "circle_outline",
+      "layers": [
+        "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a001"
+      ]
+    },
+    {
+      "id": "three-tests-circles",
+      "visual": "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a001",
+      "dax": "three-tests-circles.dax",
+      "recount": "three_tests_circles",
+      "shown": []
+    },
+    {
+      "id": "three-tests-star-card",
+      "visual": "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a002",
+      "dax": "three-tests-star-card.dax",
+      "recount": "three_tests_star_card",
+      "shown": [
+        "count",
+        "sun"
+      ]
+    },
+    {
+      "id": "three-tests-rocky-card",
+      "visual": "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a004",
+      "dax": "three-tests-rocky-card.dax",
+      "recount": "three_tests_rocky_card",
+      "shown": [
+        "count"
+      ]
+    },
+    {
+      "id": "three-tests-zone-card",
+      "visual": "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a005",
+      "dax": "three-tests-zone-card.dax",
+      "recount": "three_tests_zone_card",
+      "shown": [
+        "count",
+        "rocky"
+      ]
+    },
+    {
+      "id": "three-tests-size-fail",
+      "visual": "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a007",
+      "dax": "three-tests-size-fail.dax",
+      "recount": "three_tests_size_fail",
+      "shown": [
+        "label"
+      ]
+    },
+    {
+      "id": "three-tests-zone-fail",
+      "visual": "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a008",
+      "dax": "three-tests-zone-fail.dax",
+      "recount": "three_tests_zone_fail",
+      "shown": [
+        "label"
+      ]
+    },
+    {
+      "id": "three-tests-hero",
+      "visual": "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a009",
+      "dax": "three-tests-hero.dax",
+      "recount": "three_tests_hero",
+      "shown": [
+        "hero"
+      ]
+    },
+    {
+      "id": "three-tests-notes",
+      "visual": "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a011",
+      "dax": "three-tests-notes.dax",
+      "recount": "three_tests_notes",
+      "shown": [
+        "notes"
+      ]
+    },
+    {
+      "id": "three-tests-sensitivity",
+      "visual": "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a014",
+      "dax": "three-tests-sensitivity.dax",
+      "recount": "three_tests_sensitivity",
+      "shown": [
+        "PlanetName",
+        "Header",
+        "rank",
+        "colour"
+      ]
+    },
+    {
+      "id": "three-tests-seat",
+      "visual": "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a017",
+      "dax": "three-tests-seat.dax",
+      "recount": "three_tests_seat",
+      "shown": [
+        "label"
+      ]
+    },
+    {
+      "id": "three-tests-seat-route",
+      "visual": "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a018",
+      "dax": "three-tests-seat-route.dax",
+      "recount": "three_tests_seat_route",
+      "shown": []
+    },
+    {
+      "id": "three-tests-alt-text",
+      "visual": null,
+      "dax": "three-tests-alt-text.dax",
+      "recount": "three_tests_alt_text"
+    },
+    {
+      "id": "three-tests-matrix-alt",
+      "visual": null,
+      "dax": "three-tests-matrix-alt.dax",
+      "recount": "three_tests_matrix_alt"
+    },
+    {
+      "id": "three-tests-zone-strip",
+      "visual": "e2a0t3h7t5s0000p0003/3e57c1c1e5000000a019",
+      "dax": "three-tests-zone-strip.dax",
+      "recount": "three_tests_zone_strip",
+      "shown": [
+        "PlanetName",
+        "zone_pos",
+        "hot_end",
+        "cold_end",
+        "inside",
+        "crossing",
+        "unknown_label",
+        "hot_edge",
+        "cold_edge",
+        "earth",
+        "mars",
+        "note"
+      ]
+    },
+    {
+      "id": "three-tests-zone-strip-alt",
+      "visual": null,
+      "dax": "three-tests-zone-strip-alt.dax",
+      "recount": "three_tests_zone_strip_alt"
+    }
+  ]
+}

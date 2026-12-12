@@ -1,0 +1,10 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( RankBy[Step] ),
+    "lead", [Shortlist Headline Lead],
+    "key", [Shortlist Headline Key],
+    "tail", [Shortlist Headline Tail],
+    "headline", [Shortlist Headline],
+    "story", [Shortlist Story]
+)
+ORDER BY RankBy[Step]

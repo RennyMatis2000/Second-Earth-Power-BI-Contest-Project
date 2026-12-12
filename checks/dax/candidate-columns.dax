@@ -1,0 +1,27 @@
+EVALUATE
+SELECTCOLUMNS (
+    FILTER ( FactPlanet, NOT ISBLANK ( FactPlanet[ShortlistRank] ) ),
+    "PlanetName", FactPlanet[PlanetName],
+    "RadiusSource", FactPlanet[RadiusSource],
+    "RadiusLo", FactPlanet[RadiusLo],
+    "RadiusHi", FactPlanet[RadiusHi],
+    "StarlightLo", FactPlanet[StarlightLo],
+    "StarlightHi", FactPlanet[StarlightHi],
+    "RadiusRangeKnown", FactPlanet[RadiusRangeKnown],
+    "StarlightRangeKnown", FactPlanet[StarlightRangeKnown],
+    "ChanceRocky", FactPlanet[ChanceRocky],
+    "ChanceInZone", FactPlanet[ChanceInZone],
+    "ZonePosHot", FactPlanet[ZonePosHot],
+    "ZonePosCold", FactPlanet[ZonePosCold],
+    "ActionTier", FactPlanet[ActionTier],
+    "ActionTierOrder", FactPlanet[ActionTierOrder],
+    "TierReason", FactPlanet[TierReason],
+    "SettlingMeasurement", FactPlanet[SettlingMeasurement],
+    "ShortlistRank", FactPlanet[ShortlistRank],
+    "ZoneFlag", FactPlanet[ZoneFlag],
+    "RankedName", FactPlanet[RankedName],
+    "Transits", FactPlanet[Transits],
+    "ZoneChanceBand", FactPlanet[ZoneChanceBand],
+    "FlaggedName", FactPlanet[FlaggedName]
+)
+ORDER BY [ShortlistRank]

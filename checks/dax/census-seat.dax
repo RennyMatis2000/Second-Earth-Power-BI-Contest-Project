@@ -1,0 +1,45 @@
+EVALUATE
+UNION (
+    ROW (
+        "order", 1,
+        "selection", "all",
+        "label", [Seat Route Label],
+        "route", [Seat Route],
+        "measure", "Alt Seat Route",
+        "alt_text", [Alt Seat Route]
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 13,
+            "selection", "Proxima Cen b",
+            "label", [Seat Route Label],
+            "route", [Seat Route],
+            "measure", "Alt Seat Route",
+            "alt_text", [Alt Seat Route]
+        ),
+        FactPlanet[PlanetName] = "Proxima Cen b"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 14,
+            "selection", "Kepler-1649 c",
+            "label", [Seat Route Label],
+            "route", [Seat Route],
+            "measure", "Alt Seat Route",
+            "alt_text", [Alt Seat Route]
+        ),
+        FactPlanet[PlanetName] = "Kepler-1649 c"
+    ),
+    CALCULATETABLE (
+        ROW (
+            "order", 15,
+            "selection", "51 Peg b",
+            "label", [Seat Route Label],
+            "route", [Seat Route],
+            "measure", "Alt Seat Route",
+            "alt_text", [Alt Seat Route]
+        ),
+        FactPlanet[PlanetName] = "51 Peg b"
+    )
+)
+ORDER BY [order]

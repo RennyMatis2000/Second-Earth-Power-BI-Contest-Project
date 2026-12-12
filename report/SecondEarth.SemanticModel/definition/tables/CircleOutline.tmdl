@@ -1,0 +1,147 @@
+/// Three tests' Euler circles as outline points, 1,441 per circle a quarter degree apart, the last on the first so each outline closes and the markers draw it as an unbroken line; area-true: each circle's area is its planet count (star test, rocky size, habitable zone) and each overlap's area its shared count, the star circle's radius 285 chart units at its centre 0, 0, the rocky circle up and left of it at 140 degrees, the zone circle level with the rocky one; distances found on a grid of 20,000 steps; no relationship
+table CircleOutline
+	lineageTag: d1327819-19a5-45c3-bc00-9613900128b4
+
+	/// Star, Rocky or Zone, sorted by CircleOrder
+	column Circle
+		dataType: string
+		lineageTag: c57698cc-cdae-46d4-8006-eaf7df632c96
+		summarizeBy: none
+		sourceColumn: [Circle]
+		sortByColumn: CircleOrder
+
+	/// 1 Star, 2 Rocky, 3 Zone
+	column CircleOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f1936b32-60d8-4b2a-954a-8f1cecc2fca5
+		summarizeBy: none
+		sourceColumn: [CircleOrder]
+
+	/// The planets that pass the circle's test
+	column Planets
+		dataType: int64
+		formatString: #,0
+		lineageTag: 827d858c-a147-45d6-b337-d15d17c98206
+		summarizeBy: none
+		sourceColumn: [Planets]
+
+	/// The circle's centre x in chart units
+	column CentreX
+		dataType: double
+		isHidden
+		lineageTag: 7baed93d-8687-4819-942c-d18ceb70c9c1
+		summarizeBy: none
+		sourceColumn: [CentreX]
+
+	/// The circle's centre y in chart units
+	column CentreY
+		dataType: double
+		isHidden
+		lineageTag: ae905640-39a7-431e-9046-17494ee98400
+		summarizeBy: none
+		sourceColumn: [CentreY]
+
+	/// The circle's radius in chart units
+	column Radius
+		dataType: double
+		isHidden
+		lineageTag: 9266cba0-41b0-4ef0-ab4d-f7a247d8a8dc
+		summarizeBy: none
+		sourceColumn: [Radius]
+
+	/// The point's angle in degrees, 0 to 360 in steps of a quarter degree; 360 repeats 0 so the outline closes
+	column Seq
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 208aeb1f-4cb7-426a-8eec-d0543a4918d8
+		summarizeBy: none
+		sourceColumn: [Seq]
+
+	/// The outline point's x in chart units
+	column X
+		dataType: double
+		lineageTag: f0ff5b20-0ad3-45ea-bc05-e3844bef22f7
+		summarizeBy: none
+		sourceColumn: [X]
+
+	/// The outline point's y in chart units
+	column Y
+		dataType: double
+		lineageTag: 81abeca8-15c5-4de7-a4d1-c1076972083c
+		summarizeBy: none
+		sourceColumn: [Y]
+
+	/// The outline point's key across the three circles, CircleOrder x 10,000 + 4 x Seq; the scatter's category, one marker per point
+	column Point
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c8fe1620-805f-47c2-a181-28a6b44938d9
+		summarizeBy: none
+		sourceColumn: [Point]
+
+	partition CircleOutline = calculated
+		mode: import
+		source =
+				VAR planets =
+				    ALLNOBLANKROW ( FactPlanet[PlanetKey], FactPlanet[StarTypeBand], FactPlanet[RadiusEarth], FactPlanet[HZStatus] )
+				VAR tested =
+				    ADDCOLUMNS (
+				        planets,
+				        "@star", NOT ISBLANK ( FactPlanet[StarTypeBand] ),
+				        "@rocky", FactPlanet[RadiusEarth] >= 0.5 && FactPlanet[RadiusEarth] <= 1.6,
+				        "@zone", FactPlanet[HZStatus] = "In zone"
+				    )
+				VAR nStar = COUNTROWS ( FILTER ( tested, [@star] ) )
+				VAR nRocky = COUNTROWS ( FILTER ( tested, [@rocky] ) )
+				VAR nZone = COUNTROWS ( FILTER ( tested, [@zone] ) )
+				VAR nRockyStar = COUNTROWS ( FILTER ( tested, [@rocky] && [@star] ) )
+				VAR nRockyZone = COUNTROWS ( FILTER ( tested, [@rocky] && [@zone] ) )
+				VAR scale = 285 / SQRT ( nStar / PI () )
+				VAR rStar = scale * SQRT ( nStar / PI () )
+				VAR rRocky = scale * SQRT ( nRocky / PI () )
+				VAR rZone = scale * SQRT ( nZone / PI () )
+				VAR zoneLow = ABS ( rRocky - rZone ) + 0.01
+				VAR zoneHigh = rRocky + rZone - 0.01
+				VAR zoneGrid =
+				    ADDCOLUMNS (
+				        SELECTCOLUMNS ( GENERATESERIES ( 0, 20000, 1 ), "@d", zoneLow + ( zoneHigh - zoneLow ) * [Value] / 20000 ),
+				        "@gap", ABS ( rRocky * rRocky * ACOS ( MAX ( -1, MIN ( 1, ( [@d] * [@d] + rRocky * rRocky - rZone * rZone ) / ( 2 * [@d] * rRocky ) ) ) ) + rZone * rZone * ACOS ( MAX ( -1, MIN ( 1, ( [@d] * [@d] + rZone * rZone - rRocky * rRocky ) / ( 2 * [@d] * rZone ) ) ) ) - 0.5 * SQRT ( MAX ( 0, ( - [@d] + rRocky + rZone ) * ( [@d] + rRocky - rZone ) * ( [@d] - rRocky + rZone ) * ( [@d] + rRocky + rZone ) ) ) - nRockyZone * scale * scale )
+				    )
+				VAR dRockyZone = MINX ( TOPN ( 1, zoneGrid, [@gap], ASC ), [@d] )
+				VAR starLow = rStar - rRocky + 0.01
+				VAR starHigh = rStar + rRocky - 0.01
+				VAR starGrid =
+				    ADDCOLUMNS (
+				        SELECTCOLUMNS ( GENERATESERIES ( 0, 20000, 1 ), "@d", starLow + ( starHigh - starLow ) * [Value] / 20000 ),
+				        "@gap", ABS ( PI () * rRocky * rRocky - ( rStar * rStar * ACOS ( MAX ( -1, MIN ( 1, ( [@d] * [@d] + rStar * rStar - rRocky * rRocky ) / ( 2 * [@d] * rStar ) ) ) ) + rRocky * rRocky * ACOS ( MAX ( -1, MIN ( 1, ( [@d] * [@d] + rRocky * rRocky - rStar * rStar ) / ( 2 * [@d] * rRocky ) ) ) ) - 0.5 * SQRT ( MAX ( 0, ( - [@d] + rStar + rRocky ) * ( [@d] + rStar - rRocky ) * ( [@d] - rStar + rRocky ) * ( [@d] + rStar + rRocky ) ) ) ) - ( nRocky - nRockyStar ) * scale * scale )
+				    )
+				VAR dStarRocky = MINX ( TOPN ( 1, starGrid, [@gap], ASC ), [@d] )
+				VAR rockyX = dStarRocky * COS ( RADIANS ( 140 ) )
+				VAR rockyY = dStarRocky * SIN ( RADIANS ( 140 ) )
+				VAR circles =
+				    UNION (
+				        ROW ( "Circle", "Star", "CircleOrder", 1, "Planets", nStar, "CentreX", 0.0, "CentreY", 0.0, "Radius", rStar ),
+				        ROW ( "Circle", "Rocky", "CircleOrder", 2, "Planets", nRocky, "CentreX", rockyX, "CentreY", rockyY, "Radius", rRocky ),
+				        ROW ( "Circle", "Zone", "CircleOrder", 3, "Planets", nZone, "CentreX", rockyX + dRockyZone, "CentreY", rockyY, "Radius", rZone )
+				    )
+				RETURN
+				    GENERATE (
+				        circles,
+				        VAR circleOrder = [CircleOrder]
+				        VAR cx = [CentreX]
+				        VAR cy = [CentreY]
+				        VAR r = [Radius]
+				        RETURN
+				            SELECTCOLUMNS (
+				                GENERATESERIES ( 0, 360, 0.25 ),
+				                "Seq", [Value],
+				                "Point", CONVERT ( circleOrder * 10000 + [Value] * 4, INTEGER ),
+				                "X", cx + r * COS ( RADIANS ( [Value] ) ),
+				                "Y", cy + r * SIN ( RADIANS ( [Value] ) )
+				            )
+				    )
+

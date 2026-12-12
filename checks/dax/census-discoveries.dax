@@ -1,0 +1,6 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( DimYear[Year] ),
+    "planets", [Method Found]
+)
+ORDER BY DimYear[Year]

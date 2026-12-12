@@ -1,0 +1,19 @@
+EVALUATE
+SELECTCOLUMNS (
+    SUMMARIZE (
+        CircleOutline,
+        CircleOutline[Circle],
+        CircleOutline[CircleOrder],
+        CircleOutline[Planets],
+        CircleOutline[CentreX],
+        CircleOutline[CentreY],
+        CircleOutline[Radius]
+    ),
+    "circle", CircleOutline[Circle],
+    "order", CircleOutline[CircleOrder],
+    "planets", CircleOutline[Planets],
+    "centre_x", ROUND ( CircleOutline[CentreX], 3 ),
+    "centre_y", ROUND ( CircleOutline[CentreY], 3 ),
+    "radius", ROUND ( CircleOutline[Radius], 3 )
+)
+ORDER BY [order]

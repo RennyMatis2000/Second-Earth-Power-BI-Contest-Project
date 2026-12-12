@@ -1,0 +1,5 @@
+EVALUATE
+ROW (
+    "period_radius", [Not Plotted Period Radius],
+    "discoveries", [Not Plotted Discoveries]
+)

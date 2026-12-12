@@ -1,0 +1,337 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "e2a0s4o7r3t0000p0002",
+  "displayName": "The Shortlist",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "22a0drillfilter00000",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactPlanet"
+              }
+            },
+            "Property": "PlanetName"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "22a0drillbinding0000",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "22a0drillparam000000",
+        "boundFilter": "22a0drillfilter00000",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactPlanet"
+              }
+            },
+            "Property": "PlanetName"
+          }
+        }
+      }
+    ],
+    "acceptsFilterContext": "None"
+  },
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F5F5F5'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "type": "Drillthrough",
+  "visualInteractions": [
+    {
+      "source": "22a00000000000000007",
+      "target": "22a00000000000000010",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000007",
+      "target": "22a00000000000000030",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000007",
+      "target": "22a00000000000000040",
+      "type": "DataFilter"
+    },
+    {
+      "source": "22a00000000000000007",
+      "target": "22a00000000000000041",
+      "type": "DataFilter"
+    },
+    {
+      "source": "22a00000000000000007",
+      "target": "22a00000000000000050",
+      "type": "DataFilter"
+    },
+    {
+      "source": "22a00000000000000007",
+      "target": "dd8ceb4f822d22044762",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000007",
+      "target": "419252276252aace543e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000007",
+      "target": "10ee96eb4637bb31f19d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000007",
+      "target": "22a00000000000000011",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000007",
+      "target": "22a00000000000000012",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000007",
+      "target": "22a00000000000000045",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000007",
+      "target": "cc00df27c963d99c0016",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000007",
+      "target": "73113ad44d6e03a226a7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "22a00000000000000007",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "22a00000000000000030",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "22a00000000000000040",
+      "type": "DataFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "22a00000000000000041",
+      "type": "DataFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "22a00000000000000050",
+      "type": "DataFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "dd8ceb4f822d22044762",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "419252276252aace543e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "10ee96eb4637bb31f19d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "22a00000000000000011",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "22a00000000000000012",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "22a00000000000000045",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "cc00df27c963d99c0016",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000010",
+      "target": "73113ad44d6e03a226a7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "22a00000000000000007",
+      "type": "DataFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "22a00000000000000010",
+      "type": "DataFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "22a00000000000000040",
+      "type": "DataFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "22a00000000000000041",
+      "type": "DataFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "22a00000000000000050",
+      "type": "DataFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "dd8ceb4f822d22044762",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "419252276252aace543e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "10ee96eb4637bb31f19d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "22a00000000000000011",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "22a00000000000000012",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "22a00000000000000045",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "cc00df27c963d99c0016",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000030",
+      "target": "73113ad44d6e03a226a7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "22a00000000000000007",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "22a00000000000000010",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "22a00000000000000030",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "22a00000000000000040",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "22a00000000000000050",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "dd8ceb4f822d22044762",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "419252276252aace543e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "10ee96eb4637bb31f19d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "22a00000000000000011",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "22a00000000000000012",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "22a00000000000000045",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "cc00df27c963d99c0016",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22a00000000000000041",
+      "target": "73113ad44d6e03a226a7",
+      "type": "NoFilter"
+    }
+  ]
+}

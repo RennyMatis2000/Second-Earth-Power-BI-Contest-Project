@@ -1,0 +1,780 @@
+createOrReplace
+
+	/// Folder holding the five Earth 2.0 CSV files, ending in a backslash
+	expression CsvFolder = "C:\Earth2\csv\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+	/// One row per confirmed exoplanet, NASA Exoplanet Archive composite parameters, frozen 2026-11-15
+	table FactPlanet
+
+		/// Unique planet key
+		column PlanetKey
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			isHidden
+			sourceColumn: PlanetKey
+
+		/// Catalogue name. The letter after the star name is the order it was found, not its position
+		column PlanetName
+			dataType: string
+			summarizeBy: none
+			sourceColumn: PlanetName
+
+		/// Key to DimStar
+		column StarKey
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			isHidden
+			sourceColumn: StarKey
+
+		/// Key to DimDiscovery
+		column DiscoveryKey
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			isHidden
+			sourceColumn: DiscoveryKey
+
+		/// Year the discovery was published
+		column DiscoveryYear
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: DiscoveryYear
+
+		/// Letter given to the planet within its system
+		column PlanetLetter
+			dataType: string
+			summarizeBy: none
+			sourceColumn: PlanetLetter
+
+		/// Astronomers have questioned whether this planet is real
+		column IsControversial
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: IsControversial
+
+		/// How long one orbit of its star takes, in days. Earth = 365.25
+		column OrbitalPeriodDays
+			dataType: double
+			summarizeBy: none
+			sourceColumn: OrbitalPeriodDays
+
+		/// How far above OrbitalPeriodDays the true value could reasonably be
+		column OrbitalPeriodDaysUpper
+			dataType: double
+			summarizeBy: none
+			sourceColumn: OrbitalPeriodDaysUpper
+
+		/// How far below OrbitalPeriodDays the true value could reasonably be (stored as a negative number)
+		column OrbitalPeriodDaysLower
+			dataType: double
+			summarizeBy: none
+			sourceColumn: OrbitalPeriodDaysLower
+
+		/// Average distance from its star in AU (Earth-Sun distance = 1)
+		column OrbitDistanceAU
+			dataType: double
+			summarizeBy: none
+			sourceColumn: OrbitDistanceAU
+
+		/// How far above OrbitDistanceAU the true value could reasonably be
+		column OrbitDistanceAUUpper
+			dataType: double
+			summarizeBy: none
+			sourceColumn: OrbitDistanceAUUpper
+
+		/// How far below OrbitDistanceAU the true value could reasonably be (stored as a negative number)
+		column OrbitDistanceAULower
+			dataType: double
+			summarizeBy: none
+			sourceColumn: OrbitDistanceAULower
+
+		/// Planet size in Earth radii. Earth = 1
+		column RadiusEarth
+			dataType: double
+			summarizeBy: none
+			sourceColumn: RadiusEarth
+
+		/// How far above RadiusEarth the true value could reasonably be
+		column RadiusEarthUpper
+			dataType: double
+			summarizeBy: none
+			sourceColumn: RadiusEarthUpper
+
+		/// How far below RadiusEarth the true value could reasonably be (stored as a negative number)
+		column RadiusEarthLower
+			dataType: double
+			summarizeBy: none
+			sourceColumn: RadiusEarthLower
+
+		/// Measured, Estimated (calculated from another value), Upper/Lower limit, or Missing
+		column RadiusSource
+			dataType: string
+			summarizeBy: none
+			sourceColumn: RadiusSource
+
+		/// Planet mass in Earth masses. Earth = 1. Often a minimum mass - see MassType
+		column MassEarth
+			dataType: double
+			summarizeBy: none
+			sourceColumn: MassEarth
+
+		/// How far above MassEarth the true value could reasonably be
+		column MassEarthUpper
+			dataType: double
+			summarizeBy: none
+			sourceColumn: MassEarthUpper
+
+		/// How far below MassEarth the true value could reasonably be (stored as a negative number)
+		column MassEarthLower
+			dataType: double
+			summarizeBy: none
+			sourceColumn: MassEarthLower
+
+		/// Whether the mass is a true mass, a minimum mass (M sin i), or estimated from the radius
+		column MassType
+			dataType: string
+			summarizeBy: none
+			sourceColumn: MassType
+
+		/// Measured, Estimated, Upper/Lower limit, or Missing
+		column MassSource
+			dataType: string
+			summarizeBy: none
+			sourceColumn: MassSource
+
+		/// How stretched the orbit is. 0 = circle, near 1 = very elongated. Earth = 0.017
+		column Eccentricity
+			dataType: double
+			summarizeBy: none
+			sourceColumn: Eccentricity
+
+		/// How far above Eccentricity the true value could reasonably be
+		column EccentricityUpper
+			dataType: double
+			summarizeBy: none
+			sourceColumn: EccentricityUpper
+
+		/// How far below Eccentricity the true value could reasonably be (stored as a negative number)
+		column EccentricityLower
+			dataType: double
+			summarizeBy: none
+			sourceColumn: EccentricityLower
+
+		/// Starlight the planet receives. Earth = 1
+		column Insolation
+			dataType: double
+			summarizeBy: none
+			sourceColumn: Insolation
+
+		/// How far above Insolation the true value could reasonably be
+		column InsolationUpper
+			dataType: double
+			summarizeBy: none
+			sourceColumn: InsolationUpper
+
+		/// How far below Insolation the true value could reasonably be (stored as a negative number)
+		column InsolationLower
+			dataType: double
+			summarizeBy: none
+			sourceColumn: InsolationLower
+
+		/// Measured, Upper/Lower limit, or Missing
+		column InsolationSource
+			dataType: string
+			summarizeBy: none
+			sourceColumn: InsolationSource
+
+		/// Rough temperature in kelvin with no atmosphere. Earth = about 255 K
+		column EquilibriumTempK
+			dataType: double
+			summarizeBy: none
+			sourceColumn: EquilibriumTempK
+
+		/// How far above EquilibriumTempK the true value could reasonably be
+		column EquilibriumTempKUpper
+			dataType: double
+			summarizeBy: none
+			sourceColumn: EquilibriumTempKUpper
+
+		/// How far below EquilibriumTempK the true value could reasonably be (stored as a negative number)
+		column EquilibriumTempKLower
+			dataType: double
+			summarizeBy: none
+			sourceColumn: EquilibriumTempKLower
+
+		/// Date the data was frozen
+		column SnapshotDate
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: SnapshotDate
+
+		/// Too hot, In zone, Too cold or Unknown, at the best-estimate starlight
+		column HZStatus
+			dataType: string
+			summarizeBy: none
+			sourceColumn: HZStatus
+
+		/// 0 = hot edge of the habitable zone, 1 = cold edge. Below 0 too hot, above 1 too cold. Earth = 0.09
+		column HZPosition
+			dataType: double
+			summarizeBy: none
+			sourceColumn: HZPosition
+
+		/// Whether the planet's whole starlight uncertainty range is inside the habitable zone
+		column HZCertainty
+			dataType: string
+			summarizeBy: none
+			sourceColumn: HZCertainty
+
+		/// What SizeClass was judged on: Radius, Mass only, or None
+		column SizeBasis
+			dataType: string
+			summarizeBy: none
+			sourceColumn: SizeBasis
+
+		/// Too small, Rocky, Super-Earth / mini-Neptune, Neptune-like, Gas giant or Unknown
+		column SizeClass
+			dataType: string
+			summarizeBy: none
+			sourceColumn: SizeClass
+
+		/// Whether the radius uncertainty range stays within rocky size (0.5-1.6 Earth radii)
+		column RockyCertainty
+			dataType: string
+			summarizeBy: none
+			sourceColumn: RockyCertainty
+
+		/// Star has habitable-zone edges, planet is In zone and Rocky
+		column IsBaselineCandidate
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: IsBaselineCandidate
+
+		/// High, Medium or Low for baseline candidates; blank otherwise
+		column CandidateConfidence
+			dataType: string
+			summarizeBy: none
+			sourceColumn: CandidateConfidence
+
+		/// 0-1 score blending size and starlight. Earth = 1. Blank when either is missing
+		column EarthSimilarity
+			dataType: double
+			summarizeBy: none
+			sourceColumn: EarthSimilarity
+
+		partition FactPlanet = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(CsvFolder & "FactPlanet.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					    Typed = Table.TransformColumnTypes(Promoted, {
+					        {"PlanetKey", Int64.Type},
+					        {"PlanetName", type text},
+					        {"StarKey", Int64.Type},
+					        {"DiscoveryKey", Int64.Type},
+					        {"DiscoveryYear", Int64.Type},
+					        {"PlanetLetter", type text},
+					        {"IsControversial", type logical},
+					        {"OrbitalPeriodDays", type number},
+					        {"OrbitalPeriodDaysUpper", type number},
+					        {"OrbitalPeriodDaysLower", type number},
+					        {"OrbitDistanceAU", type number},
+					        {"OrbitDistanceAUUpper", type number},
+					        {"OrbitDistanceAULower", type number},
+					        {"RadiusEarth", type number},
+					        {"RadiusEarthUpper", type number},
+					        {"RadiusEarthLower", type number},
+					        {"RadiusSource", type text},
+					        {"MassEarth", type number},
+					        {"MassEarthUpper", type number},
+					        {"MassEarthLower", type number},
+					        {"MassType", type text},
+					        {"MassSource", type text},
+					        {"Eccentricity", type number},
+					        {"EccentricityUpper", type number},
+					        {"EccentricityLower", type number},
+					        {"Insolation", type number},
+					        {"InsolationUpper", type number},
+					        {"InsolationLower", type number},
+					        {"InsolationSource", type text},
+					        {"EquilibriumTempK", type number},
+					        {"EquilibriumTempKUpper", type number},
+					        {"EquilibriumTempKLower", type number},
+					        {"SnapshotDate", type date},
+					        {"HZStatus", type text},
+					        {"HZPosition", type number},
+					        {"HZCertainty", type text},
+					        {"SizeBasis", type text},
+					        {"SizeClass", type text},
+					        {"RockyCertainty", type text},
+					        {"IsBaselineCandidate", type logical},
+					        {"CandidateConfidence", type text},
+					        {"EarthSimilarity", type number}
+					    }, "en-US")
+					in
+					    Typed
+
+	/// One row per host star
+	table DimStar
+
+		/// Unique star key
+		column StarKey
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			isHidden
+			sourceColumn: StarKey
+
+		/// Host star name
+		column StarName
+			dataType: string
+			summarizeBy: none
+			sourceColumn: StarName
+
+		/// Star surface temperature in kelvin. The Sun = 5,772 K
+		column StarTempK
+			dataType: double
+			summarizeBy: none
+			sourceColumn: StarTempK
+
+		/// How far above StarTempK the true value could reasonably be
+		column StarTempKUpper
+			dataType: double
+			summarizeBy: none
+			sourceColumn: StarTempKUpper
+
+		/// How far below StarTempK the true value could reasonably be (stored as a negative number)
+		column StarTempKLower
+			dataType: double
+			summarizeBy: none
+			sourceColumn: StarTempKLower
+
+		/// Star radius. The Sun = 1
+		column StarRadiusSun
+			dataType: double
+			summarizeBy: none
+			sourceColumn: StarRadiusSun
+
+		/// Star mass. The Sun = 1
+		column StarMassSun
+			dataType: double
+			summarizeBy: none
+			sourceColumn: StarMassSun
+
+		/// Star brightness as log10 of the Sun's. The Sun = 0
+		column StarLogLuminosity
+			dataType: double
+			summarizeBy: none
+			sourceColumn: StarLogLuminosity
+
+		/// Share of elements heavier than helium compared with the Sun (log scale). The Sun = 0
+		column StarMetallicity
+			dataType: double
+			summarizeBy: none
+			sourceColumn: StarMetallicity
+
+		/// Star age in billions of years. The Sun = 4.6
+		column StarAgeGyr
+			dataType: double
+			summarizeBy: none
+			sourceColumn: StarAgeGyr
+
+		/// Spectral type as published, e.g. G2 V
+		column SpectralTypeRaw
+			dataType: string
+			summarizeBy: none
+			sourceColumn: SpectralTypeRaw
+
+		/// Distance from us in parsecs (1 parsec = 3.26 light-years)
+		column DistancePc
+			dataType: double
+			summarizeBy: none
+			sourceColumn: DistancePc
+
+		/// How far above DistancePc the true value could reasonably be
+		column DistancePcUpper
+			dataType: double
+			summarizeBy: none
+			sourceColumn: DistancePcUpper
+
+		/// How far below DistancePc the true value could reasonably be (stored as a negative number)
+		column DistancePcLower
+			dataType: double
+			summarizeBy: none
+			sourceColumn: DistancePcLower
+
+		/// How bright the star looks from Earth. Lower = brighter; naked-eye limit is about 6
+		column VisualMagnitude
+			dataType: double
+			summarizeBy: none
+			sourceColumn: VisualMagnitude
+
+		/// Right ascension in degrees: position on the sky, like longitude
+		column RA
+			dataType: double
+			summarizeBy: none
+			sourceColumn: RA
+
+		/// Declination in degrees: position on the sky, like latitude
+		column Dec
+			dataType: double
+			summarizeBy: none
+			sourceColumn: Dec
+
+		/// Number of stars in the system
+		column StarsInSystem
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: StarsInSystem
+
+		/// Number of known planets in the system
+		column PlanetsInSystem
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: PlanetsInSystem
+
+		/// O, B, A, F, G, K or M. The Sun is G; M dwarfs are small, cool and common
+		column SpectralClass
+			dataType: string
+			summarizeBy: none
+			sourceColumn: SpectralClass
+
+		/// Distance from us in light-years
+		column DistanceLy
+			dataType: double
+			summarizeBy: none
+			sourceColumn: DistanceLy
+
+		/// Starlight at the hot edge of this star's habitable zone. Earth = 1
+		column HZInnerFlux
+			dataType: double
+			summarizeBy: none
+			sourceColumn: HZInnerFlux
+
+		/// Starlight at the cold edge of this star's habitable zone. Earth = 1
+		column HZOuterFlux
+			dataType: double
+			summarizeBy: none
+			sourceColumn: HZOuterFlux
+
+		/// Hot edge of the habitable zone as a distance from the star, in AU
+		column HZInnerAU
+			dataType: double
+			summarizeBy: none
+			sourceColumn: HZInnerAU
+
+		/// Cold edge of the habitable zone as a distance from the star, in AU
+		column HZOuterAU
+			dataType: double
+			summarizeBy: none
+			sourceColumn: HZOuterAU
+
+		/// How far to trust the zone edges: Within, Extrapolated, Outside model range, No star temperature
+		column HZModelRange
+			dataType: string
+			summarizeBy: none
+			sourceColumn: HZModelRange
+
+		partition DimStar = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(CsvFolder & "DimStar.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					    Typed = Table.TransformColumnTypes(Promoted, {
+					        {"StarKey", Int64.Type},
+					        {"StarName", type text},
+					        {"StarTempK", type number},
+					        {"StarTempKUpper", type number},
+					        {"StarTempKLower", type number},
+					        {"StarRadiusSun", type number},
+					        {"StarMassSun", type number},
+					        {"StarLogLuminosity", type number},
+					        {"StarMetallicity", type number},
+					        {"StarAgeGyr", type number},
+					        {"SpectralTypeRaw", type text},
+					        {"DistancePc", type number},
+					        {"DistancePcUpper", type number},
+					        {"DistancePcLower", type number},
+					        {"VisualMagnitude", type number},
+					        {"RA", type number},
+					        {"Dec", type number},
+					        {"StarsInSystem", Int64.Type},
+					        {"PlanetsInSystem", Int64.Type},
+					        {"SpectralClass", type text},
+					        {"DistanceLy", type number},
+					        {"HZInnerFlux", type number},
+					        {"HZOuterFlux", type number},
+					        {"HZInnerAU", type number},
+					        {"HZOuterAU", type number},
+					        {"HZModelRange", type text}
+					    }, "en-US")
+					in
+					    Typed
+
+	/// One row per discovery method, facility and telescope
+	table DimDiscovery
+
+		/// Unique discovery key
+		column DiscoveryKey
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			isHidden
+			sourceColumn: DiscoveryKey
+
+		/// How the planet was found: Transit, Radial Velocity, Microlensing, Imaging and others
+		column DiscoveryMethod
+			dataType: string
+			summarizeBy: none
+			sourceColumn: DiscoveryMethod
+
+		/// Observatory or mission that made the discovery
+		column Facility
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Facility
+
+		/// Telescope used
+		column Telescope
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Telescope
+
+		/// Kepler, K2, TESS, Other space or Ground-based
+		column Mission
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Mission
+
+		partition DimDiscovery = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(CsvFolder & "DimDiscovery.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					    Typed = Table.TransformColumnTypes(Promoted, {
+					        {"DiscoveryKey", Int64.Type},
+					        {"DiscoveryMethod", type text},
+					        {"Facility", type text},
+					        {"Telescope", type text},
+					        {"Mission", type text}
+					    }, "en-US")
+					in
+					    Typed
+
+	/// Discovery years
+	table DimYear
+
+		/// Discovery year
+		column Year
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: Year
+
+		/// Decade, e.g. 2010s
+		column Decade
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Decade
+
+		/// Early ground surveys, Kepler era or TESS era
+		column Era
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Era
+
+		partition DimYear = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(CsvFolder & "DimYear.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					    Typed = Table.TransformColumnTypes(Promoted, {
+					        {"Year", Int64.Type},
+					        {"Decade", type text},
+					        {"Era", type text}
+					    }, "en-US")
+					in
+					    Typed
+
+	/// Our own solar system in the same units, for comparing with Earth. Not related to other tables
+	table RefSolarSystem
+
+		/// Solar system planet
+		column PlanetName
+			dataType: string
+			summarizeBy: none
+			sourceColumn: PlanetName
+
+		/// Orbit length in days
+		column OrbitalPeriodDays
+			dataType: double
+			summarizeBy: none
+			sourceColumn: OrbitalPeriodDays
+
+		/// Average distance from the Sun in AU
+		column OrbitDistanceAU
+			dataType: double
+			summarizeBy: none
+			sourceColumn: OrbitDistanceAU
+
+		/// Size in Earth radii
+		column RadiusEarth
+			dataType: double
+			summarizeBy: none
+			sourceColumn: RadiusEarth
+
+		/// Mass in Earth masses
+		column MassEarth
+			dataType: double
+			summarizeBy: none
+			sourceColumn: MassEarth
+
+		/// Orbit shape. 0 = circle
+		column Eccentricity
+			dataType: double
+			summarizeBy: none
+			sourceColumn: Eccentricity
+
+		/// Temperature with no atmosphere, in kelvin
+		column EquilibriumTempK
+			dataType: double
+			summarizeBy: none
+			sourceColumn: EquilibriumTempK
+
+		/// Starlight received. Earth = 1
+		column Insolation
+			dataType: double
+			summarizeBy: none
+			sourceColumn: Insolation
+
+		/// Always Sun
+		column StarName
+			dataType: string
+			summarizeBy: none
+			sourceColumn: StarName
+
+		/// The Sun's temperature in kelvin
+		column StarTempK
+			dataType: double
+			summarizeBy: none
+			sourceColumn: StarTempK
+
+		/// Hot edge of the Sun's habitable zone. Earth = 1
+		column HZInnerFlux
+			dataType: double
+			summarizeBy: none
+			sourceColumn: HZInnerFlux
+
+		/// Cold edge of the Sun's habitable zone. Earth = 1
+		column HZOuterFlux
+			dataType: double
+			summarizeBy: none
+			sourceColumn: HZOuterFlux
+
+		/// Too hot, In zone or Too cold
+		column HZStatus
+			dataType: string
+			summarizeBy: none
+			sourceColumn: HZStatus
+
+		/// 0 = hot edge, 1 = cold edge
+		column HZPosition
+			dataType: double
+			summarizeBy: none
+			sourceColumn: HZPosition
+
+		/// Habitable-zone certainty (no uncertainty for solar system planets)
+		column HZCertainty
+			dataType: string
+			summarizeBy: none
+			sourceColumn: HZCertainty
+
+		/// What SizeClass was judged on
+		column SizeBasis
+			dataType: string
+			summarizeBy: none
+			sourceColumn: SizeBasis
+
+		/// Planet type
+		column SizeClass
+			dataType: string
+			summarizeBy: none
+			sourceColumn: SizeClass
+
+		/// Rocky-size certainty
+		column RockyCertainty
+			dataType: string
+			summarizeBy: none
+			sourceColumn: RockyCertainty
+
+		/// Would meet the baseline definition
+		column IsBaselineCandidate
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: IsBaselineCandidate
+
+		/// High, Medium, Low or blank
+		column CandidateConfidence
+			dataType: string
+			summarizeBy: none
+			sourceColumn: CandidateConfidence
+
+		/// 0-1 score. Earth = 1
+		column EarthSimilarity
+			dataType: double
+			summarizeBy: none
+			sourceColumn: EarthSimilarity
+
+		partition RefSolarSystem = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(CsvFolder & "RefSolarSystem.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					    Typed = Table.TransformColumnTypes(Promoted, {
+					        {"PlanetName", type text},
+					        {"OrbitalPeriodDays", type number},
+					        {"OrbitDistanceAU", type number},
+					        {"RadiusEarth", type number},
+					        {"MassEarth", type number},
+					        {"Eccentricity", type number},
+					        {"EquilibriumTempK", type number},
+					        {"Insolation", type number},
+					        {"StarName", type text},
+					        {"StarTempK", type number},
+					        {"HZInnerFlux", type number},
+					        {"HZOuterFlux", type number},
+					        {"HZStatus", type text},
+					        {"HZPosition", type number},
+					        {"HZCertainty", type text},
+					        {"SizeBasis", type text},
+					        {"SizeClass", type text},
+					        {"RockyCertainty", type text},
+					        {"IsBaselineCandidate", type logical},
+					        {"CandidateConfidence", type text},
+					        {"EarthSimilarity", type number}
+					    }, "en-US")
+					in
+					    Typed
+
+	relationship b8f8739d-5dde-520e-8672-8a07c6e6971d
+		fromColumn: FactPlanet.StarKey
+		toColumn: DimStar.StarKey
+
+	relationship d74ad837-031b-5c0c-90a5-70cb27a2048d
+		fromColumn: FactPlanet.DiscoveryKey
+		toColumn: DimDiscovery.DiscoveryKey
+
+	relationship d73ba90f-2715-56b2-a5fa-761519971078
+		fromColumn: FactPlanet.DiscoveryYear
+		toColumn: DimYear.Year

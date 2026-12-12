@@ -1,0 +1,23 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( Arrangement[Arrangement] ),
+    "points",
+        CALCULATE ( COUNTROWS ( FILTER ( VALUES ( FactPlanet[PlanetName] ), NOT ISBLANK ( [In Zone Across] ) && NOT ISBLANK ( [In Zone Up] ) ) ) ) + 0,
+    "plotted_rows",
+        CALCULATE ( COUNTROWS ( FILTER ( FactPlanet, NOT ISBLANK ( [In Zone Across] ) && NOT ISBLANK ( [In Zone Up] ) ) ) ) + 0,
+    "distinct_details",
+        CALCULATE (
+            COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( FILTER ( FactPlanet, NOT ISBLANK ( [In Zone Across] ) && NOT ISBLANK ( [In Zone Up] ) ), "detail", FactPlanet[PlanetName] ) ) )
+        ) + 0,
+    "too_big",
+        CALCULATE (
+            COUNTROWS ( FILTER ( VALUES ( FactPlanet[PlanetName] ), NOT ISBLANK ( [In Zone Across] ) ) ),
+            FactPlanet[RadiusEarth] > 1.6
+        ) + 0,
+    "no_size",
+        CALCULATE (
+            COUNTROWS ( FILTER ( VALUES ( FactPlanet[PlanetName] ), NOT ISBLANK ( [In Zone Across] ) ) ),
+            ISBLANK ( FactPlanet[RadiusEarth] )
+        ) + 0
+)
+ORDER BY Arrangement[Arrangement]

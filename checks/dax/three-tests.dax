@@ -1,0 +1,26 @@
+EVALUATE
+VAR tested =
+    ADDCOLUMNS (
+        FactPlanet,
+        "@star", VAR t = RELATED ( DimStar[StarTempK] ) RETURN NOT ISBLANK ( t ) && t >= 2300 && t <= 7500,
+        "@noTemperature", ISBLANK ( RELATED ( DimStar[StarTempK] ) ),
+        "@temperature", RELATED ( DimStar[StarTempK] ),
+        "@rocky", FactPlanet[RadiusEarth] >= 0.5 && FactPlanet[RadiusEarth] <= 1.6,
+        "@zone", FactPlanet[HZStatus] = "In zone"
+    )
+VAR none = FILTER ( tested, NOT [@star] && NOT [@rocky] && NOT [@zone] )
+VAR rockyNotStar = FILTER ( tested, [@rocky] && NOT [@star] )
+RETURN
+    ROW (
+        "star", COUNTROWS ( FILTER ( tested, [@star] ) ) + 0,
+        "rocky", COUNTROWS ( FILTER ( tested, [@rocky] ) ) + 0,
+        "zone", COUNTROWS ( FILTER ( tested, [@zone] ) ) + 0,
+        "all_three", COUNTROWS ( FILTER ( tested, [@star] && [@rocky] && [@zone] ) ) + 0,
+        "none", COUNTROWS ( none ) + 0,
+        "none_no_temperature", COUNTROWS ( FILTER ( none, [@noTemperature] ) ) + 0,
+        "rocky_not_star", COUNTROWS ( rockyNotStar ) + 0,
+        "rocky_not_star_no_temperature", COUNTROWS ( FILTER ( rockyNotStar, [@noTemperature] ) ) + 0,
+        "rocky_not_star_hottest", MAXX ( rockyNotStar, [@temperature] ),
+        "rocky_not_star_names", CONCATENATEX ( FILTER ( rockyNotStar, NOT [@noTemperature] ), FactPlanet[PlanetName], ", ", FactPlanet[PlanetName], ASC ),
+        "zone_not_star", COUNTROWS ( FILTER ( tested, [@zone] && NOT [@star] ) ) + 0
+    )

@@ -1,0 +1,158 @@
+/// The 21 baseline candidates as The Shortlist's seats, copied from FactPlanet with no relationship, so a drill through on FactPlanet[PlanetName] leaves every seat drawn
+table SeatPoint
+	lineageTag: 4475128d-2668-4122-9d1a-c8c97c82bab4
+
+	/// The planet's key in FactPlanet
+	column PlanetKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7baaa056-7657-4c53-b553-07d5b8feeede
+		summarizeBy: none
+		sourceColumn: [PlanetKey]
+
+	/// The planet's name, sorted by ShortlistRank
+	column PlanetName
+		dataType: string
+		lineageTag: 0303383b-3d73-4d81-8ce1-86db6e5590a3
+		summarizeBy: none
+		sourceColumn: [PlanetName]
+		sortByColumn: ShortlistRank
+
+	/// The planet's name with the extrapolated-zone diamond where its star's zone edges are extrapolated, sorted by ShortlistRank
+	column FlaggedName
+		dataType: string
+		lineageTag: 5a74e2b9-9f2c-44a8-8b52-6c7e2f3d8a91
+		summarizeBy: none
+		sourceColumn: [FlaggedName]
+		sortByColumn: ShortlistRank
+
+	/// 1 to 21, as FactPlanet[ShortlistRank]
+	column ShortlistRank
+		dataType: int64
+		formatString: 0
+		lineageTag: 23c07693-a5a3-4c85-b0fc-a87cda1cd8df
+		summarizeBy: none
+		sourceColumn: [ShortlistRank]
+
+	/// The action tier, as FactPlanet[ActionTier], sorted by ActionTierOrder
+	column ActionTier
+		dataType: string
+		lineageTag: 89f37b0a-9b81-42fc-87e2-b5979aaf15a2
+		summarizeBy: none
+		sourceColumn: [ActionTier]
+		sortByColumn: ActionTierOrder
+
+	/// 1 Observe now, 2 Re-measure first, 3 Measure size first, 4 Hold
+	column ActionTierOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7565ff87-c92b-48b3-a14e-3e8842a0e11c
+		summarizeBy: none
+		sourceColumn: [ActionTierOrder]
+
+	/// The radius in Earth radii
+	column RadiusEarth
+		dataType: double
+		lineageTag: ee18d196-c95a-4727-8de2-387e22a93b6b
+		summarizeBy: none
+		sourceColumn: [RadiusEarth]
+
+	/// The zone position, as FactPlanet[HZPosition]
+	column ZonePosition
+		dataType: double
+		lineageTag: 261244ed-4b3b-45c9-845e-e205c2053f59
+		summarizeBy: none
+		sourceColumn: [ZonePosition]
+
+	/// The tier's row, in chart units from the protractor's centre
+	column RowRadius
+		dataType: double
+		isHidden
+		lineageTag: 0c9180f7-8376-4adc-a4fd-fa95fb2e99e3
+		summarizeBy: none
+		sourceColumn: [RowRadius]
+
+	/// The drawn angle, as FactPlanet[SeatAngle]
+	column SeatAngle
+		dataType: double
+		isHidden
+		lineageTag: fa1b2911-15bb-46bc-9e33-11289c8bcc0d
+		summarizeBy: none
+		sourceColumn: [SeatAngle]
+
+	/// The true angle, as FactPlanet[SeatTrueAngle]
+	column SeatTrueAngle
+		dataType: double
+		isHidden
+		lineageTag: a2cb0d94-78a7-4bea-b192-d0a74639b5ac
+		summarizeBy: none
+		sourceColumn: [SeatTrueAngle]
+
+	/// The seat's x in The Shortlist's chart units, the protractor's centre at 0, 0
+	column SeatX
+		dataType: double
+		lineageTag: 446ad5fb-c147-4225-bb5c-7f984fb070c2
+		summarizeBy: none
+		sourceColumn: [SeatX]
+
+	/// The seat's y in The Shortlist's chart units
+	column SeatY
+		dataType: double
+		lineageTag: 1f8a34b3-4b3d-4715-8207-5d3cd5b75c7f
+		summarizeBy: none
+		sourceColumn: [SeatY]
+
+	/// The true place's x on the row
+	column TrueX
+		dataType: double
+		lineageTag: 08a7a9fc-3f16-45c0-b4e8-579f926bd818
+		summarizeBy: none
+		sourceColumn: [TrueX]
+
+	/// The true place's y on the row
+	column TrueY
+		dataType: double
+		lineageTag: 120ae13c-8273-4afd-89ff-2d537836d66f
+		summarizeBy: none
+		sourceColumn: [TrueY]
+
+	partition SeatPoint = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS (
+				    FILTER (
+				        ALLNOBLANKROW (
+				            FactPlanet[PlanetKey],
+				            FactPlanet[PlanetName],
+				            FactPlanet[FlaggedName],
+				            FactPlanet[IsBaselineCandidate],
+				            FactPlanet[ShortlistRank],
+				            FactPlanet[ActionTier],
+				            FactPlanet[ActionTierOrder],
+				            FactPlanet[RadiusEarth],
+				            FactPlanet[HZPosition],
+				            FactPlanet[SeatRowRadius],
+				            FactPlanet[SeatAngle],
+				            FactPlanet[SeatTrueAngle]
+				        ),
+				        FactPlanet[IsBaselineCandidate]
+				    ),
+				    "PlanetKey", FactPlanet[PlanetKey],
+				    "PlanetName", FactPlanet[PlanetName],
+				    "FlaggedName", FactPlanet[FlaggedName],
+				    "ShortlistRank", FactPlanet[ShortlistRank],
+				    "ActionTier", FactPlanet[ActionTier],
+				    "ActionTierOrder", FactPlanet[ActionTierOrder],
+				    "RadiusEarth", FactPlanet[RadiusEarth],
+				    "ZonePosition", FactPlanet[HZPosition],
+				    "RowRadius", FactPlanet[SeatRowRadius],
+				    "SeatAngle", FactPlanet[SeatAngle],
+				    "SeatTrueAngle", FactPlanet[SeatTrueAngle],
+				    "SeatX", FactPlanet[SeatRowRadius] * COS ( RADIANS ( FactPlanet[SeatAngle] ) ),
+				    "SeatY", FactPlanet[SeatRowRadius] * SIN ( RADIANS ( FactPlanet[SeatAngle] ) ),
+				    "TrueX", FactPlanet[SeatRowRadius] * COS ( RADIANS ( FactPlanet[SeatTrueAngle] ) ),
+				    "TrueY", FactPlanet[SeatRowRadius] * SIN ( RADIANS ( FactPlanet[SeatTrueAngle] ) )
+				)
+

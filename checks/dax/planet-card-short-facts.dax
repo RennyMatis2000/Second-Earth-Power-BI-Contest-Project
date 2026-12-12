@@ -1,0 +1,27 @@
+EVALUATE
+VAR planets =
+    ADDCOLUMNS ( VALUES ( FactPlanet[PlanetName] ), "key", CALCULATE ( MIN ( FactPlanet[PlanetKey] ) ) )
+VAR facts =
+    UNION (
+        SELECTCOLUMNS ( planets, "measure", "File Short Found Heading", "key", [key], "text", [File Short Found Heading] ),
+        SELECTCOLUMNS ( planets, "measure", "File Short Found", "key", [key], "text", [File Short Found] ),
+        SELECTCOLUMNS ( planets, "measure", "Alt File Short Found", "key", [key], "text", [Alt File Short Found] ),
+        SELECTCOLUMNS ( planets, "measure", "File Short Size Heading", "key", [key], "text", [File Short Size Heading] ),
+        SELECTCOLUMNS ( planets, "measure", "File Short Size", "key", [key], "text", [File Short Size] ),
+        SELECTCOLUMNS ( planets, "measure", "Alt File Short Size", "key", [key], "text", [Alt File Short Size] ),
+        SELECTCOLUMNS ( planets, "measure", "File Short Starlight Heading", "key", [key], "text", [File Short Starlight Heading] ),
+        SELECTCOLUMNS ( planets, "measure", "File Short Starlight", "key", [key], "text", [File Short Starlight] ),
+        SELECTCOLUMNS ( planets, "measure", "Alt File Short Starlight", "key", [key], "text", [Alt File Short Starlight] ),
+        SELECTCOLUMNS ( planets, "measure", "File Short Zone Heading", "key", [key], "text", [File Short Zone Heading] ),
+        SELECTCOLUMNS ( planets, "measure", "File Short Zone", "key", [key], "text", [File Short Zone] ),
+        SELECTCOLUMNS ( planets, "measure", "Alt File Short Zone", "key", [key], "text", [Alt File Short Zone] )
+    )
+RETURN
+    GROUPBY (
+        facts,
+        [measure],
+        [text],
+        "first_key", MINX ( CURRENTGROUP (), [key] ),
+        "planets", SUMX ( CURRENTGROUP (), 1 )
+    )
+ORDER BY [measure], [first_key]

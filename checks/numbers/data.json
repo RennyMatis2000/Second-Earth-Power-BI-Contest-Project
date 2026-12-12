@@ -1,0 +1,52 @@
+{
+  "entries": [
+    {
+      "id": "planet-count",
+      "visual": null,
+      "dax": "planet-count.dax",
+      "recount": "planet_count"
+    },
+    {
+      "id": "audit-rows",
+      "visual": null,
+      "dax": "audit-rows.dax",
+      "recount": "audit_rows"
+    },
+    {
+      "id": "audit-esi",
+      "visual": null,
+      "dax": "audit-esi.dax",
+      "recount": "audit_esi"
+    },
+    {
+      "id": "tier-counts",
+      "visual": null,
+      "dax": "tier-counts.dax",
+      "recount": "tier_counts"
+    },
+    {
+      "id": "candidate-columns",
+      "visual": null,
+      "dax": "candidate-columns.dax",
+      "recount": "candidate_columns"
+    },
+    {
+      "id": "columns-outside-baseline",
+      "visual": null,
+      "dax": "columns-outside-baseline.dax",
+      "recount": "columns_outside_baseline"
+    },
+    {
+      "id": "sanity-solar-system",
+      "visual": null,
+      "dax": "sanity-solar-system.dax",
+      "recount": "sanity_solar_system"
+    },
+    {
+      "id": "sanity-funnel",
+      "visual": null,
+      "dax": "sanity-funnel.dax",
+      "recount": "sanity_funnel"
+    }
+  ]
+}

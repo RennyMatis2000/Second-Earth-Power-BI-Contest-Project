@@ -1,0 +1,9 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( Arrangement[Arrangement] ),
+    "slices",
+        VAR shown = [Arrangement Shown]
+        RETURN
+            COUNTROWS ( FILTER ( ALL ( Slice ), Slice[Arrangement] = shown ) )
+)
+ORDER BY Arrangement[Arrangement]

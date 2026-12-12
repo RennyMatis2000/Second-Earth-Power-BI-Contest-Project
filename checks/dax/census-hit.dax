@@ -1,0 +1,13 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( Arrangement[Arrangement] ),
+    "points",
+        CALCULATE ( COUNTROWS ( FILTER ( VALUES ( FactPlanet[PlanetName] ), NOT ISBLANK ( [Orbit Across] ) && NOT ISBLANK ( [Orbit Up] ) ) ) ) + 0,
+    "plotted_rows",
+        CALCULATE ( COUNTROWS ( FILTER ( FactPlanet, NOT ISBLANK ( [Orbit Across] ) && NOT ISBLANK ( [Orbit Up] ) ) ) ) + 0,
+    "distinct_details",
+        CALCULATE (
+            COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( FILTER ( FactPlanet, NOT ISBLANK ( [Orbit Across] ) && NOT ISBLANK ( [Orbit Up] ) ), "detail", FactPlanet[PlanetName] ) ) )
+        ) + 0
+)
+ORDER BY Arrangement[Arrangement]

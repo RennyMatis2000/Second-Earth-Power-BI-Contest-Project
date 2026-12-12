@@ -1,0 +1,91 @@
+/// The Census's slices in both arrangements, one row each with its order and angles; SlicePlanet bridges a slice to its planets, so a click on a slice filters FactPlanet
+table Slice
+	lineageTag: 854e1f67-8b2f-4fbb-a3d2-e6470f4d2068
+
+	/// 10 x the arrangement's order + the slice's order: 11 to 14 star type, 21 to 23 distance
+	column SliceKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f98535bf-c807-4b44-b6af-bb67d5cb601d
+		summarizeBy: none
+		sourceColumn: [SliceKey]
+
+	/// Star type or Distance, as in Arrangement
+	column Arrangement
+		dataType: string
+		lineageTag: 2016c9b3-b3ca-47aa-b99b-5063d1bbfcdb
+		summarizeBy: none
+		sourceColumn: [Arrangement]
+
+	/// The slice's place clockwise from 12 o'clock
+	column SliceOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 65a77f9e-2c7d-40a9-bc80-7ba0b10a04ed
+		summarizeBy: none
+		sourceColumn: [SliceOrder]
+
+	/// The slice's name as the page labels it, sorted by SliceKey
+	column SliceName
+		dataType: string
+		lineageTag: 8dc1f831-deac-410b-94a5-6f6f17b526d9
+		summarizeBy: none
+		sourceColumn: [SliceName]
+		sortByColumn: SliceKey
+
+	/// The star-type slice's temperature range as the page labels it; empty for distance slices, whose names hold the range
+	column RangeText
+		dataType: string
+		lineageTag: a6343305-bafb-49dd-b881-603eff2164c7
+		summarizeBy: none
+		sourceColumn: [RangeText]
+
+	/// Where the slice starts, degrees clockwise from 12 o'clock: equal slices
+	column AngleStart
+		dataType: double
+		isHidden
+		lineageTag: 57b6b757-ae10-48a1-a246-d5a66d8401f4
+		summarizeBy: none
+		sourceColumn: [AngleStart]
+
+	/// Where the slice ends, degrees clockwise from 12 o'clock
+	column AngleEnd
+		dataType: double
+		isHidden
+		lineageTag: 640ed09c-d98e-48a5-9444-0a3a01b9a7cb
+		summarizeBy: none
+		sourceColumn: [AngleEnd]
+
+	partition Slice = calculated
+		mode: import
+		source =
+				VAR slices =
+				    DATATABLE (
+				        "SliceKey", INTEGER,
+				        "Arrangement", STRING,
+				        "SliceOrder", INTEGER,
+				        "SliceName", STRING,
+				        "RangeText", STRING,
+				        {
+				            { 11, "Star type", 1, "Red dwarfs", "2,300 to 3,900 K" },
+				            { 12, "Star type", 2, "Orange dwarfs", "3,900 to 5,300 K" },
+				            { 13, "Star type", 3, "Sun-like stars", "5,300 to 6,000 K" },
+				            { 14, "Star type", 4, "Hotter stars", "6,000 to 7,500 K" },
+				            { 21, "Distance", 1, "Within 50 light years", "" },
+				            { 22, "Distance", 2, "50 to 500 light years", "" },
+				            { 23, "Distance", 3, "Beyond 500 light years", "" }
+				        }
+				    )
+				RETURN
+				    ADDCOLUMNS (
+				        slices,
+				        "AngleStart",
+				            VAR arrangement = [Arrangement]
+				            RETURN ( [SliceOrder] - 1 ) * 360 / COUNTROWS ( FILTER ( slices, [Arrangement] = arrangement ) ),
+				        "AngleEnd",
+				            VAR arrangement = [Arrangement]
+				            RETURN [SliceOrder] * 360 / COUNTROWS ( FILTER ( slices, [Arrangement] = arrangement ) )
+				    )
+

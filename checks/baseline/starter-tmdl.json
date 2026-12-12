@@ -1,0 +1,920 @@
+{
+  "tables": {
+    "DimDiscovery": {
+      "columns": {
+        "DiscoveryKey": [
+          "\tcolumn DiscoveryKey",
+          "\t\tdataType: int64",
+          "\t\tisHidden",
+          "\t\tformatString: 0",
+          "\t\tlineageTag: 5ca03155-9076-44ed-899d-f3252815353e",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: DiscoveryKey"
+        ],
+        "DiscoveryMethod": [
+          "\tcolumn DiscoveryMethod",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 4e4bc7dd-5046-4e20-8fcb-cc9ffbfa52e5",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: DiscoveryMethod"
+        ],
+        "Facility": [
+          "\tcolumn Facility",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 685530a0-3379-4817-be88-fc46cbdaedec",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: Facility"
+        ],
+        "Telescope": [
+          "\tcolumn Telescope",
+          "\t\tdataType: string",
+          "\t\tlineageTag: a5aa7771-34f0-4189-a3ad-c8800314ec20",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: Telescope"
+        ],
+        "Mission": [
+          "\tcolumn Mission",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 898bceaf-10bd-4708-bcd8-3303362f3b41",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: Mission"
+        ]
+      },
+      "partitions": {
+        "DimDiscovery": [
+          "\tpartition DimDiscovery = m",
+          "\t\tmode: import",
+          "\t\tsource =",
+          "\t\t\t\tlet",
+          "\t\t\t\t    Source = Csv.Document(File.Contents(CsvFolder & \"DimDiscovery.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+          "\t\t\t\t    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+          "\t\t\t\t    Typed = Table.TransformColumnTypes(Promoted, {",
+          "\t\t\t\t        {\"DiscoveryKey\", Int64.Type},",
+          "\t\t\t\t        {\"DiscoveryMethod\", type text},",
+          "\t\t\t\t        {\"Facility\", type text},",
+          "\t\t\t\t        {\"Telescope\", type text},",
+          "\t\t\t\t        {\"Mission\", type text}",
+          "\t\t\t\t    }, \"en-US\")",
+          "\t\t\t\tin",
+          "\t\t\t\t    Typed"
+        ]
+      }
+    },
+    "DimStar": {
+      "columns": {
+        "StarKey": [
+          "\tcolumn StarKey",
+          "\t\tdataType: int64",
+          "\t\tisHidden",
+          "\t\tformatString: 0",
+          "\t\tlineageTag: 8104c778-d7fc-4ec1-af80-a14bfeb81711",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarKey"
+        ],
+        "StarName": [
+          "\tcolumn StarName",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 09e2a524-1332-4256-8347-9155e115fddc",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarName"
+        ],
+        "StarTempK": [
+          "\tcolumn StarTempK",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 780ea78d-6bb2-44e7-b7e9-b68681585e53",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarTempK"
+        ],
+        "StarTempKUpper": [
+          "\tcolumn StarTempKUpper",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 39e62968-8c00-493f-b5a5-72e636a506b8",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarTempKUpper"
+        ],
+        "StarTempKLower": [
+          "\tcolumn StarTempKLower",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 658a8dd4-d79a-4bc7-8d61-59e6df0362e0",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarTempKLower"
+        ],
+        "StarRadiusSun": [
+          "\tcolumn StarRadiusSun",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 3e64a7c5-c6c7-46fd-a221-2b77994a0e78",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarRadiusSun"
+        ],
+        "StarMassSun": [
+          "\tcolumn StarMassSun",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 5d7d43d8-67e3-4467-830f-a26c8bcae701",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarMassSun"
+        ],
+        "StarLogLuminosity": [
+          "\tcolumn StarLogLuminosity",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 509ccc8b-58ea-4147-8890-ac2bdb100b02",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarLogLuminosity"
+        ],
+        "StarMetallicity": [
+          "\tcolumn StarMetallicity",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 7f1f8778-5e60-4567-90db-84f292773391",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarMetallicity"
+        ],
+        "StarAgeGyr": [
+          "\tcolumn StarAgeGyr",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 9ce87001-fec8-4248-bc2c-c4a0fda56974",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarAgeGyr"
+        ],
+        "SpectralTypeRaw": [
+          "\tcolumn SpectralTypeRaw",
+          "\t\tdataType: string",
+          "\t\tlineageTag: f542d9b5-1bbc-46e5-999f-6e8728b26f01",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: SpectralTypeRaw"
+        ],
+        "DistancePc": [
+          "\tcolumn DistancePc",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 42a43c8c-8492-47cd-a7cc-0843a5bda4ce",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: DistancePc"
+        ],
+        "DistancePcUpper": [
+          "\tcolumn DistancePcUpper",
+          "\t\tdataType: double",
+          "\t\tlineageTag: ae2b2f30-67e5-4ce1-a543-7d53a54f0950",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: DistancePcUpper"
+        ],
+        "DistancePcLower": [
+          "\tcolumn DistancePcLower",
+          "\t\tdataType: double",
+          "\t\tlineageTag: adcd6047-87c7-4abb-90d3-36c2dad1ff20",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: DistancePcLower"
+        ],
+        "VisualMagnitude": [
+          "\tcolumn VisualMagnitude",
+          "\t\tdataType: double",
+          "\t\tlineageTag: e08e2fa4-40aa-4dad-9b42-9d6074abb7a2",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: VisualMagnitude"
+        ],
+        "RA": [
+          "\tcolumn RA",
+          "\t\tdataType: double",
+          "\t\tlineageTag: f426cde0-2ad8-452d-9f0b-3f4bddc137c4",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: RA"
+        ],
+        "Dec": [
+          "\tcolumn Dec",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 0a88e2f4-8c61-4041-b6d2-7e4d91769173",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: Dec"
+        ],
+        "StarsInSystem": [
+          "\tcolumn StarsInSystem",
+          "\t\tdataType: int64",
+          "\t\tformatString: 0",
+          "\t\tlineageTag: 27bc04f9-b59c-4c53-9b7f-524137172f32",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarsInSystem"
+        ],
+        "PlanetsInSystem": [
+          "\tcolumn PlanetsInSystem",
+          "\t\tdataType: int64",
+          "\t\tformatString: 0",
+          "\t\tlineageTag: 23093ba1-b20e-40ab-8af0-ee7a2d9de3e5",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: PlanetsInSystem"
+        ],
+        "SpectralClass": [
+          "\tcolumn SpectralClass",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 20ad7805-4a4a-43c5-879c-cc84a1c81be7",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: SpectralClass"
+        ],
+        "DistanceLy": [
+          "\tcolumn DistanceLy",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 45306b87-dd95-4e9f-8bfc-060d72870d7e",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: DistanceLy"
+        ],
+        "HZInnerFlux": [
+          "\tcolumn HZInnerFlux",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 309ce2f1-c8a6-410b-94ac-d456c044a53d",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: HZInnerFlux"
+        ],
+        "HZOuterFlux": [
+          "\tcolumn HZOuterFlux",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 07f2e410-5015-443f-9302-5aab90e8032c",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: HZOuterFlux"
+        ],
+        "HZInnerAU": [
+          "\tcolumn HZInnerAU",
+          "\t\tdataType: double",
+          "\t\tlineageTag: ecfa2ec2-cfcb-42d5-9bb7-c07db01cee09",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: HZInnerAU"
+        ],
+        "HZOuterAU": [
+          "\tcolumn HZOuterAU",
+          "\t\tdataType: double",
+          "\t\tlineageTag: df93358c-a7dc-43a5-84ee-27ef30bb6397",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: HZOuterAU"
+        ],
+        "HZModelRange": [
+          "\tcolumn HZModelRange",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 4e3b1646-9c03-4b99-afe6-cbf925eed933",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: HZModelRange"
+        ]
+      },
+      "partitions": {
+        "DimStar": [
+          "\tpartition DimStar = m",
+          "\t\tmode: import",
+          "\t\tsource =",
+          "\t\t\t\tlet",
+          "\t\t\t\t    Source = Csv.Document(File.Contents(CsvFolder & \"DimStar.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+          "\t\t\t\t    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+          "\t\t\t\t    Typed = Table.TransformColumnTypes(Promoted, {",
+          "\t\t\t\t        {\"StarKey\", Int64.Type},",
+          "\t\t\t\t        {\"StarName\", type text},",
+          "\t\t\t\t        {\"StarTempK\", type number},",
+          "\t\t\t\t        {\"StarTempKUpper\", type number},",
+          "\t\t\t\t        {\"StarTempKLower\", type number},",
+          "\t\t\t\t        {\"StarRadiusSun\", type number},",
+          "\t\t\t\t        {\"StarMassSun\", type number},",
+          "\t\t\t\t        {\"StarLogLuminosity\", type number},",
+          "\t\t\t\t        {\"StarMetallicity\", type number},",
+          "\t\t\t\t        {\"StarAgeGyr\", type number},",
+          "\t\t\t\t        {\"SpectralTypeRaw\", type text},",
+          "\t\t\t\t        {\"DistancePc\", type number},",
+          "\t\t\t\t        {\"DistancePcUpper\", type number},",
+          "\t\t\t\t        {\"DistancePcLower\", type number},",
+          "\t\t\t\t        {\"VisualMagnitude\", type number},",
+          "\t\t\t\t        {\"RA\", type number},",
+          "\t\t\t\t        {\"Dec\", type number},",
+          "\t\t\t\t        {\"StarsInSystem\", Int64.Type},",
+          "\t\t\t\t        {\"PlanetsInSystem\", Int64.Type},",
+          "\t\t\t\t        {\"SpectralClass\", type text},",
+          "\t\t\t\t        {\"DistanceLy\", type number},",
+          "\t\t\t\t        {\"HZInnerFlux\", type number},",
+          "\t\t\t\t        {\"HZOuterFlux\", type number},",
+          "\t\t\t\t        {\"HZInnerAU\", type number},",
+          "\t\t\t\t        {\"HZOuterAU\", type number},",
+          "\t\t\t\t        {\"HZModelRange\", type text}",
+          "\t\t\t\t    }, \"en-US\")",
+          "\t\t\t\tin",
+          "\t\t\t\t    Typed"
+        ]
+      }
+    },
+    "DimYear": {
+      "columns": {
+        "Year": [
+          "\tcolumn Year",
+          "\t\tdataType: int64",
+          "\t\tformatString: 0",
+          "\t\tlineageTag: 5c262f08-65dc-4e97-82e8-bf8aedd0e4b1",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: Year"
+        ],
+        "Decade": [
+          "\tcolumn Decade",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 483e3619-4db0-4efa-b4f9-2052dd77e037",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: Decade"
+        ],
+        "Era": [
+          "\tcolumn Era",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 4edd4ae0-1025-4ee4-a217-f81ffb99803f",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: Era"
+        ]
+      },
+      "partitions": {
+        "DimYear": [
+          "\tpartition DimYear = m",
+          "\t\tmode: import",
+          "\t\tsource =",
+          "\t\t\t\tlet",
+          "\t\t\t\t    Source = Csv.Document(File.Contents(CsvFolder & \"DimYear.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+          "\t\t\t\t    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+          "\t\t\t\t    Typed = Table.TransformColumnTypes(Promoted, {",
+          "\t\t\t\t        {\"Year\", Int64.Type},",
+          "\t\t\t\t        {\"Decade\", type text},",
+          "\t\t\t\t        {\"Era\", type text}",
+          "\t\t\t\t    }, \"en-US\")",
+          "\t\t\t\tin",
+          "\t\t\t\t    Typed"
+        ]
+      }
+    },
+    "FactPlanet": {
+      "columns": {
+        "PlanetKey": [
+          "\tcolumn PlanetKey",
+          "\t\tdataType: int64",
+          "\t\tisHidden",
+          "\t\tformatString: 0",
+          "\t\tlineageTag: f859c044-2d8d-445c-b809-22bc1f36fe04",
+          "\t\tsummarizeBy: count",
+          "\t\tsourceColumn: PlanetKey"
+        ],
+        "PlanetName": [
+          "\tcolumn PlanetName",
+          "\t\tdataType: string",
+          "\t\tlineageTag: e6d33b62-59c3-4404-8cb4-1c76868aed6e",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: PlanetName"
+        ],
+        "StarKey": [
+          "\tcolumn StarKey",
+          "\t\tdataType: int64",
+          "\t\tisHidden",
+          "\t\tformatString: 0",
+          "\t\tlineageTag: db616f74-f890-4774-a731-276074dbc8ef",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarKey"
+        ],
+        "DiscoveryKey": [
+          "\tcolumn DiscoveryKey",
+          "\t\tdataType: int64",
+          "\t\tisHidden",
+          "\t\tformatString: 0",
+          "\t\tlineageTag: 72e5a115-aee8-48a1-a68b-9e7b7befa6a1",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: DiscoveryKey"
+        ],
+        "DiscoveryYear": [
+          "\tcolumn DiscoveryYear",
+          "\t\tdataType: int64",
+          "\t\tformatString: 0",
+          "\t\tlineageTag: 4eaea916-f0ab-4a03-b277-f8a6116dab08",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: DiscoveryYear"
+        ],
+        "PlanetLetter": [
+          "\tcolumn PlanetLetter",
+          "\t\tdataType: string",
+          "\t\tlineageTag: f4962886-a0e3-43f1-9f17-7dce85dbb286",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: PlanetLetter"
+        ],
+        "IsControversial": [
+          "\tcolumn IsControversial",
+          "\t\tdataType: boolean",
+          "\t\tlineageTag: ed3ba006-698c-41ac-bb42-ef9e71486028",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: IsControversial"
+        ],
+        "OrbitalPeriodDays": [
+          "\tcolumn OrbitalPeriodDays",
+          "\t\tdataType: double",
+          "\t\tlineageTag: cec88dda-a668-4b60-87db-766b521ec71b",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: OrbitalPeriodDays"
+        ],
+        "OrbitalPeriodDaysUpper": [
+          "\tcolumn OrbitalPeriodDaysUpper",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 77f89aed-44ad-4b65-a6fe-f3a795dc66db",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: OrbitalPeriodDaysUpper"
+        ],
+        "OrbitalPeriodDaysLower": [
+          "\tcolumn OrbitalPeriodDaysLower",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 322451ac-ddbb-4ba2-af51-dacdb765aa80",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: OrbitalPeriodDaysLower"
+        ],
+        "OrbitDistanceAU": [
+          "\tcolumn OrbitDistanceAU",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 58b0f972-d701-401b-a1a5-4d49021244af",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: OrbitDistanceAU"
+        ],
+        "OrbitDistanceAUUpper": [
+          "\tcolumn OrbitDistanceAUUpper",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 03e30e33-92cc-433c-a2b3-23b5dfc072dc",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: OrbitDistanceAUUpper"
+        ],
+        "OrbitDistanceAULower": [
+          "\tcolumn OrbitDistanceAULower",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 3c25ade2-8437-4dce-ba39-198a0a008a7a",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: OrbitDistanceAULower"
+        ],
+        "RadiusEarth": [
+          "\tcolumn RadiusEarth",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 5a604769-2d7e-4a0c-8492-5c431f9e8362",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: RadiusEarth"
+        ],
+        "RadiusEarthUpper": [
+          "\tcolumn RadiusEarthUpper",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 0602017f-30d7-4eca-9a2f-a9aa77268640",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: RadiusEarthUpper"
+        ],
+        "RadiusEarthLower": [
+          "\tcolumn RadiusEarthLower",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 69d5709e-ac7a-4bde-8884-bf554ac60b30",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: RadiusEarthLower"
+        ],
+        "RadiusSource": [
+          "\tcolumn RadiusSource",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 9bb88f1a-ff80-485a-9bde-044c60dccd0c",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: RadiusSource"
+        ],
+        "MassEarth": [
+          "\tcolumn MassEarth",
+          "\t\tdataType: double",
+          "\t\tlineageTag: bcaa892a-bf83-4ef6-9ca1-4ad8cf8a8ecd",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: MassEarth"
+        ],
+        "MassEarthUpper": [
+          "\tcolumn MassEarthUpper",
+          "\t\tdataType: double",
+          "\t\tlineageTag: bf0c95d2-c899-4a8e-8373-a6cd1b8b6974",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: MassEarthUpper"
+        ],
+        "MassEarthLower": [
+          "\tcolumn MassEarthLower",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 8d776f37-fb39-451d-9a0b-222b101f21a0",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: MassEarthLower"
+        ],
+        "MassType": [
+          "\tcolumn MassType",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 71e3da74-f4dc-419d-b599-8c79ad7de7d1",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: MassType"
+        ],
+        "MassSource": [
+          "\tcolumn MassSource",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 583eb681-8042-4f37-b947-f61b1f44f56f",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: MassSource"
+        ],
+        "Eccentricity": [
+          "\tcolumn Eccentricity",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 8eeb39c4-4fd9-4985-935c-ba70cee4185d",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: Eccentricity"
+        ],
+        "EccentricityUpper": [
+          "\tcolumn EccentricityUpper",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 84bd503c-c4fe-48e6-a1fa-ea5035390dbb",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: EccentricityUpper"
+        ],
+        "EccentricityLower": [
+          "\tcolumn EccentricityLower",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 4e94a660-b92f-4570-844c-28bea42529cd",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: EccentricityLower"
+        ],
+        "Insolation": [
+          "\tcolumn Insolation",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 0fb225ea-4344-444b-847c-e593d0189613",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: Insolation"
+        ],
+        "InsolationUpper": [
+          "\tcolumn InsolationUpper",
+          "\t\tdataType: double",
+          "\t\tlineageTag: d4b3dbd2-b69d-4a53-80e6-9f39bbe8fe52",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: InsolationUpper"
+        ],
+        "InsolationLower": [
+          "\tcolumn InsolationLower",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 88dff10b-4a97-417b-b873-c54862794471",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: InsolationLower"
+        ],
+        "InsolationSource": [
+          "\tcolumn InsolationSource",
+          "\t\tdataType: string",
+          "\t\tlineageTag: a03f5909-133c-4254-83cc-114338bf8e70",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: InsolationSource"
+        ],
+        "EquilibriumTempK": [
+          "\tcolumn EquilibriumTempK",
+          "\t\tdataType: double",
+          "\t\tlineageTag: e5c2e500-cd41-45b6-b27a-c37cb40adab0",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: EquilibriumTempK"
+        ],
+        "EquilibriumTempKUpper": [
+          "\tcolumn EquilibriumTempKUpper",
+          "\t\tdataType: double",
+          "\t\tlineageTag: fee1d22f-8c44-46b3-ba9f-27aa56acf4ff",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: EquilibriumTempKUpper"
+        ],
+        "EquilibriumTempKLower": [
+          "\tcolumn EquilibriumTempKLower",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 917db0ab-14c8-4b67-933c-ab584b3b1b13",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: EquilibriumTempKLower"
+        ],
+        "SnapshotDate": [
+          "\tcolumn SnapshotDate",
+          "\t\tdataType: dateTime",
+          "\t\tformatString: yyyy-mm-dd",
+          "\t\tlineageTag: be165fb9-772b-4af7-8fb4-ef6722f03849",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: SnapshotDate",
+          "\t\tvariation Variation",
+          "\t\t\tisDefault",
+          "\t\t\trelationship: 7430b763-84b3-4c0c-8215-22d6b4818182",
+          "\t\t\tdefaultHierarchy: LocalDateTable_4ff5ac37-315b-413e-9e42-c7fc36e36e8a.'Date Hierarchy'"
+        ],
+        "HZStatus": [
+          "\tcolumn HZStatus",
+          "\t\tdataType: string",
+          "\t\tlineageTag: ec84cca1-453d-4305-8494-28ce78ec124a",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: HZStatus"
+        ],
+        "HZPosition": [
+          "\tcolumn HZPosition",
+          "\t\tdataType: double",
+          "\t\tlineageTag: a655f931-2cd0-4fb1-86ba-76f30e8bcd19",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: HZPosition"
+        ],
+        "HZCertainty": [
+          "\tcolumn HZCertainty",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 598d2f66-63b6-427f-a5aa-81be2d5353db",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: HZCertainty"
+        ],
+        "SizeBasis": [
+          "\tcolumn SizeBasis",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 642a031e-5fcb-4ce1-86c5-e7bd0e192333",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: SizeBasis"
+        ],
+        "SizeClass": [
+          "\tcolumn SizeClass",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 04c2e5bd-216e-4430-bc87-378bcc03e602",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: SizeClass"
+        ],
+        "RockyCertainty": [
+          "\tcolumn RockyCertainty",
+          "\t\tdataType: string",
+          "\t\tlineageTag: e34a29cf-0e70-4f5a-9002-ee20d1dc7334",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: RockyCertainty"
+        ],
+        "IsBaselineCandidate": [
+          "\tcolumn IsBaselineCandidate",
+          "\t\tdataType: boolean",
+          "\t\tlineageTag: d6ae5b1a-5352-49a5-a141-8a9d1fa4d01e",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: IsBaselineCandidate"
+        ],
+        "CandidateConfidence": [
+          "\tcolumn CandidateConfidence",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 195b5d04-6785-4f13-a388-436332ea1c7c",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: CandidateConfidence"
+        ],
+        "EarthSimilarity": [
+          "\tcolumn EarthSimilarity",
+          "\t\tdataType: double",
+          "\t\tlineageTag: c2c80464-09c4-4115-96fa-84ca6b1ed6c9",
+          "\t\tsummarizeBy: sum",
+          "\t\tsourceColumn: EarthSimilarity"
+        ]
+      },
+      "partitions": {
+        "FactPlanet": [
+          "\tpartition FactPlanet = m",
+          "\t\tmode: import",
+          "\t\tsource = ```",
+          "\t\t\t\tlet",
+          "\t\t\t\t    Source = Csv.Document(File.Contents(CsvFolder & \"FactPlanet.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+          "\t\t\t\t    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+          "\t\t\t\t    Typed = Table.TransformColumnTypes(Promoted, {",
+          "\t\t\t\t        {\"PlanetKey\", Int64.Type},",
+          "\t\t\t\t        {\"PlanetName\", type text},",
+          "\t\t\t\t        {\"StarKey\", Int64.Type},",
+          "\t\t\t\t        {\"DiscoveryKey\", Int64.Type},",
+          "\t\t\t\t        {\"DiscoveryYear\", Int64.Type},",
+          "\t\t\t\t        {\"PlanetLetter\", type text},",
+          "\t\t\t\t        {\"IsControversial\", type logical},",
+          "\t\t\t\t        {\"OrbitalPeriodDays\", type number},",
+          "\t\t\t\t        {\"OrbitalPeriodDaysUpper\", type number},",
+          "\t\t\t\t        {\"OrbitalPeriodDaysLower\", type number},",
+          "\t\t\t\t        {\"OrbitDistanceAU\", type number},",
+          "\t\t\t\t        {\"OrbitDistanceAUUpper\", type number},",
+          "\t\t\t\t        {\"OrbitDistanceAULower\", type number},",
+          "\t\t\t\t        {\"RadiusEarth\", type number},",
+          "\t\t\t\t        {\"RadiusEarthUpper\", type number},",
+          "\t\t\t\t        {\"RadiusEarthLower\", type number},",
+          "\t\t\t\t        {\"RadiusSource\", type text},",
+          "\t\t\t\t        {\"MassEarth\", type number},",
+          "\t\t\t\t        {\"MassEarthUpper\", type number},",
+          "\t\t\t\t        {\"MassEarthLower\", type number},",
+          "\t\t\t\t        {\"MassType\", type text},",
+          "\t\t\t\t        {\"MassSource\", type text},",
+          "\t\t\t\t        {\"Eccentricity\", type number},",
+          "\t\t\t\t        {\"EccentricityUpper\", type number},",
+          "\t\t\t\t        {\"EccentricityLower\", type number},",
+          "\t\t\t\t        {\"Insolation\", type number},",
+          "\t\t\t\t        {\"InsolationUpper\", type number},",
+          "\t\t\t\t        {\"InsolationLower\", type number},",
+          "\t\t\t\t        {\"InsolationSource\", type text},",
+          "\t\t\t\t        {\"EquilibriumTempK\", type number},",
+          "\t\t\t\t        {\"EquilibriumTempKUpper\", type number},",
+          "\t\t\t\t        {\"EquilibriumTempKLower\", type number},",
+          "\t\t\t\t        {\"SnapshotDate\", type date},",
+          "\t\t\t\t        {\"HZStatus\", type text},",
+          "\t\t\t\t        {\"HZPosition\", type number},",
+          "\t\t\t\t        {\"HZCertainty\", type text},",
+          "\t\t\t\t        {\"SizeBasis\", type text},",
+          "\t\t\t\t        {\"SizeClass\", type text},",
+          "\t\t\t\t        {\"RockyCertainty\", type text},",
+          "\t\t\t\t        {\"IsBaselineCandidate\", type logical},",
+          "\t\t\t\t        {\"CandidateConfidence\", type text},",
+          "\t\t\t\t        {\"EarthSimilarity\", type number}",
+          "\t\t\t\t    }, \"en-US\"),",
+          "\t\t\t\t    Cleaned = Table.ReplaceErrorValues(Typed, {{\"HZPosition\", null}})",
+          "\t\t\t\tin",
+          "\t\t\t\t    Cleaned",
+          "\t\t\t\t```"
+        ]
+      }
+    },
+    "RefSolarSystem": {
+      "columns": {
+        "PlanetName": [
+          "\tcolumn PlanetName",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 82437513-00a9-4be5-92cb-fa647ba06911",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: PlanetName"
+        ],
+        "OrbitalPeriodDays": [
+          "\tcolumn OrbitalPeriodDays",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 355e804c-38f3-4b6a-afc3-68ae9b4f7b4a",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: OrbitalPeriodDays"
+        ],
+        "OrbitDistanceAU": [
+          "\tcolumn OrbitDistanceAU",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 7d1e7fbe-5de9-44a6-9a59-1f3b603c3468",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: OrbitDistanceAU"
+        ],
+        "RadiusEarth": [
+          "\tcolumn RadiusEarth",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 0c507f5b-d7d6-4236-90d5-6f89034793a3",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: RadiusEarth"
+        ],
+        "MassEarth": [
+          "\tcolumn MassEarth",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 4d9e4842-0a90-44cd-847d-38e584308a5c",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: MassEarth"
+        ],
+        "Eccentricity": [
+          "\tcolumn Eccentricity",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 65ab97fe-7483-4aa5-a5bd-a587c669b885",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: Eccentricity"
+        ],
+        "EquilibriumTempK": [
+          "\tcolumn EquilibriumTempK",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 514aa6ce-198a-4836-89e8-74063d60f42a",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: EquilibriumTempK"
+        ],
+        "Insolation": [
+          "\tcolumn Insolation",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 531103ad-2187-4477-96a3-0c700de0c4ad",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: Insolation"
+        ],
+        "StarName": [
+          "\tcolumn StarName",
+          "\t\tdataType: string",
+          "\t\tlineageTag: f586d581-e542-47d6-a647-7d072d0be53f",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarName"
+        ],
+        "StarTempK": [
+          "\tcolumn StarTempK",
+          "\t\tdataType: double",
+          "\t\tlineageTag: c371eab9-01db-48b6-8cfa-e395ee4cf6bf",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: StarTempK"
+        ],
+        "HZInnerFlux": [
+          "\tcolumn HZInnerFlux",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 86b85410-a970-4267-b96f-755dea1c95a7",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: HZInnerFlux"
+        ],
+        "HZOuterFlux": [
+          "\tcolumn HZOuterFlux",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 62c96df3-4cda-4172-839c-58397e04b263",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: HZOuterFlux"
+        ],
+        "HZStatus": [
+          "\tcolumn HZStatus",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 94b0693e-7df9-4380-933f-3908a0a79bba",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: HZStatus"
+        ],
+        "HZPosition": [
+          "\tcolumn HZPosition",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 159fe581-cc85-41d2-b671-af0afcfe22e3",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: HZPosition"
+        ],
+        "HZCertainty": [
+          "\tcolumn HZCertainty",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 23121a48-1bdd-4a3a-835f-af2df34529e2",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: HZCertainty"
+        ],
+        "SizeBasis": [
+          "\tcolumn SizeBasis",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 11c16920-556c-4890-a95d-4f2e515f5d78",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: SizeBasis"
+        ],
+        "SizeClass": [
+          "\tcolumn SizeClass",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 11f72004-008b-47e7-a9e4-a1cd2af23ab0",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: SizeClass"
+        ],
+        "RockyCertainty": [
+          "\tcolumn RockyCertainty",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 79225671-f14e-4728-b342-190850d51a57",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: RockyCertainty"
+        ],
+        "IsBaselineCandidate": [
+          "\tcolumn IsBaselineCandidate",
+          "\t\tdataType: boolean",
+          "\t\tlineageTag: 36b01f31-c52a-414d-9211-57886ceee3c2",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: IsBaselineCandidate"
+        ],
+        "CandidateConfidence": [
+          "\tcolumn CandidateConfidence",
+          "\t\tdataType: string",
+          "\t\tlineageTag: 19550656-5a03-4fc8-b4fb-9311cb2430ec",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: CandidateConfidence"
+        ],
+        "EarthSimilarity": [
+          "\tcolumn EarthSimilarity",
+          "\t\tdataType: double",
+          "\t\tlineageTag: 1f706771-5e09-4e99-8712-1cf4b7aa68ab",
+          "\t\tsummarizeBy: none",
+          "\t\tsourceColumn: EarthSimilarity"
+        ]
+      },
+      "partitions": {
+        "RefSolarSystem": [
+          "\tpartition RefSolarSystem = m",
+          "\t\tmode: import",
+          "\t\tsource =",
+          "\t\t\t\tlet",
+          "\t\t\t\t    Source = Csv.Document(File.Contents(CsvFolder & \"RefSolarSystem.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+          "\t\t\t\t    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+          "\t\t\t\t    Typed = Table.TransformColumnTypes(Promoted, {",
+          "\t\t\t\t        {\"PlanetName\", type text},",
+          "\t\t\t\t        {\"OrbitalPeriodDays\", type number},",
+          "\t\t\t\t        {\"OrbitDistanceAU\", type number},",
+          "\t\t\t\t        {\"RadiusEarth\", type number},",
+          "\t\t\t\t        {\"MassEarth\", type number},",
+          "\t\t\t\t        {\"Eccentricity\", type number},",
+          "\t\t\t\t        {\"EquilibriumTempK\", type number},",
+          "\t\t\t\t        {\"Insolation\", type number},",
+          "\t\t\t\t        {\"StarName\", type text},",
+          "\t\t\t\t        {\"StarTempK\", type number},",
+          "\t\t\t\t        {\"HZInnerFlux\", type number},",
+          "\t\t\t\t        {\"HZOuterFlux\", type number},",
+          "\t\t\t\t        {\"HZStatus\", type text},",
+          "\t\t\t\t        {\"HZPosition\", type number},",
+          "\t\t\t\t        {\"HZCertainty\", type text},",
+          "\t\t\t\t        {\"SizeBasis\", type text},",
+          "\t\t\t\t        {\"SizeClass\", type text},",
+          "\t\t\t\t        {\"RockyCertainty\", type text},",
+          "\t\t\t\t        {\"IsBaselineCandidate\", type logical},",
+          "\t\t\t\t        {\"CandidateConfidence\", type text},",
+          "\t\t\t\t        {\"EarthSimilarity\", type number}",
+          "\t\t\t\t    }, \"en-US\")",
+          "\t\t\t\tin",
+          "\t\t\t\t    Typed"
+        ]
+      }
+    }
+  },
+  "expressions": {
+    "CsvFolder": [
+      "expression CsvFolder = \"C:\\Earth2\\csv\\\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+      "\tlineageTag: 1cc497ba-8591-4fa4-bce9-0fe224dbb389"
+    ]
+  },
+  "relationships": {
+    "b8f8739d-5dde-520e-8672-8a07c6e6971d": [
+      "relationship b8f8739d-5dde-520e-8672-8a07c6e6971d",
+      "\tfromColumn: FactPlanet.StarKey",
+      "\ttoColumn: DimStar.StarKey"
+    ],
+    "d74ad837-031b-5c0c-90a5-70cb27a2048d": [
+      "relationship d74ad837-031b-5c0c-90a5-70cb27a2048d",
+      "\tfromColumn: FactPlanet.DiscoveryKey",
+      "\ttoColumn: DimDiscovery.DiscoveryKey"
+    ],
+    "d73ba90f-2715-56b2-a5fa-761519971078": [
+      "relationship d73ba90f-2715-56b2-a5fa-761519971078",
+      "\tfromColumn: FactPlanet.DiscoveryYear",
+      "\ttoColumn: DimYear.Year"
+    ],
+    "7430b763-84b3-4c0c-8215-22d6b4818182": [
+      "relationship 7430b763-84b3-4c0c-8215-22d6b4818182",
+      "\tjoinOnDateBehavior: datePartOnly",
+      "\tfromColumn: FactPlanet.SnapshotDate",
+      "\ttoColumn: LocalDateTable_4ff5ac37-315b-413e-9e42-c7fc36e36e8a.Date"
+    ]
+  }
+}

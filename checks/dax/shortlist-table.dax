@@ -1,0 +1,18 @@
+EVALUATE
+CALCULATETABLE (
+    ADDCOLUMNS (
+        CROSSJOIN (
+            VALUES ( RankBy[Step] ),
+            SUMMARIZE ( FactPlanet, FactPlanet[FlaggedName], FactPlanet[Transits] )
+        ),
+        "order", [Shortlist Order],
+        "rank_text", [Rank Text],
+        "verdict", [Verdict Text],
+        "earth_similarity", [Earth Similarity Shown],
+        "size", [Size Range Text],
+        "in_zone", [Zone Chance Text],
+        "light_years", [Light Years Shown]
+    ),
+    NOT ISBLANK ( FactPlanet[ShortlistRank] )
+)
+ORDER BY RankBy[Step], [order]

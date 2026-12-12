@@ -1,0 +1,30 @@
+EVALUATE
+UNION (
+    SELECTCOLUMNS (
+        FILTER ( RefSolarSystem, RefSolarSystem[PlanetName] IN { "Venus", "Earth", "Mars" } ),
+        "name", RefSolarSystem[PlanetName],
+        "zone_position", RefSolarSystem[HZPosition],
+        "method", BLANK (),
+        "year", BLANK (),
+        "radius", RefSolarSystem[RadiusEarth],
+        "radius_lo", BLANK (),
+        "radius_hi", BLANK (),
+        "star_temperature", BLANK (),
+        "distance", BLANK (),
+        "zone_side", BLANK ()
+    ),
+    SELECTCOLUMNS (
+        FILTER ( FactPlanet, FactPlanet[PlanetName] IN { "Kepler-452 b", "Proxima Cen b" } ),
+        "name", FactPlanet[PlanetName],
+        "zone_position", FactPlanet[HZPosition],
+        "method", RELATED ( DimDiscovery[DiscoveryMethod] ),
+        "year", FactPlanet[DiscoveryYear],
+        "radius", FactPlanet[RadiusEarth],
+        "radius_lo", FactPlanet[RadiusEarth] - ABS ( FactPlanet[RadiusEarthLower] ),
+        "radius_hi", FactPlanet[RadiusEarth] + FactPlanet[RadiusEarthUpper],
+        "star_temperature", RELATED ( DimStar[StarTempK] ),
+        "distance", RELATED ( DimStar[DistanceLy] ),
+        "zone_side", FactPlanet[ZoneSide]
+    )
+)
+ORDER BY [name]

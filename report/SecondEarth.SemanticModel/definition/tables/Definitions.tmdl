@@ -1,0 +1,81 @@
+/// The five rankings The Evidence compares, in column order, each with the rules that choose and rank its planets; no relationship
+table Definitions
+	lineageTag: 119767ca-72fc-4170-b5ff-20111f58d67d
+
+	/// The definition's place in the matrix, counted from the left
+	column DefinitionOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f0c0fa39-5b8b-4960-b73a-40a7d546fdb2
+		summarizeBy: none
+		sourceColumn: [DefinitionOrder]
+
+	/// The ranking's name, as the headline and the matrix's alt text give it
+	column Definition
+		dataType: string
+		lineageTag: 8fabd2e6-0299-4673-9355-1877abfada56
+		summarizeBy: none
+		sourceColumn: [Definition]
+		sortByColumn: DefinitionOrder
+
+	/// The ranking's name as the matrix's column header shows it; a no-break space keeps the ◇ on the same line as without
+	column Header
+		dataType: string
+		lineageTag: f0b22f8f-d9df-44e0-aa40-6287b782ac3b
+		summarizeBy: none
+		sourceColumn: [Header]
+		sortByColumn: DefinitionOrder
+
+	/// How the definition orders its planets: tier ranks them by ShortlistRank, similarity by Earth Similarity from highest, ties sharing a rank
+	column RankBy
+		dataType: string
+		isHidden
+		lineageTag: 525bb125-ffb3-4b7d-9c94-7a416852fb7e
+		summarizeBy: none
+		sourceColumn: [RankBy]
+
+	/// TRUE when the definition leaves out the disputed planets (IsControversial)
+	column DropsDisputed
+		dataType: boolean
+		isHidden
+		lineageTag: 11b42be4-75cd-432c-8879-f373c344f8a9
+		summarizeBy: none
+		sourceColumn: [DropsDisputed]
+
+	/// TRUE when the definition keeps only planets the organisers flag Entirely in zone and Entirely rocky size with a measured radius
+	column NeedsFlags
+		dataType: boolean
+		isHidden
+		lineageTag: 5f0984d3-e2a4-4fd4-ac77-2c5d314d6576
+		summarizeBy: none
+		sourceColumn: [NeedsFlags]
+
+	/// TRUE when the definition leaves out planets whose zone edges are extrapolated (the TRAPPIST-1 planets)
+	column DropsExtrapolated
+		dataType: boolean
+		isHidden
+		lineageTag: 4206e169-b73d-43b3-bffd-72ad2360731a
+		summarizeBy: none
+		sourceColumn: [DropsExtrapolated]
+
+	partition Definitions = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "DefinitionOrder", INTEGER,
+				    "Definition", STRING,
+				    "Header", STRING,
+				    "RankBy", STRING,
+				    "DropsDisputed", BOOLEAN,
+				    "NeedsFlags", BOOLEAN,
+				    "DropsExtrapolated", BOOLEAN,
+				    {
+				        { 1, "Action tiers", "Action tiers", "tier", FALSE, FALSE, FALSE },
+				        { 2, "Tiers without disputed", "Tiers, confirmed only", "tier", TRUE, FALSE, FALSE },
+				        { 3, "Certainty flags", "Catalogue flags, measured", "similarity", FALSE, TRUE, FALSE },
+				        { 4, "Flags without ◇", "Same, not extrapolated", "similarity", FALSE, TRUE, TRUE },
+				        { 5, "Earth Similarity alone", "Earth Similarity alone", "similarity", FALSE, FALSE, FALSE }
+				    }
+				)
+

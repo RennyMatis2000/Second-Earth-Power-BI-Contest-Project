@@ -1,0 +1,34 @@
+DEFINE
+    VAR slices = SUMMARIZE ( Slice, Slice[SliceKey], Slice[SliceName] )
+    VAR methods = SUMMARIZE ( FactPlanet, FactPlanet[MethodGroupOrder], FactPlanet[MethodGroup] )
+EVALUATE
+UNION (
+    ROW (
+        "slice_key", 0,
+        "method_order", 0,
+        "measure", "Alt Census Showing",
+        "alt_text", [Alt Census Showing]
+    ),
+    SELECTCOLUMNS (
+        slices,
+        "slice_key", Slice[SliceKey],
+        "method_order", 0,
+        "measure", "Alt Census Showing",
+        "alt_text", [Alt Census Showing]
+    ),
+    SELECTCOLUMNS (
+        methods,
+        "slice_key", 0,
+        "method_order", FactPlanet[MethodGroupOrder],
+        "measure", "Alt Census Showing",
+        "alt_text", [Alt Census Showing]
+    ),
+    SELECTCOLUMNS (
+        CROSSJOIN ( slices, methods ),
+        "slice_key", Slice[SliceKey],
+        "method_order", FactPlanet[MethodGroupOrder],
+        "measure", "Alt Census Showing",
+        "alt_text", [Alt Census Showing]
+    )
+)
+ORDER BY [slice_key], [method_order]

@@ -1,0 +1,8 @@
+EVALUATE
+UNION (
+    ROW ( "measure", "Alt Shortlist Table", "alt_text", [Alt Shortlist Table] ),
+    ROW ( "measure", "Alt Tradeoff Scatter", "alt_text", [Alt Tradeoff Scatter] ),
+    ROW ( "measure", "Alt Tradeoff Scatter Note", "alt_text", [Alt Tradeoff Scatter Note] ),
+    ROW ( "measure", "Alt The Ask", "alt_text", [Alt The Ask] )
+)
+ORDER BY [measure]

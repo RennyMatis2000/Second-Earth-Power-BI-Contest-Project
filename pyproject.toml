@@ -1,0 +1,29 @@
+[project]
+name = "second-earth-powerbi"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "duckdb>=2.0.1",
+    "pandas>=3.1.2",
+    "pillow>=13.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["checks"]
+pythonpath = ["checks"]
+addopts = "--strict-markers"
+markers = [
+    "starter: reads the starter CSVs; skipped only in CI when they are absent",
+]
+
+[tool.ruff]
+extend-exclude = ["data", "docs", "report"]
+
+[tool.ruff.lint]
+extend-select = ["ERA001"]

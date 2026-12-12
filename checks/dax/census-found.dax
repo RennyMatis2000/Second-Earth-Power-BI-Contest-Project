@@ -1,0 +1,9 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    FactPlanet[MethodGroupOrder],
+    FactPlanet[MethodGroup],
+    "planets", COUNTROWS ( FactPlanet ),
+    "first_year", MIN ( FactPlanet[DiscoveryYear] ),
+    "last_year", MAX ( FactPlanet[DiscoveryYear] )
+)
+ORDER BY FactPlanet[MethodGroupOrder]

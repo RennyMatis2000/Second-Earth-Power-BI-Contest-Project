@@ -1,0 +1,13 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( Arrangement[Arrangement] ),
+    "points",
+        CALCULATE ( COUNTROWS ( FILTER ( VALUES ( FactPlanet[PlanetName] ), NOT ISBLANK ( [Rocky In Zone Across] ) && NOT ISBLANK ( [Rocky In Zone Up] ) ) ) ) + 0,
+    "plotted_rows",
+        CALCULATE ( COUNTROWS ( FILTER ( FactPlanet, NOT ISBLANK ( [Rocky In Zone Across] ) && NOT ISBLANK ( [Rocky In Zone Up] ) ) ) ) + 0,
+    "distinct_details",
+        CALCULATE (
+            COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( FILTER ( FactPlanet, NOT ISBLANK ( [Rocky In Zone Across] ) && NOT ISBLANK ( [Rocky In Zone Up] ) ), "detail", FactPlanet[PlanetName] ) ) )
+        ) + 0
+)
+ORDER BY Arrangement[Arrangement]

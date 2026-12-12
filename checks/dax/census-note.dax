@@ -1,0 +1,3 @@
+EVALUATE
+ADDCOLUMNS ( VALUES ( Arrangement[Arrangement] ), "note", [Not Placed Note] )
+ORDER BY Arrangement[Arrangement]
